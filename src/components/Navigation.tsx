@@ -9,73 +9,70 @@ const Navigation = () => {
   const navItems = [
     { name: "Menu", href: "#menu" },
     { name: "Hire", href: "#hire" },
-    { name: "About Us", href: "#about" },
-    { name: "Contact Us", href: "#contact" },
+    { name: "About", href: "#about" },
+    { name: "Contact", href: "#contact" },
     { name: "Gallery", href: "#gallery" },
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-black/20 backdrop-blur-md border-b border-white/10">
-      <nav className="max-w-7xl mx-auto px-6 py-3">
+    <header className="fixed top-0 left-0 right-0 z-50">
+      <nav className="max-w-7xl mx-auto px-8 py-6">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <div className="flex items-center">
             <img
               src={momentzLogo}
               alt="Momentz Events"
-              className="h-10 w-auto"
+              className="h-8 w-auto opacity-90"
             />
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden md:flex items-center space-x-12">
             {navItems.map((item) => (
               <a
                 key={item.name}
                 href={item.href}
-                className="text-white/90 hover:text-primary transition-colors text-sm font-medium"
+                className="text-white/70 hover:text-white transition-all duration-300 text-sm font-light tracking-wide"
               >
                 {item.name}
               </a>
             ))}
             
-            <Button size="sm" className="bg-primary text-black hover:bg-primary/90">
-              <ShoppingCart className="h-4 w-4 mr-2" />
-              Cart
-            </Button>
+            <button className="text-white/70 hover:text-white transition-all duration-300">
+              <ShoppingCart className="h-5 w-5" />
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="md:hidden">
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-white hover:bg-white/10"
+              className="text-white/70 hover:text-white transition-all duration-300"
             >
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
+            </button>
           </div>
         </div>
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden mt-4 py-4 border-t border-white/10">
-            <div className="flex flex-col space-y-3">
+          <div className="md:hidden mt-8 py-6 bg-black/20 backdrop-blur-sm rounded-lg">
+            <div className="flex flex-col space-y-4 px-4">
               {navItems.map((item) => (
                 <a
                   key={item.name}
                   href={item.href}
-                  className="text-white/90 hover:text-primary transition-colors text-sm font-medium py-2"
+                  className="text-white/70 hover:text-white transition-all duration-300 text-sm font-light py-2"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {item.name}
                 </a>
               ))}
-              <Button size="sm" className="bg-primary text-black hover:bg-primary/90 w-fit mt-4">
+              <button className="text-white/70 hover:text-white transition-all duration-300 flex items-center pt-2">
                 <ShoppingCart className="h-4 w-4 mr-2" />
                 Cart
-              </Button>
+              </button>
             </div>
           </div>
         )}
