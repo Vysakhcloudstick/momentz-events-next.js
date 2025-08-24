@@ -24,10 +24,10 @@ const Hero = () => {
       {/* Content */}
       <div className="relative z-10 text-center px-8 max-w-4xl mx-auto">
         {/* Main Heading */}
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-extralight mb-8 text-white leading-tight tracking-wide">
-          Creating Unforgettable
-          <br />
-          <span className="font-light text-primary">
+        <h1 className="text-5xl md:text-7xl lg:text-8xl mb-8 text-white leading-[0.9] tracking-tight">
+          <span className="block font-thin opacity-90 mb-2">Creating</span>
+          <span className="block font-normal">Unforgettable</span>
+          <span className="block font-bold text-6xl md:text-8xl lg:text-9xl bg-gradient-to-r from-primary via-white to-accent bg-clip-text text-transparent mt-4">
             Moments
           </span>
         </h1>
