@@ -8,17 +8,19 @@ const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const isContactPage = location.pathname === '/contact';
+  const isHirePage = location.pathname === '/hire';
+  const isLightPage = isContactPage || isHirePage;
 
   const navItems = [
     { name: "Menu", href: "#menu" },
-    { name: "Hire", href: "#hire" },
+    { name: "Hire", href: "/hire", isRoute: true },
     { name: "About", href: "#about" },
     { name: "Contact", href: "/contact", isRoute: true },
     { name: "Gallery", href: "#gallery" },
   ];
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 ${isContactPage ? 'bg-white/95 backdrop-blur-md shadow-sm' : ''}`}>
+    <header className={`fixed top-0 left-0 right-0 z-50 ${isLightPage ? 'bg-white/95 backdrop-blur-md shadow-sm' : ''}`}>
       <nav className="max-w-7xl mx-auto px-8 py-6">
         <div className="flex items-center justify-between">
           {/* Logo */}
@@ -27,7 +29,7 @@ const Navigation = () => {
               <img
               src={momentzLogo}
               alt="Momentz Events"
-                className={`h-8 w-auto ${isContactPage ? 'opacity-100 filter brightness-0' : 'opacity-90'}`}
+                className={`h-8 w-auto ${isLightPage ? 'opacity-100 filter brightness-0' : 'opacity-90'}`}
               />
             </Link>
           </div>
@@ -39,7 +41,7 @@ const Navigation = () => {
                 <Link
                   key={item.name}
                   to={item.href}
-                   className={`${isContactPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light tracking-wide`}
+                   className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light tracking-wide`}
                 >
                   {item.name}
                 </Link>
@@ -47,14 +49,14 @@ const Navigation = () => {
                 <a
                   key={item.name}
                   href={item.href}
-                  className={`${isContactPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light tracking-wide`}
+                  className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light tracking-wide`}
                 >
                   {item.name}
                 </a>
               )
             ))}
             
-            <button className={`${isContactPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300`}>
+            <button className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300`}>
               <ShoppingCart className="h-5 w-5" />
             </button>
           </div>
@@ -63,7 +65,7 @@ const Navigation = () => {
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className={`${isContactPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300`}
+              className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300`}
             >
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -72,14 +74,14 @@ const Navigation = () => {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className={`md:hidden mt-8 py-6 ${isContactPage ? 'bg-white shadow-lg' : 'bg-black/20 backdrop-blur-sm'} rounded-lg`}>
+          <div className={`md:hidden mt-8 py-6 ${isLightPage ? 'bg-white shadow-lg' : 'bg-black/20 backdrop-blur-sm'} rounded-lg`}>
             <div className="flex flex-col space-y-4 px-4">
               {navItems.map((item) => (
                 item.isRoute ? (
                   <Link
                     key={item.name}
                     to={item.href}
-                    className={`${isContactPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light py-2`}
+                    className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light py-2`}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {item.name}
@@ -88,14 +90,14 @@ const Navigation = () => {
                   <a
                     key={item.name}
                     href={item.href}
-                    className={`${isContactPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light py-2`}
+                    className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light py-2`}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {item.name}
                   </a>
                 )
               ))}
-              <button className={`${isContactPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 flex items-center pt-2`}>
+              <button className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 flex items-center pt-2`}>
                 <ShoppingCart className="h-4 w-4 mr-2" />
                 Cart
               </button>
