@@ -103,8 +103,11 @@ const Hire = () => {
     }
   ];
 
-  const categories = ["All", "TABLES", "GAZEBOS", "HEATING & COOLING", "LIGHTING", "LINEN", "ARTIFICIAL FLOWERS", "ACCESSORIES", "CHAIRS", "BACKDROPS", "PLINTHS", "CAKE TABLES", "FLOWER STANDS", "CARPETS", "CANDLE HOLDERS", "THEMED BACKDROPS", "WALK WAY LIGHT ARCH", "CAKE STAND", "EQUIPMENTS"];
+  const categories = ["All", "TABLES", "GAZEBOS", "HEATING & COOLING", "LIGHTING", "LINEN", "ARTIFICIAL FLOWERS", "ACCESSORIES", "CHAIRS", "BACKDROPS"];
+  const moreCategories = ["PLINTHS", "CAKE TABLES", "FLOWER STANDS", "CARPETS", "CANDLE HOLDERS", "THEMED BACKDROPS", "WALK WAY LIGHT ARCH", "CAKE STAND", "EQUIPMENTS"];
 
+  const allCategories = [...categories, ...moreCategories];
+  
   const filteredProducts = (category: string) => {
     if (category === "All") return products;
     return products.filter(product => product.category === category);
@@ -124,103 +127,119 @@ const Hire = () => {
           </p>
         </div>
 
-        {/* Category Tabs */}
-        <Tabs defaultValue="All" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 mb-8 bg-white shadow-sm h-auto flex-wrap gap-1 p-2">
+        {/* Category Filter */}
+        <div className="mb-8">
+          <div className="flex flex-wrap gap-2 justify-center">
             {categories.map((category) => (
-              <TabsTrigger 
-                key={category} 
-                value={category}
-                className="text-xs md:text-sm font-medium data-[state=active]:bg-primary data-[state=active]:text-white whitespace-nowrap px-2 py-1"
+              <Button
+                key={category}
+                variant={category === "All" ? "default" : "outline"}
+                size="sm"
+                className="text-xs md:text-sm"
               >
                 {category}
-              </TabsTrigger>
+              </Button>
             ))}
-          </TabsList>
+          </div>
+          
+          {/* More Categories - Collapsible */}
+          <details className="mt-4">
+            <summary className="cursor-pointer text-center text-sm text-gray-600 hover:text-primary">
+              + Show More Categories ({moreCategories.length})
+            </summary>
+            <div className="flex flex-wrap gap-2 justify-center mt-3">
+              {moreCategories.map((category) => (
+                <Button
+                  key={category}
+                  variant="outline"
+                  size="sm"
+                  className="text-xs md:text-sm"
+                >
+                  {category}
+                </Button>
+              ))}
+            </div>
+          </details>
+        </div>
 
-          {/* Products Grid */}
-          {categories.map((category) => (
-            <TabsContent key={category} value={category} className="mt-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredProducts(category).map((product) => (
-                  <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 bg-white border-gray-200">
-                    <div className="relative overflow-hidden rounded-t-lg">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <Badge 
-                        className={`absolute top-3 right-3 ${
-                          product.availability === 'Available' 
-                            ? 'bg-green-500 hover:bg-green-600' 
-                            : 'bg-orange-500 hover:bg-orange-600'
-                        }`}
-                      >
-                        {product.availability}
-                      </Badge>
-                    </div>
-                    
-                    <CardHeader className="pb-3">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <Badge variant="outline" className="text-xs mb-2 border-primary text-primary">
-                            {product.category}
-                          </Badge>
-                          <CardTitle className="text-xl font-semibold text-gray-900 group-hover:text-primary transition-colors">
-                            {product.name}
-                          </CardTitle>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-primary">{product.price}</div>
-                          <div className="text-sm text-gray-500">per day</div>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center gap-1 mt-2">
-                        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                        <span className="text-sm font-medium text-gray-700">{product.rating}</span>
-                        <span className="text-sm text-gray-500">(24+ reviews)</span>
-                      </div>
-                    </CardHeader>
-
-                    <CardContent className="pt-0">
-                      <p className="text-gray-600 text-sm mb-4 leading-relaxed">
-                        {product.description}
-                      </p>
-                      
-                      <div className="space-y-2 mb-4">
-                        {product.features.map((feature, index) => (
-                          <div key={index} className="flex items-center gap-2 text-sm text-gray-600">
-                            <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
-                            {feature}
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="flex gap-2">
-                        <Button 
-                          className="flex-1 bg-primary hover:bg-primary/90 text-white"
-                          size="sm"
-                        >
-                          <Calendar className="h-4 w-4 mr-2" />
-                          Book Now
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          className="px-3 border-gray-300 hover:bg-gray-50"
-                        >
-                          <ShoppingCart className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+        {/* Products Grid - Show All Products for now */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {products.map((product) => (
+            <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 bg-white border-gray-200">
+              <div className="relative overflow-hidden rounded-t-lg">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <Badge 
+                  className={`absolute top-3 right-3 ${
+                    product.availability === 'Available' 
+                      ? 'bg-green-500 hover:bg-green-600' 
+                      : 'bg-orange-500 hover:bg-orange-600'
+                  }`}
+                >
+                  {product.availability}
+                </Badge>
               </div>
-            </TabsContent>
+              
+              <CardHeader className="pb-3">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <Badge variant="outline" className="text-xs mb-2 border-primary text-primary">
+                      {product.category}
+                    </Badge>
+                    <CardTitle className="text-xl font-semibold text-gray-900 group-hover:text-primary transition-colors">
+                      {product.name}
+                    </CardTitle>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-primary">{product.price}</div>
+                    <div className="text-sm text-gray-500">per day</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-1 mt-2">
+                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                  <span className="text-sm font-medium text-gray-700">{product.rating}</span>
+                  <span className="text-sm text-gray-500">(24+ reviews)</span>
+                </div>
+              </CardHeader>
+
+              <CardContent className="pt-0">
+                <p className="text-gray-600 text-sm mb-4 leading-relaxed">
+                  {product.description}
+                </p>
+                
+                <div className="space-y-2 mb-4">
+                  {product.features.map((feature, index) => (
+                    <div key={index} className="flex items-center gap-2 text-sm text-gray-600">
+                      <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
+                      {feature}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex gap-2">
+                  <Button 
+                    className="flex-1 bg-primary hover:bg-primary/90 text-white"
+                    size="sm"
+                  >
+                    <Calendar className="h-4 w-4 mr-2" />
+                    Book Now
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    className="px-3 border-gray-300 hover:bg-gray-50"
+                  >
+                    <ShoppingCart className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           ))}
-        </Tabs>
+        </div>
 
         {/* Call to Action */}
         <div className="mt-16 text-center bg-white rounded-2xl p-12 shadow-sm">
