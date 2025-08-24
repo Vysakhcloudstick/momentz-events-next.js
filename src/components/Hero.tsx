@@ -14,8 +14,8 @@ const Hero = () => {
           poster={heroVideoPoster}
           className="w-full h-full object-cover"
         >
-          <source src="https://videos.pexels.com/video-files/6893008/6893008-hd_1920_1080_25fps.mp4" type="video/mp4" />
-          <source src="https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4" type="video/mp4" />
+          <source src="https://videos.pexels.com/video-files/28572592/12423709_1920_1080_25fps.mp4" type="video/mp4" />
+          <source src="https://videos.pexels.com/video-files/28572592/12423709_1280_720_25fps.mp4" type="video/mp4" />
         </video>
         {/* Minimal overlay */}
         <div className="absolute inset-0 bg-black/30" />
