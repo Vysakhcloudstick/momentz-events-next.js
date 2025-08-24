@@ -3,79 +3,107 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShoppingCart, Star, Users, Clock, Calendar } from "lucide-react";
+import tableRound from "@/assets/table-round.jpg";
+import gazeboWhite from "@/assets/gazebo-white.jpg";
+import ledLights from "@/assets/led-lights.jpg";
+import chiavariChairs from "@/assets/chiavari-chairs.jpg";
+import whiteLinen from "@/assets/white-linen.jpg";
+import artificialFlowers from "@/assets/artificial-flowers.jpg";
 
 const Hire = () => {
-  // Sample products data based on typical event rental items
+  // Sample products data based on event rental categories
   const products = [
     {
       id: 1,
-      name: "Elegant Wedding Arch",
-      category: "Wedding Decor",
-      price: "$350",
-      image: "/api/placeholder/300/200",
-      description: "Beautiful floral wedding arch perfect for ceremonies",
-      rating: 4.9,
-      availability: "Available",
-      features: ["Flowers included", "Setup included", "Multiple styles"]
-    },
-    {
-      id: 2,
       name: "Round Dining Tables",
-      category: "Furniture",
+      category: "TABLES",
       price: "$45",
-      image: "/api/placeholder/300/200",
+      image: tableRound,
       description: "Premium round tables seating 8-10 guests",
       rating: 4.8,
       availability: "Available",
-      features: ["Seats 8-10", "White linen included", "Elegant design"]
+      features: ["Seats 8-10", "White linen available", "Elegant design"]
+    },
+    {
+      id: 2,
+      name: "White Wedding Gazebo",
+      category: "GAZEBOS",
+      price: "$350",
+      image: gazeboWhite,
+      description: "Beautiful white gazebo perfect for outdoor ceremonies",
+      rating: 4.9,
+      availability: "Available",
+      features: ["Weather resistant", "Easy setup", "Elegant design"]
     },
     {
       id: 3,
-      name: "LED Dance Floor",
-      category: "Entertainment",
-      price: "$650",
-      image: "/api/placeholder/300/200",
-      description: "Interactive LED dance floor with customizable patterns",
-      rating: 5.0,
-      availability: "Limited",
-      features: ["Color changing", "Music responsive", "Safe surface"]
+      name: "LED String Lights",
+      category: "LIGHTING",
+      price: "$85",
+      image: ledLights,
+      description: "Warm LED string lights for ambient lighting",
+      rating: 4.7,
+      availability: "Available",
+      features: ["Energy efficient", "Weather proof", "Warm white"]
     },
     {
       id: 4,
-      name: "Crystal Chandeliers",
-      category: "Lighting",
-      price: "$180",
-      image: "/api/placeholder/300/200",
-      description: "Stunning crystal chandeliers for elegant ambiance",
-      rating: 4.7,
+      name: "Chiavari Chairs",
+      category: "CHAIRS",
+      price: "$12",
+      image: chiavariChairs,
+      description: "Elegant chiavari chairs for weddings and events",
+      rating: 4.8,
       availability: "Available",
-      features: ["Premium crystals", "Dimmable", "Multiple sizes"]
+      features: ["Comfortable seating", "Multiple colors", "Stackable"]
     },
     {
       id: 5,
-      name: "Photo Booth Setup",
-      category: "Entertainment",
-      price: "$420",
-      image: "/api/placeholder/300/200",
-      description: "Complete photo booth with props and backdrop",
-      rating: 4.9,
+      name: "Premium Table Linen",
+      category: "LINEN",
+      price: "$25",
+      image: whiteLinen,
+      description: "High-quality table linens in various colors",
+      rating: 4.6,
       availability: "Available",
-      features: ["Props included", "Custom backdrop", "Instant prints"]
+      features: ["Multiple sizes", "Wrinkle resistant", "Premium fabric"]
     },
     {
       id: 6,
-      name: "Cocktail Bar Setup",
-      category: "Bar & Catering",
-      price: "$280",
-      image: "/api/placeholder/300/200",
-      description: "Professional mobile bar with all equipment",
+      name: "Artificial Flower Arrangements",
+      category: "ARTIFICIAL FLOWERS",
+      price: "$75",
+      image: artificialFlowers,
+      description: "Beautiful artificial flower arrangements",
+      rating: 4.5,
+      availability: "Available",
+      features: ["No maintenance", "Long lasting", "Various styles"]
+    },
+    {
+      id: 7,
+      name: "Crystal Candle Holders",
+      category: "CANDLE HOLDERS",
+      price: "$15",
+      image: tableRound,
+      description: "Elegant crystal candle holders for ambiance",
+      rating: 4.7,
+      availability: "Available",
+      features: ["Premium crystal", "Various sizes", "Safe design"]
+    },
+    {
+      id: 8,
+      name: "Red Carpet Runner",
+      category: "CARPETS",
+      price: "$45",
+      image: gazeboWhite,
+      description: "Premium red carpet for grand entrances",
       rating: 4.8,
       availability: "Available",
-      features: ["Professional setup", "Glassware included", "Portable"]
+      features: ["Various lengths", "Professional grade", "Easy installation"]
     }
   ];
 
-  const categories = ["All", "Wedding Decor", "Furniture", "Entertainment", "Lighting", "Bar & Catering"];
+  const categories = ["All", "TABLES", "GAZEBOS", "HEATING & COOLING", "LIGHTING", "LINEN", "ARTIFICIAL FLOWERS", "ACCESSORIES", "CHAIRS", "BACKDROPS", "PLINTHS", "CAKE TABLES", "FLOWER STANDS", "CARPETS", "CANDLE HOLDERS", "THEMED BACKDROPS", "WALK WAY LIGHT ARCH", "CAKE STAND", "EQUIPMENTS"];
 
   const filteredProducts = (category: string) => {
     if (category === "All") return products;
@@ -98,12 +126,12 @@ const Hire = () => {
 
         {/* Category Tabs */}
         <Tabs defaultValue="All" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6 mb-8 bg-white shadow-sm">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 mb-8 bg-white shadow-sm h-auto flex-wrap gap-1 p-2">
             {categories.map((category) => (
               <TabsTrigger 
                 key={category} 
                 value={category}
-                className="text-sm font-medium data-[state=active]:bg-primary data-[state=active]:text-white"
+                className="text-xs md:text-sm font-medium data-[state=active]:bg-primary data-[state=active]:text-white whitespace-nowrap px-2 py-1"
               >
                 {category}
               </TabsTrigger>
