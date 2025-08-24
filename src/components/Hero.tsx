@@ -15,8 +15,10 @@ const Hero = () => {
           poster={heroVideoPoster}
           className="w-full h-full object-cover"
         >
-          {/* Placeholder for video - using poster image as fallback */}
-          <source src="#" type="video/mp4" />
+          {/* Using a beautiful elegant wedding/event video */}
+          <source src="https://videos.pexels.com/video-files/6893008/6893008-hd_1920_1080_25fps.mp4" type="video/mp4" />
+          <source src="https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4" type="video/mp4" />
+          {/* Fallback to poster image if video fails to load */}
         </video>
         {/* Dark overlay for better text readability */}
         <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/60 to-background/80" />
