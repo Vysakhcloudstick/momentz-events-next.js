@@ -20,7 +20,7 @@ const Navigation = () => {
   ];
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 ${isLightPage ? 'bg-white/95 backdrop-blur-md shadow-sm' : ''}`}>
+    <header className={`fixed top-0 left-0 right-0 z-50 ${isLightPage ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100' : ''}`}>
       <nav className="max-w-7xl mx-auto px-8 py-6">
         <div className="flex items-center justify-between">
           {/* Logo */}
@@ -29,7 +29,7 @@ const Navigation = () => {
               <img
               src={momentzLogo}
               alt="Momentz Events"
-                className={`h-8 w-auto ${isLightPage ? 'opacity-100 brightness-0' : 'opacity-90'}`}
+                className={`h-8 w-auto ${isLightPage ? 'brightness-0 opacity-100' : 'opacity-90'}`}
               />
             </Link>
           </div>

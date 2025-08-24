@@ -1,8 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingCart, Star, Users, Clock, Calendar } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ShoppingCart, Star, Users, Calendar, Search, Filter } from "lucide-react";
+import { useState } from "react";
 import tableRound from "@/assets/table-round.jpg";
 import gazeboWhite from "@/assets/gazebo-white.jpg";
 import ledLights from "@/assets/led-lights.jpg";
@@ -11,6 +12,8 @@ import whiteLinen from "@/assets/white-linen.jpg";
 import artificialFlowers from "@/assets/artificial-flowers.jpg";
 
 const Hire = () => {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [searchTerm, setSearchTerm] = useState("");
   // Sample products data based on event rental categories
   const products = [
     {
@@ -108,9 +111,22 @@ const Hire = () => {
 
   const allCategories = [...categories, ...moreCategories];
   
-  const filteredProducts = (category: string) => {
-    if (category === "All") return products;
-    return products.filter(product => product.category === category);
+  const filteredProducts = () => {
+    let filtered = products;
+    
+    if (activeCategory !== "All") {
+      filtered = filtered.filter(product => product.category === activeCategory);
+    }
+    
+    if (searchTerm) {
+      filtered = filtered.filter(product => 
+        product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        product.description.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
+    return filtered;
   };
 
   return (
@@ -127,44 +143,98 @@ const Hire = () => {
           </p>
         </div>
 
-        {/* Category Filter */}
-        <div className="mb-8">
-          <div className="flex flex-wrap gap-2 justify-center">
-            {categories.map((category) => (
-              <Button
-                key={category}
-                variant={category === "All" ? "default" : "outline"}
-                size="sm"
-                className="text-xs md:text-sm"
-              >
-                {category}
-              </Button>
-            ))}
-          </div>
-          
-          {/* More Categories - Collapsible */}
-          <details className="mt-4">
-            <summary className="cursor-pointer text-center text-sm text-gray-600 hover:text-primary">
-              + Show More Categories ({moreCategories.length})
-            </summary>
-            <div className="flex flex-wrap gap-2 justify-center mt-3">
-              {moreCategories.map((category) => (
-                <Button
+        {/* Modern Search and Filter Bar */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+          <div className="flex flex-col lg:flex-row gap-4 items-center">
+            {/* Search Bar */}
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="Search products..."
+                className="pl-10 pr-4 py-2 border-gray-200 focus:border-primary focus:ring-1 focus:ring-primary"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            
+            {/* Category Pills */}
+            <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
+              {categories.slice(0, 6).map((category) => (
+                <button
                   key={category}
-                  variant="outline"
-                  size="sm"
-                  className="text-xs md:text-sm"
+                  onClick={() => setActiveCategory(category)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                    activeCategory === category
+                      ? 'bg-primary text-white shadow-md'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
                 >
                   {category}
-                </Button>
+                </button>
               ))}
+              
+              {/* More Categories Dropdown */}
+              <div className="relative group">
+                <button className="px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all duration-200 flex items-center gap-1">
+                  <Filter className="h-4 w-4" />
+                  More
+                </button>
+                <div className="absolute right-0 top-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 min-w-48">
+                  <div className="grid grid-cols-1 gap-1">
+                    {moreCategories.map((category) => (
+                      <button
+                        key={category}
+                        onClick={() => setActiveCategory(category)}
+                        className={`px-3 py-2 rounded-lg text-sm text-left transition-all duration-200 ${
+                          activeCategory === category
+                            ? 'bg-primary text-white'
+                            : 'text-gray-700 hover:bg-gray-100'
+                        }`}
+                      >
+                        {category}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
-          </details>
+          </div>
         </div>
 
-        {/* Products Grid - Show All Products for now */}
+        {/* Active Filter Display */}
+        {(activeCategory !== "All" || searchTerm) && (
+          <div className="mb-6">
+            <div className="flex flex-wrap gap-2 items-center">
+              <span className="text-sm text-gray-600">Filters:</span>
+              {activeCategory !== "All" && (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  {activeCategory}
+                  <button
+                    onClick={() => setActiveCategory("All")}
+                    className="ml-1 hover:text-red-500"
+                  >
+                    ×
+                  </button>
+                </Badge>
+              )}
+              {searchTerm && (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  Search: "{searchTerm}"
+                  <button
+                    onClick={() => setSearchTerm("")}
+                    className="ml-1 hover:text-red-500"
+                  >
+                    ×
+                  </button>
+                </Badge>
+              )}
+            </div>
+          </div>
+        )}
+        {/* Products Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product) => (
+          {filteredProducts().length > 0 ? (
+            filteredProducts().map((product) => (
             <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 bg-white border-gray-200">
               <div className="relative overflow-hidden rounded-t-lg">
                 <img
@@ -238,7 +308,16 @@ const Hire = () => {
                 </div>
               </CardContent>
             </Card>
-          ))}
+            ))
+          ) : (
+            <div className="col-span-full text-center py-16">
+              <div className="text-gray-400 mb-4">
+                <Search className="h-16 w-16 mx-auto mb-4" />
+                <h3 className="text-xl font-medium text-gray-600">No products found</h3>
+                <p className="text-gray-500 mt-2">Try adjusting your search or filter criteria</p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Call to Action */}
