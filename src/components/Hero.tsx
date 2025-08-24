@@ -37,14 +37,22 @@ const Hero = () => {
           Luxury event planning across Australia
         </p>
 
-        {/* Single CTA */}
-        <Button 
-          size="lg" 
-          className="bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 px-12 py-6 text-base font-light tracking-wide transition-all duration-300"
-          variant="outline"
-        >
-          Explore Our Services
-        </Button>
+        {/* CTA Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <Button 
+            size="lg" 
+            className="bg-primary text-black hover:bg-primary/90 px-12 py-6 text-base font-medium tracking-wide transition-all duration-300"
+          >
+            Plan Your Event
+          </Button>
+          <Button 
+            size="lg" 
+            className="bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 px-12 py-6 text-base font-light tracking-wide transition-all duration-300"
+            variant="outline"
+          >
+            Explore Our Services
+          </Button>
+        </div>
       </div>
     </section>
   );
