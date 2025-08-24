@@ -27,7 +27,7 @@ const Navigation = () => {
               <img
               src={momentzLogo}
               alt="Momentz Events"
-                className={`h-8 w-auto ${isContactPage ? 'opacity-100' : 'opacity-90'}`}
+                className={`h-8 w-auto ${isContactPage ? 'opacity-100 filter brightness-0' : 'opacity-90'}`}
               />
             </Link>
           </div>
