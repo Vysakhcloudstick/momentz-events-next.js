@@ -58,14 +58,16 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pt-24 pb-16">
-      <div className="max-w-7xl mx-auto px-6">
+    <div className="min-h-screen bg-background pt-24 pb-16 relative">
+      {/* Background with subtle pattern */}
+      <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background" />
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
         {/* Header */}
         <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-light mb-6 text-foreground">
+          <h1 className="text-4xl md:text-5xl font-light mb-6 text-white">
             Get In <span className="text-primary font-normal">Touch</span>
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-xl text-white/70 max-w-2xl mx-auto font-light">
             Ready to create something extraordinary? Let's discuss your vision and bring it to life.
           </p>
         </div>
@@ -73,23 +75,23 @@ const Contact = () => {
         <div className="grid lg:grid-cols-2 gap-12">
           {/* Contact Information */}
           <div className="space-y-8">
-            <Card className="border-border/50">
+            <Card className="bg-black/20 backdrop-blur-sm border-white/10">
               <CardHeader>
-                <CardTitle className="text-2xl text-foreground flex items-center gap-3">
+                <CardTitle className="text-2xl text-white flex items-center gap-3">
                   <MapPin className="h-6 w-6 text-primary" />
                   Our Location
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2 text-muted-foreground">
-                <p className="font-medium text-foreground">Momentz Events Pty Ltd</p>
+              <CardContent className="space-y-2 text-white/70">
+                <p className="font-medium text-white">Momentz Events Pty Ltd</p>
                 <p>8/190 Station Road, Yeerongpilly</p>
                 <p>Anoop Madavan: QLD - 4105</p>
               </CardContent>
             </Card>
 
-            <Card className="border-border/50">
+            <Card className="bg-black/20 backdrop-blur-sm border-white/10">
               <CardHeader>
-                <CardTitle className="text-2xl text-foreground flex items-center gap-3">
+                <CardTitle className="text-2xl text-white flex items-center gap-3">
                   <Phone className="h-6 w-6 text-primary" />
                   Call Us Directly
                 </CardTitle>
@@ -97,22 +99,22 @@ const Contact = () => {
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-3">
                   <Phone className="h-4 w-4 text-primary" />
-                  <a href="tel:+61411392930" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="tel:+61411392930" className="text-white/70 hover:text-primary transition-colors">
                     +61 411 392 930
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="h-4 w-4 text-primary" />
-                  <a href="tel:+61403045555" className="text-muted-foreground hover:text-primary transition-colors">
+                  <a href="tel:+61403045555" className="text-white/70 hover:text-primary transition-colors">
                     +61 403 045 555
                   </a>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-border/50">
+            <Card className="bg-black/20 backdrop-blur-sm border-white/10">
               <CardHeader>
-                <CardTitle className="text-2xl text-foreground flex items-center gap-3">
+                <CardTitle className="text-2xl text-white flex items-center gap-3">
                   <Mail className="h-6 w-6 text-primary" />
                   Email Us
                 </CardTitle>
@@ -120,7 +122,7 @@ const Contact = () => {
               <CardContent>
                 <a 
                   href="mailto:momentzeve@gmail.com" 
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="text-white/70 hover:text-primary transition-colors"
                 >
                   momentzeve@gmail.com
                 </a>
@@ -129,9 +131,9 @@ const Contact = () => {
           </div>
 
           {/* Booking Form */}
-          <Card className="border-border/50">
+          <Card className="bg-black/20 backdrop-blur-sm border-white/10">
             <CardHeader>
-              <CardTitle className="text-2xl text-foreground flex items-center gap-3">
+              <CardTitle className="text-2xl text-white flex items-center gap-3">
                 <CalendarIcon className="h-6 w-6 text-primary" />
                 Book a Meeting
               </CardTitle>
@@ -140,7 +142,7 @@ const Contact = () => {
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
+                    <label className="block text-sm font-medium text-white mb-2">
                       Full Name *
                     </label>
                     <Input
@@ -148,12 +150,12 @@ const Contact = () => {
                       value={formData.name}
                       onChange={handleInputChange}
                       placeholder="Your full name"
-                      className="bg-background border-border"
+                      className="bg-black/30 border-white/20 text-white placeholder:text-white/50"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
+                    <label className="block text-sm font-medium text-white mb-2">
                       Email Address *
                     </label>
                     <Input
@@ -162,7 +164,7 @@ const Contact = () => {
                       value={formData.email}
                       onChange={handleInputChange}
                       placeholder="your@email.com"
-                      className="bg-background border-border"
+                      className="bg-black/30 border-white/20 text-white placeholder:text-white/50"
                       required
                     />
                   </div>
@@ -170,7 +172,7 @@ const Contact = () => {
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
+                    <label className="block text-sm font-medium text-white mb-2">
                       Phone Number *
                     </label>
                     <Input
@@ -179,12 +181,12 @@ const Contact = () => {
                       value={formData.phone}
                       onChange={handleInputChange}
                       placeholder="+61 xxx xxx xxx"
-                      className="bg-background border-border"
+                      className="bg-black/30 border-white/20 text-white placeholder:text-white/50"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
+                    <label className="block text-sm font-medium text-white mb-2">
                       Event Type
                     </label>
                     <Input
@@ -192,14 +194,14 @@ const Contact = () => {
                       value={formData.eventType}
                       onChange={handleInputChange}
                       placeholder="Wedding, Corporate, etc."
-                      className="bg-background border-border"
+                      className="bg-black/30 border-white/20 text-white placeholder:text-white/50"
                     />
                   </div>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
+                    <label className="block text-sm font-medium text-white mb-2">
                       Preferred Date *
                     </label>
                     <Popover>
@@ -207,8 +209,8 @@ const Contact = () => {
                         <Button
                           variant="outline"
                           className={cn(
-                            "w-full justify-start text-left font-normal bg-background border-border",
-                            !selectedDate && "text-muted-foreground"
+                            "w-full justify-start text-left font-normal bg-black/30 border-white/20 text-white hover:bg-black/40",
+                            !selectedDate && "text-white/50"
                           )}
                         >
                           <CalendarIcon className="mr-2 h-4 w-4" />
@@ -228,7 +230,7 @@ const Contact = () => {
                     </Popover>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
+                    <label className="block text-sm font-medium text-white mb-2">
                       Preferred Time
                     </label>
                     <Input
@@ -236,13 +238,13 @@ const Contact = () => {
                       value={formData.preferredTime}
                       onChange={handleInputChange}
                       placeholder="e.g., 2:00 PM"
-                      className="bg-background border-border"
+                      className="bg-black/30 border-white/20 text-white placeholder:text-white/50"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
+                  <label className="block text-sm font-medium text-white mb-2">
                     Message
                   </label>
                   <Textarea
@@ -251,7 +253,7 @@ const Contact = () => {
                     onChange={handleInputChange}
                     placeholder="Tell us about your event vision..."
                     rows={4}
-                    className="bg-background border-border"
+                    className="bg-black/30 border-white/20 text-white placeholder:text-white/50"
                   />
                 </div>
 
