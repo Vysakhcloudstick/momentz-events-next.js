@@ -10,6 +10,8 @@ const Navigation = () => {
   const isContactPage = location.pathname === '/contact';
   const isHirePage = location.pathname === '/hire';
   const isLightPage = isContactPage || isHirePage;
+  
+  console.log('Current path:', location.pathname, 'isLightPage:', isLightPage);
 
   const navItems = [
     { name: "Menu", href: "#menu" },
@@ -20,7 +22,7 @@ const Navigation = () => {
   ];
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 ${isLightPage ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100' : ''}`}>
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isLightPage ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100' : ''}`}>
       <nav className="max-w-7xl mx-auto px-8 py-6">
         <div className="flex items-center justify-between">
           {/* Logo */}
@@ -29,7 +31,7 @@ const Navigation = () => {
               <img
               src={momentzLogo}
               alt="Momentz Events"
-                className={`h-8 w-auto ${isLightPage ? 'brightness-0 opacity-100' : 'opacity-90'}`}
+                className={`h-8 w-auto transition-all duration-300 ${isLightPage ? 'brightness-0 contrast-200' : 'opacity-90'}`}
               />
             </Link>
           </div>
@@ -41,7 +43,7 @@ const Navigation = () => {
                 <Link
                   key={item.name}
                   to={item.href}
-                   className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light tracking-wide`}
+                   className={`transition-all duration-300 ${isLightPage ? 'text-gray-900 hover:text-primary font-medium' : 'text-white/70 hover:text-white'} text-sm font-light tracking-wide`}
                 >
                   {item.name}
                 </Link>
@@ -49,14 +51,14 @@ const Navigation = () => {
                 <a
                   key={item.name}
                   href={item.href}
-                  className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light tracking-wide`}
+                  className={`transition-all duration-300 ${isLightPage ? 'text-gray-900 hover:text-primary font-medium' : 'text-white/70 hover:text-white'} text-sm font-light tracking-wide`}
                 >
                   {item.name}
                 </a>
               )
             ))}
             
-            <button className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300`}>
+            <button className={`transition-all duration-300 ${isLightPage ? 'text-gray-900 hover:text-primary' : 'text-white/70 hover:text-white'}`}>
               <ShoppingCart className="h-5 w-5" />
             </button>
           </div>
