@@ -7,11 +7,11 @@ import { useState } from "react";
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
-  const isContactPage = location.pathname === '/contact';
-  const isHirePage = location.pathname === '/hire';
-  const isLightPage = isContactPage || isHirePage;
   
-  console.log('Current path:', location.pathname, 'isLightPage:', isLightPage);
+  // Force dark styling for hire and contact pages
+  const isDarkNavigation = location.pathname === '/contact' || location.pathname === '/hire';
+  
+  console.log('Navigation - Current path:', location.pathname, 'isDarkNavigation:', isDarkNavigation);
 
   const navItems = [
     { name: "Menu", href: "#menu" },
@@ -22,7 +22,7 @@ const Navigation = () => {
   ];
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isLightPage ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100' : ''}`}>
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isDarkNavigation ? 'bg-white shadow-lg border-b border-gray-200' : ''}`}>
       <nav className="max-w-7xl mx-auto px-8 py-6">
         <div className="flex items-center justify-between">
           {/* Logo */}
@@ -31,7 +31,8 @@ const Navigation = () => {
               <img
               src={momentzLogo}
               alt="Momentz Events"
-                className={`h-8 w-auto transition-all duration-300 ${isLightPage ? 'brightness-0 contrast-200' : 'opacity-90'}`}
+                className={`h-8 w-auto transition-all duration-300 ${isDarkNavigation ? 'brightness-0 invert-0' : 'opacity-90'}`}
+                style={isDarkNavigation ? { filter: 'brightness(0) saturate(100%)' } : {}}
               />
             </Link>
           </div>
@@ -43,7 +44,7 @@ const Navigation = () => {
                 <Link
                   key={item.name}
                   to={item.href}
-                   className={`transition-all duration-300 ${isLightPage ? 'text-gray-900 hover:text-primary font-medium' : 'text-white/70 hover:text-white'} text-sm font-light tracking-wide`}
+                   className={`transition-all duration-300 ${isDarkNavigation ? 'text-black font-semibold hover:text-primary' : 'text-white/70 hover:text-white'} text-sm tracking-wide`}
                 >
                   {item.name}
                 </Link>
@@ -51,14 +52,14 @@ const Navigation = () => {
                 <a
                   key={item.name}
                   href={item.href}
-                  className={`transition-all duration-300 ${isLightPage ? 'text-gray-900 hover:text-primary font-medium' : 'text-white/70 hover:text-white'} text-sm font-light tracking-wide`}
+                  className={`transition-all duration-300 ${isDarkNavigation ? 'text-black font-semibold hover:text-primary' : 'text-white/70 hover:text-white'} text-sm tracking-wide`}
                 >
                   {item.name}
                 </a>
               )
             ))}
             
-            <button className={`transition-all duration-300 ${isLightPage ? 'text-gray-900 hover:text-primary' : 'text-white/70 hover:text-white'}`}>
+            <button className={`transition-all duration-300 ${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'}`}>
               <ShoppingCart className="h-5 w-5" />
             </button>
           </div>
@@ -67,7 +68,7 @@ const Navigation = () => {
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300`}
+              className={`${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300`}
             >
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -76,14 +77,14 @@ const Navigation = () => {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className={`md:hidden mt-8 py-6 ${isLightPage ? 'bg-white shadow-lg' : 'bg-black/20 backdrop-blur-sm'} rounded-lg`}>
+          <div className={`md:hidden mt-8 py-6 ${isDarkNavigation ? 'bg-white shadow-lg' : 'bg-black/20 backdrop-blur-sm'} rounded-lg`}>
             <div className="flex flex-col space-y-4 px-4">
               {navItems.map((item) => (
                 item.isRoute ? (
                   <Link
                     key={item.name}
                     to={item.href}
-                    className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light py-2`}
+                    className={`${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light py-2`}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {item.name}
@@ -92,14 +93,14 @@ const Navigation = () => {
                   <a
                     key={item.name}
                     href={item.href}
-                    className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light py-2`}
+                    className={`${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light py-2`}
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {item.name}
                   </a>
                 )
               ))}
-              <button className={`${isLightPage ? 'text-gray-700 hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 flex items-center pt-2`}>
+              <button className={`${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 flex items-center pt-2`}>
                 <ShoppingCart className="h-4 w-4 mr-2" />
                 Cart
               </button>
