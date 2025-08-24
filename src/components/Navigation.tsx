@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, Menu, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import momentzLogo from "@/assets/momentz-logo.png";
 import { useState } from "react";
 
@@ -10,7 +11,7 @@ const Navigation = () => {
     { name: "Menu", href: "#menu" },
     { name: "Hire", href: "#hire" },
     { name: "About", href: "#about" },
-    { name: "Contact", href: "#contact" },
+    { name: "Contact", href: "/contact", isRoute: true },
     { name: "Gallery", href: "#gallery" },
   ];
 
@@ -20,23 +21,35 @@ const Navigation = () => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <div className="flex items-center">
-            <img
+            <Link to="/">
+              <img
               src={momentzLogo}
               alt="Momentz Events"
-              className="h-8 w-auto opacity-90"
-            />
+                className="h-8 w-auto opacity-90"
+              />
+            </Link>
           </div>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-12">
             {navItems.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                className="text-white/70 hover:text-white transition-all duration-300 text-sm font-light tracking-wide"
-              >
-                {item.name}
-              </a>
+              item.isRoute ? (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className="text-white/70 hover:text-white transition-all duration-300 text-sm font-light tracking-wide"
+                >
+                  {item.name}
+                </Link>
+              ) : (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  className="text-white/70 hover:text-white transition-all duration-300 text-sm font-light tracking-wide"
+                >
+                  {item.name}
+                </a>
+              )
             ))}
             
             <button className="text-white/70 hover:text-white transition-all duration-300">
@@ -60,14 +73,25 @@ const Navigation = () => {
           <div className="md:hidden mt-8 py-6 bg-black/20 backdrop-blur-sm rounded-lg">
             <div className="flex flex-col space-y-4 px-4">
               {navItems.map((item) => (
-                <a
-                  key={item.name}
-                  href={item.href}
-                  className="text-white/70 hover:text-white transition-all duration-300 text-sm font-light py-2"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {item.name}
-                </a>
+                item.isRoute ? (
+                  <Link
+                    key={item.name}
+                    to={item.href}
+                    className="text-white/70 hover:text-white transition-all duration-300 text-sm font-light py-2"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {item.name}
+                  </Link>
+                ) : (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    className="text-white/70 hover:text-white transition-all duration-300 text-sm font-light py-2"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {item.name}
+                  </a>
+                )
               ))}
               <button className="text-white/70 hover:text-white transition-all duration-300 flex items-center pt-2">
                 <ShoppingCart className="h-4 w-4 mr-2" />
