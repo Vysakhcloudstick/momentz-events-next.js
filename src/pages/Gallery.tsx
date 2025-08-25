@@ -234,59 +234,86 @@ const Gallery = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted">
+    <div className="min-h-screen bg-slate-50">
       {/* Hero Section */}
-      <section className="relative pt-28 pb-16 px-4">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-secondary/5" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,theme(colors.primary/0.1),transparent)] bg-[radial-gradient(circle_at_70%_80%,theme(colors.secondary/0.1),transparent)]" />
+      <section className="relative pt-32 pb-16 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100">
+        {/* Decorative elements */}
+        <div className="absolute inset-0">
+          <div className="absolute top-20 left-1/4 w-72 h-72 bg-primary/8 rounded-full blur-3xl"></div>
+          <div className="absolute top-40 right-1/3 w-96 h-96 bg-accent/6 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
+        </div>
         
-        <div className="relative max-w-7xl mx-auto text-center">
-          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-6">
-            Event Gallery
+        <div className="relative max-w-7xl mx-auto px-6 text-center">
+          <div className="mb-8">
+            <span className="inline-block px-4 py-2 bg-accent/10 text-accent text-sm font-medium rounded-full mb-6">
+              Visual Portfolio
+            </span>
+          </div>
+          <h1 className="text-5xl md:text-7xl font-light tracking-tight mb-8 leading-tight">
+            <span className="text-slate-800">Event</span>
+            <br />
+            <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent font-medium">
+              Gallery
+            </span>
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-            Explore our collection of memorable moments captured at various events
+          <p className="text-xl md:text-2xl text-slate-600 max-w-4xl mx-auto leading-relaxed font-light mb-12">
+            Explore our collection of memorable moments captured at various events. 
+            From intimate celebrations to grand occasions, witness the magic we create.
           </p>
           
           {/* Category Filter */}
-          <div className="flex flex-wrap justify-center gap-2 mb-8">
+          <div className="flex flex-wrap justify-center gap-3 mb-8">
             {categories.map((category) => (
-              <Button
+              <button
                 key={category}
-                variant={selectedCategory === category ? "default" : "outline"}
-                size="sm"
                 onClick={() => setSelectedCategory(category)}
-                className="transition-all duration-300"
+                className={`px-6 py-3 rounded-full text-sm font-medium transition-all duration-200 ${
+                  selectedCategory === category
+                    ? 'bg-primary text-white shadow-md'
+                    : 'bg-white/80 backdrop-blur-sm text-slate-700 hover:bg-white shadow-lg border border-slate-200'
+                }`}
               >
                 {category}
-              </Button>
+              </button>
             ))}
           </div>
+        </div>
+        
+        {/* Bottom wave */}
+        <div className="absolute bottom-0 left-0 right-0">
+          <svg viewBox="0 0 1200 120" className="w-full h-16 text-slate-100">
+            <path d="M0,60 C300,120 900,0 1200,60 L1200,120 L0,120 Z" fill="currentColor" />
+          </svg>
         </div>
       </section>
 
       {/* Content Section */}
-      <section className="px-4 pb-16">
-        <div className="max-w-7xl mx-auto">
+      <section className="bg-slate-100 pb-16">
+        <div className="max-w-7xl mx-auto px-6">
           {/* Tab Navigation */}
-          <div className="flex justify-center mb-12">
-            <div className="bg-card rounded-full p-1 shadow-lg border">
-              <Button
-                variant={activeTab === 'photos' ? 'default' : 'ghost'}
-                size="lg"
+          <div className="flex justify-center mb-12 pt-8">
+            <div className="bg-white rounded-2xl p-2 shadow-sm border border-gray-100">
+              <button
                 onClick={() => setActiveTab('photos')}
-                className="rounded-full px-8"
+                className={`px-8 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+                  activeTab === 'photos'
+                    ? 'bg-primary text-white shadow-md'
+                    : 'text-slate-600 hover:text-slate-800'
+                }`}
               >
                 Photos ({filteredPhotos.length})
-              </Button>
-              <Button
-                variant={activeTab === 'videos' ? 'default' : 'ghost'}
-                size="lg"
+              </button>
+              <button
                 onClick={() => setActiveTab('videos')}
-                className="rounded-full px-8"
+                className={`px-8 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+                  activeTab === 'videos'
+                    ? 'bg-primary text-white shadow-md'
+                    : 'text-slate-600 hover:text-slate-800'
+                }`}
               >
                 Videos ({filteredVideos.length})
-              </Button>
+              </button>
             </div>
           </div>
 
@@ -296,7 +323,7 @@ const Gallery = () => {
               {filteredPhotos.map((photo, index) => (
                 <Card 
                   key={photo.id} 
-                  className="group overflow-hidden hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 cursor-pointer"
+                  className="group overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1 cursor-pointer bg-white border-gray-200"
                   onClick={() => openMedia('photo', photo, index)}
                 >
                   <div className="relative overflow-hidden">
@@ -339,7 +366,7 @@ const Gallery = () => {
               {filteredVideos.map((video, index) => (
                 <Card 
                   key={video.id} 
-                  className="group overflow-hidden hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 cursor-pointer"
+                  className="group overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1 cursor-pointer bg-white border-gray-200"
                   onClick={() => openMedia('video', video, index)}
                 >
                   <div className="relative overflow-hidden">
@@ -488,19 +515,19 @@ const Gallery = () => {
       </Dialog>
 
       {/* Call to Action */}
-      <section className="bg-gradient-to-r from-primary to-secondary py-16 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-            Want Us to Capture Your Next Event?
+      <section className="bg-white py-16">
+        <div className="max-w-4xl mx-auto text-center px-6">
+          <h2 className="text-3xl md:text-4xl font-light mb-6 text-slate-900">
+            Want Us to <span className="text-primary font-normal">Capture Your Next Event?</span>
           </h2>
-          <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">
+          <p className="text-slate-600 text-lg mb-8 max-w-2xl mx-auto">
             Let's create beautiful memories together. Get in touch to discuss your event photography and videography needs.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" variant="secondary" className="font-semibold">
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
               Get a Quote
             </Button>
-            <Button size="lg" variant="outline" className="bg-transparent border-white text-white hover:bg-white hover:text-primary">
+            <Button size="lg" variant="outline" className="border-gray-300 hover:bg-gray-50">
               View Our Services
             </Button>
           </div>

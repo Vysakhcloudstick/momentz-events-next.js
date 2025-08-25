@@ -8,8 +8,8 @@ const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   
-  // Force dark styling for hire, product detail, and contact pages
-  const isDarkNavigation = location.pathname === '/contact' || location.pathname.startsWith('/hire');
+  // Force dark styling for hire, product detail, contact, and gallery pages
+  const isDarkNavigation = location.pathname === '/contact' || location.pathname.startsWith('/hire') || location.pathname === '/gallery';
   
   console.log('Navigation - Current path:', location.pathname, 'isDarkNavigation:', isDarkNavigation);
 
