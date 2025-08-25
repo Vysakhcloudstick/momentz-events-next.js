@@ -72,7 +72,7 @@ const ProductDetail = () => {
   const totalPrice = product.price * quantity;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 pt-20">
       {/* Navigation breadcrumb */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-6 py-4">
@@ -288,21 +288,38 @@ const ProductDetail = () => {
           </Card>
         </div>
 
-        {/* Related Products */}
-        <div className="mt-16">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">You might also like</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Related Products Section - Moved to bottom */}
+        <div className="mt-20 pt-12 border-t border-slate-200">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-slate-900 mb-4">You might also like</h2>
+            <p className="text-slate-600 max-w-2xl mx-auto">
+              Discover more premium rental items that complement your selection
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {products.slice(1, 4).map((relatedProduct) => (
-              <Card key={relatedProduct.id} className="group hover:shadow-lg transition-all duration-300">
+              <Card key={relatedProduct.id} className="group hover:shadow-lg transition-all duration-300 bg-white">
                 <div className="relative overflow-hidden rounded-t-lg">
                   <img
                     src={relatedProduct.image}
                     alt={relatedProduct.name}
                     className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                   />
+                  <Badge className="absolute top-3 right-3 bg-green-500 hover:bg-green-600">
+                    Available
+                  </Badge>
                 </div>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">
+                  <div className="flex justify-between items-start mb-2">
+                    <Badge variant="outline" className="text-xs border-primary text-primary">
+                      {relatedProduct.category}
+                    </Badge>
+                    <div className="flex items-center gap-1">
+                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                      <span className="text-sm text-slate-600">{relatedProduct.rating}</span>
+                    </div>
+                  </div>
+                  <CardTitle className="text-lg mb-2">
                     <Link 
                       to={`/hire/${relatedProduct.id}`}
                       className="hover:text-primary transition-colors"
@@ -310,10 +327,39 @@ const ProductDetail = () => {
                       {relatedProduct.name}
                     </Link>
                   </CardTitle>
-                  <div className="text-xl font-bold text-primary">${relatedProduct.price}/day</div>
+                  <p className="text-sm text-slate-600 mb-3">{relatedProduct.description}</p>
+                  <div className="flex justify-between items-center">
+                    <div className="text-xl font-bold text-primary">${relatedProduct.price}/day</div>
+                    <Button size="sm" variant="outline">
+                      <ShoppingCart className="h-4 w-4 mr-1" />
+                      Add
+                    </Button>
+                  </div>
                 </CardHeader>
               </Card>
             ))}
+          </div>
+        </div>
+
+        {/* Call to Action Footer */}
+        <div className="mt-16 mb-8 text-center bg-gradient-to-r from-primary/5 to-accent/5 rounded-2xl p-12">
+          <h3 className="text-2xl font-bold text-slate-900 mb-4">
+            Ready to make your event unforgettable?
+          </h3>
+          <p className="text-slate-600 mb-6 max-w-xl mx-auto">
+            Contact our team for personalized recommendations and custom packages
+          </p>
+          <div className="flex gap-4 justify-center">
+            <Link to="/contact">
+              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
+                Get Quote
+              </Button>
+            </Link>
+            <Link to="/hire">
+              <Button size="lg" variant="outline">
+                Browse More
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
