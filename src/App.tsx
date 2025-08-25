@@ -7,6 +7,7 @@ import Navigation from "@/components/Navigation";
 import Index from "./pages/Index";
 import Contact from "./pages/Contact";
 import Hire from "./pages/Hire";
+import ProductDetail from "./pages/ProductDetail";
 import Gallery from "./pages/Gallery";
 import NotFound from "./pages/NotFound";
 
@@ -22,6 +23,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/hire" element={<Hire />} />
+          <Route path="/hire/:id" element={<ProductDetail />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/gallery" element={<Gallery />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

@@ -1,0 +1,324 @@
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { 
+  ShoppingCart, 
+  Star, 
+  ArrowLeft, 
+  Plus, 
+  Minus, 
+  Heart,
+  Share,
+  Calendar,
+  Shield,
+  Truck,
+  Clock
+} from "lucide-react";
+import { useState } from "react";
+import tableRound from "@/assets/table-round.jpg";
+import gazeboWhite from "@/assets/gazebo-white.jpg";
+import ledLights from "@/assets/led-lights.jpg";
+import chiavariChairs from "@/assets/chiavari-chairs.jpg";
+import whiteLinen from "@/assets/white-linen.jpg";
+import artificialFlowers from "@/assets/artificial-flowers.jpg";
+
+const ProductDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [quantity, setQuantity] = useState(1);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+  // Sample products data (in a real app, this would come from an API)
+  const products = [
+    {
+      id: 1,
+      name: "Round Dining Tables",
+      category: "TABLES",
+      price: 45,
+      image: tableRound,
+      images: [tableRound, gazeboWhite, ledLights], // Multiple images for gallery
+      description: "Premium round tables seating 8-10 guests, perfect for elegant dining experiences at weddings and special events.",
+      longDescription: "Our premium round dining tables are crafted from high-quality materials and designed to seat 8-10 guests comfortably. Each table features an elegant design that complements any event theme, from rustic outdoor weddings to sophisticated corporate gatherings. The tables are easy to set up and can be paired with our premium linens and centerpieces.",
+      rating: 4.8,
+      reviewCount: 127,
+      availability: "Available",
+      features: ["Seats 8-10", "White linen available", "Elegant design", "Weather resistant", "Easy setup"],
+      specifications: {
+        "Diameter": "60 inches",
+        "Height": "30 inches",
+        "Material": "High-grade wood composite",
+        "Weight": "45 lbs",
+        "Setup": "Tool-free assembly"
+      },
+      rentalTerms: ["Minimum 1-day rental", "Setup service available", "Free delivery within 10 miles"],
+      relatedProducts: [2, 4, 5]
+    }
+    // ... other products would be here
+  ];
+
+  // Find the product by ID
+  const product = products.find(p => p.id === parseInt(id || "1")) || products[0];
+
+  const incrementQuantity = () => setQuantity(prev => prev + 1);
+  const decrementQuantity = () => setQuantity(prev => Math.max(1, prev - 1));
+
+  const handleAddToCart = () => {
+    // In a real app, this would add to cart context/state
+    console.log(`Added ${quantity} x ${product.name} to cart`);
+  };
+
+  const totalPrice = product.price * quantity;
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Navigation breadcrumb */}
+      <div className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center gap-2 text-sm text-slate-600">
+            <Link to="/hire" className="hover:text-primary transition-colors">
+              Hire
+            </Link>
+            <span>/</span>
+            <span className="text-slate-900">{product.name}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Back button */}
+        <Button
+          variant="ghost"
+          onClick={() => navigate(-1)}
+          className="mb-6 hover:bg-slate-100"
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back to Products
+        </Button>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          {/* Product Images */}
+          <div className="space-y-4">
+            <div className="aspect-square bg-white rounded-xl overflow-hidden shadow-sm">
+              <img
+                src={product.images?.[selectedImageIndex] || product.image}
+                alt={product.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            
+            {/* Image thumbnails */}
+            {product.images && product.images.length > 1 && (
+              <div className="flex gap-3">
+                {product.images.map((img, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImageIndex(index)}
+                    className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors ${
+                      selectedImageIndex === index ? 'border-primary' : 'border-slate-200'
+                    }`}
+                  >
+                    <img src={img} alt={`${product.name} ${index + 1}`} className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Product Details */}
+          <div className="space-y-6">
+            <div>
+              <Badge variant="outline" className="mb-3 border-primary text-primary">
+                {product.category}
+              </Badge>
+              <h1 className="text-3xl font-bold text-slate-900 mb-2">{product.name}</h1>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center gap-1">
+                  <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                  <span className="font-medium text-slate-700">{product.rating}</span>
+                </div>
+                <span className="text-slate-500">({product.reviewCount} reviews)</span>
+                <Badge className="bg-green-100 text-green-800 border-green-200">
+                  {product.availability}
+                </Badge>
+              </div>
+            </div>
+
+            {/* Price */}
+            <div className="bg-slate-100 rounded-xl p-6">
+              <div className="flex items-baseline gap-2 mb-2">
+                <span className="text-4xl font-bold text-primary">${product.price}</span>
+                <span className="text-slate-600">per day</span>
+              </div>
+              <p className="text-sm text-slate-600">Minimum 1-day rental</p>
+            </div>
+
+            {/* Quantity Selection */}
+            <div className="space-y-3">
+              <label className="text-sm font-medium text-slate-700">Quantity</label>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={decrementQuantity}
+                  disabled={quantity <= 1}
+                  className="h-10 w-10"
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <Input
+                  type="number"
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="w-20 text-center"
+                  min="1"
+                />
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={incrementQuantity}
+                  className="h-10 w-10"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Total Price */}
+            <div className="bg-primary/5 rounded-xl p-4">
+              <div className="flex justify-between items-center">
+                <span className="font-medium text-slate-700">Total ({quantity} item{quantity > 1 ? 's' : ''})</span>
+                <span className="text-2xl font-bold text-primary">${totalPrice}</span>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-3">
+              <Button
+                onClick={handleAddToCart}
+                className="flex-1 bg-primary hover:bg-primary/90 text-white h-12"
+              >
+                <ShoppingCart className="h-5 w-5 mr-2" />
+                Add to Cart
+              </Button>
+              <Button variant="outline" size="icon" className="h-12 w-12">
+                <Heart className="h-5 w-5" />
+              </Button>
+              <Button variant="outline" size="icon" className="h-12 w-12">
+                <Share className="h-5 w-5" />
+              </Button>
+            </div>
+
+            {/* Service Features */}
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t">
+              <div className="text-center">
+                <Truck className="h-6 w-6 mx-auto mb-2 text-primary" />
+                <p className="text-xs text-slate-600">Free Delivery</p>
+              </div>
+              <div className="text-center">
+                <Shield className="h-6 w-6 mx-auto mb-2 text-primary" />
+                <p className="text-xs text-slate-600">Insured Items</p>
+              </div>
+              <div className="text-center">
+                <Clock className="h-6 w-6 mx-auto mb-2 text-primary" />
+                <p className="text-xs text-slate-600">24/7 Support</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Product Details Tabs */}
+        <div className="mt-16 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Description */}
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle>Description</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-slate-600 leading-relaxed mb-4">
+                  {product.longDescription}
+                </p>
+                <div className="space-y-2">
+                  <h4 className="font-medium text-slate-800">Key Features:</h4>
+                  {product.features.map((feature, index) => (
+                    <div key={index} className="flex items-center gap-2 text-sm text-slate-600">
+                      <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
+                      {feature}
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Specifications */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Specifications</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {Object.entries(product.specifications).map(([key, value]) => (
+                    <div key={key} className="flex justify-between text-sm">
+                      <span className="text-slate-600">{key}:</span>
+                      <span className="font-medium text-slate-800">{value}</span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Rental Terms */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Rental Terms</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {product.rentalTerms.map((term, index) => (
+                  <div key={index} className="flex items-center gap-2 text-sm text-slate-600">
+                    <Calendar className="h-4 w-4 text-primary" />
+                    {term}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Related Products */}
+        <div className="mt-16">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">You might also like</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {products.slice(1, 4).map((relatedProduct) => (
+              <Card key={relatedProduct.id} className="group hover:shadow-lg transition-all duration-300">
+                <div className="relative overflow-hidden rounded-t-lg">
+                  <img
+                    src={relatedProduct.image}
+                    alt={relatedProduct.name}
+                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">
+                    <Link 
+                      to={`/hire/${relatedProduct.id}`}
+                      className="hover:text-primary transition-colors"
+                    >
+                      {relatedProduct.name}
+                    </Link>
+                  </CardTitle>
+                  <div className="text-xl font-bold text-primary">${relatedProduct.price}/day</div>
+                </CardHeader>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductDetail;

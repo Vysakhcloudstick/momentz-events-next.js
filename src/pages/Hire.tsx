@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ShoppingCart, Star, Users, Calendar, Search, Filter } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import tableRound from "@/assets/table-round.jpg";
 import gazeboWhite from "@/assets/gazebo-white.jpg";
 import ledLights from "@/assets/led-lights.jpg";
@@ -308,7 +309,12 @@ const Hire = () => {
                         {product.category}
                       </Badge>
                       <CardTitle className="text-xl font-semibold text-gray-900 group-hover:text-primary transition-colors">
-                        {product.name}
+                        <Link 
+                          to={`/hire/${product.id}`}
+                          className="hover:text-primary transition-colors cursor-pointer"
+                        >
+                          {product.name}
+                        </Link>
                       </CardTitle>
                     </div>
                     <div className="text-right">
