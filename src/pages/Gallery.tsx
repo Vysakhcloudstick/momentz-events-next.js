@@ -11,90 +11,182 @@ const Gallery = () => {
   const photos = [
     {
       id: 1,
-      src: "/api/placeholder/400/300",
-      alt: "Wedding Reception",
+      src: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      alt: "Elegant Wedding Reception",
       event: "Wedding",
-      likes: 24,
-      category: "Receptions"
+      likes: 124,
+      category: "Weddings"
     },
     {
       id: 2,
-      src: "/api/placeholder/400/400",
-      alt: "Corporate Event",
+      src: "https://images.unsplash.com/photo-1511578314322-379afb476865?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80",
+      alt: "Corporate Conference Setup",
       event: "Corporate",
-      likes: 18,
+      likes: 89,
       category: "Corporate"
     },
     {
       id: 3,
-      src: "/api/placeholder/300/400",
-      alt: "Birthday Celebration",
+      src: "https://images.unsplash.com/photo-1464207687429-7505649dae38?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2073&q=80",
+      alt: "Birthday Celebration with Balloons",
       event: "Birthday",
-      likes: 32,
+      likes: 156,
       category: "Birthdays"
     },
     {
       id: 4,
-      src: "/api/placeholder/500/300",
-      alt: "Product Launch",
+      src: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      alt: "Product Launch Event Stage",
       event: "Corporate",
-      likes: 15,
+      likes: 78,
       category: "Launches"
     },
     {
       id: 5,
-      src: "/api/placeholder/400/500",
-      alt: "Anniversary Party",
+      src: "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      alt: "Anniversary Dinner Party",
       event: "Anniversary",
-      likes: 28,
+      likes: 203,
       category: "Celebrations"
     },
     {
       id: 6,
-      src: "/api/placeholder/350/300",
-      alt: "Graduation Party",
+      src: "https://images.unsplash.com/photo-1523050854058-8df90110c9d1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      alt: "Graduation Ceremony Celebration",
       event: "Graduation",
-      likes: 21,
+      likes: 134,
       category: "Graduations"
+    },
+    {
+      id: 7,
+      src: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2087&q=80",
+      alt: "Outdoor Wedding Ceremony",
+      event: "Wedding",
+      likes: 267,
+      category: "Weddings"
+    },
+    {
+      id: 8,
+      src: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80",
+      alt: "Corporate Gala Dinner",
+      event: "Corporate",
+      likes: 92,
+      category: "Corporate"
+    },
+    {
+      id: 9,
+      src: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      alt: "Kids Birthday Party Fun",
+      event: "Birthday",
+      likes: 145,
+      category: "Birthdays"
+    },
+    {
+      id: 10,
+      src: "https://images.unsplash.com/photo-1505236858219-8359eb29e329?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2062&q=80",
+      alt: "Elegant Table Setting",
+      event: "Wedding",
+      likes: 189,
+      category: "Weddings"
+    },
+    {
+      id: 11,
+      src: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      alt: "Conference Networking Event",
+      event: "Corporate",
+      likes: 67,
+      category: "Corporate"
+    },
+    {
+      id: 12,
+      src: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      alt: "Sweet Sixteen Celebration",
+      event: "Birthday",
+      likes: 178,
+      category: "Birthdays"
     }
   ];
 
   const videos = [
     {
       id: 1,
-      thumbnail: "/api/placeholder/400/300",
+      thumbnail: "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2087&q=80",
       title: "Wedding Highlights Reel",
       duration: "3:45",
       event: "Wedding",
-      views: 156,
-      category: "Weddings"
+      views: 1256,
+      category: "Weddings",
+      videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
     },
     {
       id: 2,
-      thumbnail: "/api/placeholder/400/300",
+      thumbnail: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2126&q=80",
       title: "Corporate Event Coverage",
       duration: "5:20",
       event: "Corporate",
-      views: 89,
-      category: "Corporate"
+      views: 892,
+      category: "Corporate",
+      videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
     },
     {
       id: 3,
-      thumbnail: "/api/placeholder/400/300",
+      thumbnail: "https://images.unsplash.com/photo-1558618666-fbd6c506cd57?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2006&q=80",
       title: "Birthday Party Moments",
       duration: "2:15",
       event: "Birthday",
-      views: 203,
-      category: "Birthdays"
+      views: 2034,
+      category: "Birthdays",
+      videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
     },
     {
       id: 4,
-      thumbnail: "/api/placeholder/400/300",
+      thumbnail: "https://images.unsplash.com/photo-1559223607-b4d0555ae227?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
       title: "Product Launch Event",
       duration: "4:30",
       event: "Corporate",
-      views: 127,
-      category: "Launches"
+      views: 1278,
+      category: "Launches",
+      videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+    },
+    {
+      id: 5,
+      thumbnail: "https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      title: "Graduation Ceremony Highlights",
+      duration: "6:12",
+      event: "Graduation",
+      views: 856,
+      category: "Graduations",
+      videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+    },
+    {
+      id: 6,
+      thumbnail: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      title: "Anniversary Celebration",
+      duration: "3:28",
+      event: "Anniversary",
+      views: 1456,
+      category: "Celebrations",
+      videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"
+    },
+    {
+      id: 7,
+      thumbnail: "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      title: "Outdoor Wedding Ceremony",
+      duration: "7:45",
+      event: "Wedding",
+      views: 3245,
+      category: "Weddings",
+      videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"
+    },
+    {
+      id: 8,
+      thumbnail: "https://images.unsplash.com/photo-1478146896981-b80fe463b330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+      title: "Corporate Gala Night",
+      duration: "4:56",
+      event: "Corporate",
+      views: 723,
+      category: "Corporate",
+      videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
     }
   ];
 
