@@ -17,6 +17,7 @@ import {
   Clock
 } from "lucide-react";
 import { useState } from "react";
+import { useCart } from "@/contexts/CartContext";
 import tableRound from "@/assets/table-round.jpg";
 import gazeboWhite from "@/assets/gazebo-white.jpg";
 import ledLights from "@/assets/led-lights.jpg";
@@ -29,6 +30,7 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const { addItem } = useCart();
 
   // Sample products data (in a real app, this would come from an API)
   const products = [
@@ -65,8 +67,18 @@ const ProductDetail = () => {
   const decrementQuantity = () => setQuantity(prev => Math.max(1, prev - 1));
 
   const handleAddToCart = () => {
-    // In a real app, this would add to cart context/state
-    console.log(`Added ${quantity} x ${product.name} to cart`);
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      category: product.category,
+      rentalDays: 1,
+      quantity: quantity
+    });
+    
+    // Show success message or redirect to cart
+    alert(`Added ${quantity} x ${product.name} to cart!`);
   };
 
   const totalPrice = product.price * quantity;

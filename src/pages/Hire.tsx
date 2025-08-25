@@ -346,6 +346,10 @@ const Hire = () => {
 
                   <div className="flex gap-2">
                     <Button 
+                      onClick={() => {
+                        // Add to cart functionality
+                        console.log(`Added ${product.name} to cart`);
+                      }}
                       className="flex-1 bg-primary hover:bg-primary/90 text-white"
                       size="sm"
                     >
@@ -356,6 +360,10 @@ const Hire = () => {
                       variant="outline" 
                       size="sm"
                       className="px-3 border-gray-300 hover:bg-gray-50"
+                      onClick={() => {
+                        // Quick add to cart
+                        console.log(`Quick add ${product.name} to cart`);
+                      }}
                     >
                       <ShoppingCart className="h-4 w-4" />
                     </Button>

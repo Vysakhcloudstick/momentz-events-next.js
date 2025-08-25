@@ -3,13 +3,16 @@ import { ShoppingCart, Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import momentzLogo from "@/assets/momentz-logo.png";
 import { useState } from "react";
+import { useCart } from "@/contexts/CartContext";
+import { Badge } from "@/components/ui/badge";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const { state } = useCart();
   
   // Force dark styling for hire, product detail, contact, and gallery pages
-  const isDarkNavigation = location.pathname === '/contact' || location.pathname.startsWith('/hire') || location.pathname === '/gallery';
+  const isDarkNavigation = location.pathname === '/contact' || location.pathname.startsWith('/hire') || location.pathname === '/gallery' || location.pathname === '/cart';
   
   console.log('Navigation - Current path:', location.pathname, 'isDarkNavigation:', isDarkNavigation);
 
@@ -57,9 +60,20 @@ const Navigation = () => {
               )
             ))}
             
-            <button className={`transition-all duration-300 ${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'}`}>
+            <Link
+              to="/cart"
+              className={`transition-all duration-300 ${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} relative`}
+            >
               <ShoppingCart className="h-5 w-5" />
-            </button>
+              {state.itemCount > 0 && (
+                <Badge 
+                  variant="destructive" 
+                  className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
+                >
+                  {state.itemCount}
+                </Badge>
+              )}
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -98,10 +112,14 @@ const Navigation = () => {
                   </a>
                 )
               ))}
-              <button className={`${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 flex items-center pt-2`}>
+              <Link
+                to="/cart" 
+                className={`${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 flex items-center pt-2`}
+                onClick={() => setIsMenuOpen(false)}
+              >
                 <ShoppingCart className="h-4 w-4 mr-2" />
-                Cart
-              </button>
+                Cart {state.itemCount > 0 && `(${state.itemCount})`}
+              </Link>
             </div>
           </div>
         )}
