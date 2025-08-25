@@ -219,37 +219,39 @@ const ProductDetail = () => {
         <div className="mt-16 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Description */}
-            <Card className="lg:col-span-2 bg-white shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader>
-                <CardTitle className="text-foreground">Description</CardTitle>
+            <Card className="lg:col-span-2 bg-white shadow-sm border border-slate-200">
+              <CardHeader className="border-b border-slate-100">
+                <CardTitle className="text-2xl font-semibold text-slate-900">Description</CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground leading-relaxed mb-4">
+              <CardContent className="pt-6">
+                <p className="text-slate-600 leading-relaxed mb-6">
                   {product.longDescription}
                 </p>
-                <div className="space-y-2">
-                  <h4 className="font-medium text-foreground">Key Features:</h4>
-                  {product.features.map((feature, index) => (
-                    <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
-                      {feature}
-                    </div>
-                  ))}
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-slate-800 text-lg">Key Features:</h4>
+                  <div className="grid grid-cols-1 gap-2">
+                    {product.features.map((feature, index) => (
+                      <div key={index} className="flex items-center gap-3 text-sm text-slate-600 bg-slate-50 p-3 rounded-lg">
+                        <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0"></div>
+                        <span>{feature}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </CardContent>
             </Card>
 
             {/* Specifications */}
-            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader>
-                <CardTitle className="text-foreground">Specifications</CardTitle>
+            <Card className="bg-white shadow-sm border border-slate-200">
+              <CardHeader className="border-b border-slate-100">
+                <CardTitle className="text-2xl font-semibold text-slate-900">Specifications</CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
+              <CardContent className="pt-6">
+                <div className="space-y-4">
                   {Object.entries(product.specifications).map(([key, value]) => (
-                    <div key={key} className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">{key}:</span>
-                      <span className="font-medium text-foreground">{value}</span>
+                    <div key={key} className="flex justify-between items-center py-3 border-b border-slate-100 last:border-b-0">
+                      <span className="text-slate-600 font-medium">{key}:</span>
+                      <span className="font-semibold text-slate-800 text-right">{value}</span>
                     </div>
                   ))}
                 </div>
@@ -258,16 +260,16 @@ const ProductDetail = () => {
           </div>
 
           {/* Rental Terms */}
-          <Card className="bg-white shadow-sm hover:shadow-md transition-shadow">
-            <CardHeader>
-              <CardTitle className="text-foreground">Rental Terms</CardTitle>
+          <Card className="bg-white shadow-sm border border-slate-200">
+            <CardHeader className="border-b border-slate-100">
+              <CardTitle className="text-2xl font-semibold text-slate-900">Rental Terms</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {product.rentalTerms.map((term, index) => (
-                  <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Calendar className="h-4 w-4 text-primary" />
-                    {term}
+                  <div key={index} className="flex items-center gap-3 p-4 bg-slate-50 rounded-lg">
+                    <Calendar className="h-5 w-5 text-primary flex-shrink-0" />
+                    <span className="text-slate-700 font-medium">{term}</span>
                   </div>
                 ))}
               </div>
