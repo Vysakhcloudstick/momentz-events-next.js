@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { MapPin, Phone, Mail, CalendarIcon, Clock } from "lucide-react";
+import { MapPin, Phone, Mail, CalendarIcon, Send, Clock } from "lucide-react";
 import { useState } from "react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -58,86 +58,72 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 pt-24 pb-16 relative overflow-hidden">
-      {/* Background decorative elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-primary/5 blur-3xl"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-accent/5 blur-3xl"></div>
-      </div>
-      
-      <div className="relative z-10 max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <div className="text-center mb-20 animate-fade-in-up">
-          <h1 className="text-5xl md:text-6xl font-light mb-8 text-foreground tracking-tight">
-            Get In <span className="text-primary font-medium bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Touch</span>
+    <div className="min-h-screen bg-background">
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5"></div>
+        <div className="relative max-w-4xl mx-auto px-6 text-center">
+          <h1 className="text-5xl md:text-7xl font-light tracking-tight mb-6">
+            <span className="text-foreground">Let's Create</span>
+            <br />
+            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent font-medium">
+              Something Extraordinary
+            </span>
           </h1>
-          <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed">
-            Ready to create something extraordinary? Let's discuss your vision and bring it to life.
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed font-light">
+            Ready to bring your vision to life? We're here to make your event unforgettable.
           </p>
-          <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto mt-8 rounded-full"></div>
         </div>
+      </section>
 
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-          {/* Contact Information */}
-          <div className="space-y-8 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-            <Card className="group bg-card/80 backdrop-blur-sm shadow-xl border-border/50 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-xl font-medium text-foreground flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <MapPin className="h-5 w-5 text-primary" />
-                  </div>
-                  Our Location
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-muted-foreground">
-                <p className="font-semibold text-foreground text-lg">Momentz Events Pty Ltd</p>
-                <p className="text-muted-foreground">8/190 Station Road, Yeerongpilly</p>
-                <p className="text-muted-foreground">Anoop Madavan: QLD - 4105</p>
+      {/* Contact Section */}
+      <section className="py-20">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid lg:grid-cols-3 gap-8 mb-16">
+            {/* Contact Cards */}
+            <Card className="group relative overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm hover:bg-card/70 transition-all duration-500">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              <CardContent className="relative p-8 text-center">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors duration-300">
+                  <MapPin className="w-8 h-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold text-foreground mb-4">Visit Us</h3>
+                <div className="space-y-2 text-muted-foreground">
+                  <p className="font-medium text-foreground">Momentz Events Pty Ltd</p>
+                  <p>8/190 Station Road</p>
+                  <p>Yeerongpilly, QLD 4105</p>
+                </div>
               </CardContent>
             </Card>
 
-            <Card className="group bg-card/80 backdrop-blur-sm shadow-xl border-border/50 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-xl font-medium text-foreground flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <Phone className="h-5 w-5 text-primary" />
-                  </div>
-                  Call Us Directly
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center gap-4 group/item">
-                  <div className="p-1.5 rounded-md bg-primary/5">
-                    <Phone className="h-4 w-4 text-primary" />
-                  </div>
-                  <a href="tel:+61411392930" className="text-muted-foreground hover:text-primary transition-colors font-medium group-hover/item:translate-x-1 duration-200">
+            <Card className="group relative overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm hover:bg-card/70 transition-all duration-500">
+              <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              <CardContent className="relative p-8 text-center">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors duration-300">
+                  <Phone className="w-8 h-8 text-accent" />
+                </div>
+                <h3 className="text-xl font-semibold text-foreground mb-4">Call Us</h3>
+                <div className="space-y-3">
+                  <a href="tel:+61411392930" className="block text-muted-foreground hover:text-accent transition-colors font-medium">
                     +61 411 392 930
                   </a>
-                </div>
-                <div className="flex items-center gap-4 group/item">
-                  <div className="p-1.5 rounded-md bg-primary/5">
-                    <Phone className="h-4 w-4 text-primary" />
-                  </div>
-                  <a href="tel:+61403045555" className="text-muted-foreground hover:text-primary transition-colors font-medium group-hover/item:translate-x-1 duration-200">
+                  <a href="tel:+61403045555" className="block text-muted-foreground hover:text-accent transition-colors font-medium">
                     +61 403 045 555
                   </a>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="group bg-card/80 backdrop-blur-sm shadow-xl border-border/50 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-xl font-medium text-foreground flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <Mail className="h-5 w-5 text-primary" />
-                  </div>
-                  Email Us
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
+            <Card className="group relative overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm hover:bg-card/70 transition-all duration-500">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              <CardContent className="relative p-8 text-center">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors duration-300">
+                  <Mail className="w-8 h-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold text-foreground mb-4">Email Us</h3>
                 <a 
                   href="mailto:momentzeve@gmail.com" 
-                  className="text-muted-foreground hover:text-primary transition-all duration-200 font-medium hover:translate-x-1 inline-block"
+                  className="text-muted-foreground hover:text-primary transition-colors font-medium"
                 >
                   momentzeve@gmail.com
                 </a>
@@ -146,145 +132,156 @@ const Contact = () => {
           </div>
 
           {/* Booking Form */}
-          <Card className="bg-card/80 backdrop-blur-sm shadow-2xl border-border/50 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
-            <CardHeader className="pb-6">
-              <CardTitle className="text-2xl font-medium text-foreground flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <CalendarIcon className="h-6 w-6 text-primary" />
+          <div className="max-w-4xl mx-auto">
+            <Card className="border-border/50 bg-card/30 backdrop-blur-sm shadow-2xl">
+              <CardHeader className="text-center pb-8">
+                <div className="w-20 h-20 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
+                  <CalendarIcon className="w-10 h-10 text-primary" />
                 </div>
-                Book a Meeting
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-8">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-foreground">
-                      Full Name *
-                    </label>
-                    <Input
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      placeholder="Your full name"
-                      className="bg-input border-border focus:border-primary focus:ring-primary/20 transition-all h-12"
-                      required
-                    />
+                <CardTitle className="text-3xl font-light text-foreground mb-4">
+                  Book Your Consultation
+                </CardTitle>
+                <p className="text-muted-foreground text-lg">
+                  Let's discuss your event and make it extraordinary
+                </p>
+              </CardHeader>
+              <CardContent className="px-8 pb-8">
+                <form onSubmit={handleSubmit} className="space-y-8">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <label className="text-sm font-medium text-foreground/80 uppercase tracking-wide">
+                        Full Name *
+                      </label>
+                      <Input
+                        name="name"
+                        value={formData.name}
+                        onChange={handleInputChange}
+                        placeholder="Your full name"
+                        className="h-14 bg-input/50 border-border/50 focus:bg-input focus:border-primary/50 transition-all duration-300 text-base"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-3">
+                      <label className="text-sm font-medium text-foreground/80 uppercase tracking-wide">
+                        Email Address *
+                      </label>
+                      <Input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        placeholder="your@email.com"
+                        className="h-14 bg-input/50 border-border/50 focus:bg-input focus:border-primary/50 transition-all duration-300 text-base"
+                        required
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-foreground">
-                      Email Address *
-                    </label>
-                    <Input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      placeholder="your@email.com"
-                      className="bg-input border-border focus:border-primary focus:ring-primary/20 transition-all h-12"
-                      required
-                    />
-                  </div>
-                </div>
 
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-foreground">
-                      Phone Number *
-                    </label>
-                    <Input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      placeholder="+61 xxx xxx xxx"
-                      className="bg-input border-border focus:border-primary focus:ring-primary/20 transition-all h-12"
-                      required
-                    />
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <label className="text-sm font-medium text-foreground/80 uppercase tracking-wide">
+                        Phone Number *
+                      </label>
+                      <Input
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="+61 xxx xxx xxx"
+                        className="h-14 bg-input/50 border-border/50 focus:bg-input focus:border-primary/50 transition-all duration-300 text-base"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-3">
+                      <label className="text-sm font-medium text-foreground/80 uppercase tracking-wide">
+                        Event Type
+                      </label>
+                      <Input
+                        name="eventType"
+                        value={formData.eventType}
+                        onChange={handleInputChange}
+                        placeholder="Wedding, Corporate, etc."
+                        className="h-14 bg-input/50 border-border/50 focus:bg-input focus:border-primary/50 transition-all duration-300 text-base"
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-foreground">
-                      Event Type
-                    </label>
-                    <Input
-                      name="eventType"
-                      value={formData.eventType}
-                      onChange={handleInputChange}
-                      placeholder="Wedding, Corporate, etc."
-                      className="bg-input border-border focus:border-primary focus:ring-primary/20 transition-all h-12"
-                    />
-                  </div>
-                </div>
 
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-foreground">
-                      Preferred Date *
-                    </label>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="outline"
-                          className={cn(
-                            "w-full justify-start text-left font-normal bg-input border-border hover:bg-input/80 hover:border-primary transition-all h-12",
-                            !selectedDate && "text-muted-foreground"
-                          )}
-                        >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {selectedDate ? format(selectedDate, "PPP") : "Select a date"}
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0 bg-popover border-border shadow-xl" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={selectedDate}
-                          onSelect={setSelectedDate}
-                          disabled={(date) => date < new Date()}
-                          initialFocus
-                          className="p-3 pointer-events-auto"
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <label className="text-sm font-medium text-foreground/80 uppercase tracking-wide">
+                        Preferred Date *
+                      </label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full h-14 justify-start text-left font-normal bg-input/50 border-border/50 hover:bg-input hover:border-primary/50 transition-all duration-300 text-base",
+                              !selectedDate && "text-muted-foreground"
+                            )}
+                          >
+                            <CalendarIcon className="mr-3 h-5 w-5" />
+                            {selectedDate ? format(selectedDate, "PPP") : "Select a date"}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 bg-popover/95 backdrop-blur-sm border-border/50" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={selectedDate}
+                            onSelect={setSelectedDate}
+                            disabled={(date) => date < new Date()}
+                            initialFocus
+                            className="p-4 pointer-events-auto"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                    <div className="space-y-3">
+                      <label className="text-sm font-medium text-foreground/80 uppercase tracking-wide">
+                        Preferred Time
+                      </label>
+                      <div className="relative">
+                        <Clock className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input
+                          name="preferredTime"
+                          value={formData.preferredTime}
+                          onChange={handleInputChange}
+                          placeholder="e.g., 2:00 PM"
+                          className="h-14 pl-12 bg-input/50 border-border/50 focus:bg-input focus:border-primary/50 transition-all duration-300 text-base"
                         />
-                      </PopoverContent>
-                    </Popover>
+                      </div>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-foreground">
-                      Preferred Time
+
+                  <div className="space-y-3">
+                    <label className="text-sm font-medium text-foreground/80 uppercase tracking-wide">
+                      Tell Us About Your Vision
                     </label>
-                    <Input
-                      name="preferredTime"
-                      value={formData.preferredTime}
+                    <Textarea
+                      name="message"
+                      value={formData.message}
                       onChange={handleInputChange}
-                      placeholder="e.g., 2:00 PM"
-                      className="bg-input border-border focus:border-primary focus:ring-primary/20 transition-all h-12"
+                      placeholder="Share your event ideas, special requirements, or any questions you have..."
+                      rows={5}
+                      className="bg-input/50 border-border/50 focus:bg-input focus:border-primary/50 transition-all duration-300 resize-none text-base"
                     />
                   </div>
-                </div>
 
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-foreground">
-                    Message
-                  </label>
-                  <Textarea
-                    name="message"
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    placeholder="Tell us about your event vision..."
-                    rows={4}
-                    className="bg-input border-border focus:border-primary focus:ring-primary/20 transition-all resize-none"
-                  />
-                </div>
-
-                <Button 
-                  type="submit" 
-                  className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-primary-foreground font-medium py-6 text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-                >
-                  Book Meeting
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+                  <div className="pt-4">
+                    <Button 
+                      type="submit" 
+                      className="w-full h-16 bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-primary-foreground font-medium text-lg transition-all duration-300 hover:shadow-xl hover:shadow-primary/25 group"
+                    >
+                      <Send className="mr-3 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
+                      Send Message
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
