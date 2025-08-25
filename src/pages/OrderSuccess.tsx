@@ -1,93 +1,151 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Home, Mail, Phone } from "lucide-react";
+import { CheckCircle, Home, Mail, Phone, Calendar } from "lucide-react";
 
 const OrderSuccess = () => {
   return (
     <div className="min-h-screen bg-slate-50 pt-20">
       <div className="max-w-4xl mx-auto px-6 py-12">
+        {/* Thank You Message */}
         <div className="text-center mb-12">
-          <CheckCircle className="h-24 w-24 mx-auto text-green-500 mb-6" />
-          <h1 className="text-4xl font-bold text-slate-900 mb-4">Order Confirmed!</h1>
-          <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            Thank you for your order. We've received your rental request and will contact you shortly to confirm the details.
-          </p>
+          <div className="mb-8">
+            <CheckCircle className="h-32 w-32 mx-auto text-green-500 mb-8 animate-pulse" />
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-8 mb-8">
+              <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
+                Thank You!
+              </h1>
+              <h2 className="text-2xl md:text-3xl font-semibold text-green-600 mb-4">
+                Your Order Has Been Confirmed
+              </h2>
+              <p className="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
+                We're thrilled to be part of your special event! Your rental request has been successfully submitted, 
+                and our team is already working to make your celebration unforgettable.
+              </p>
+            </div>
+          </div>
         </div>
 
+        {/* Next Steps */}
         <Card className="bg-white shadow-sm border border-slate-200 mb-8">
-          <CardHeader>
-            <CardTitle className="text-2xl font-semibold text-slate-900">What's Next?</CardTitle>
+          <CardHeader className="bg-gradient-to-r from-primary/5 to-accent/5">
+            <CardTitle className="text-2xl font-semibold text-slate-900 flex items-center gap-3">
+              <Calendar className="h-6 w-6 text-primary" />
+              What Happens Next?
+            </CardTitle>
+            <p className="text-slate-600 mt-2">
+              Here's what you can expect from our team in the coming days
+            </p>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-start gap-4 p-4 bg-blue-50 rounded-lg">
-              <div className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+          <CardContent className="space-y-6 pt-6">
+            <div className="flex items-start gap-4 p-6 bg-blue-50 rounded-xl border-l-4 border-blue-500">
+              <div className="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0">
                 1
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Order Confirmation</h3>
-                <p className="text-slate-600 text-sm">
-                  You'll receive an email confirmation with your order details and product images within the next few minutes.
+                <h3 className="font-semibold text-slate-900 mb-2 text-lg">Email Confirmation</h3>
+                <p className="text-slate-600">
+                  You'll receive a detailed email confirmation with your complete order summary, 
+                  including product images and rental details, within the next 15 minutes.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-4 p-4 bg-orange-50 rounded-lg">
-              <div className="w-8 h-8 bg-orange-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+            <div className="flex items-start gap-4 p-6 bg-orange-50 rounded-xl border-l-4 border-orange-500">
+              <div className="w-10 h-10 bg-orange-500 text-white rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0">
                 2
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Team Contact</h3>
-                <p className="text-slate-600 text-sm">
-                  Our team will contact you within 24 hours to finalize delivery details and pricing.
+                <h3 className="font-semibold text-slate-900 mb-2 text-lg">Personal Consultation</h3>
+                <p className="text-slate-600">
+                  Our event specialists will contact you within 24 hours to discuss delivery logistics, 
+                  final pricing, and any special requirements for your event.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-4 p-4 bg-green-50 rounded-lg">
-              <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+            <div className="flex items-start gap-4 p-6 bg-green-50 rounded-xl border-l-4 border-green-500">
+              <div className="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0">
                 3
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Delivery & Setup</h3>
-                <p className="text-slate-600 text-sm">
-                  We'll deliver and set up your rental items according to your specified requirements.
+                <h3 className="font-semibold text-slate-900 mb-2 text-lg">Delivery & Setup</h3>
+                <p className="text-slate-600">
+                  On your specified date, our professional team will deliver and expertly set up 
+                  all rental items according to your event requirements.
                 </p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-white shadow-sm border border-slate-200 mb-8">
+        {/* Contact Support */}
+        <Card className="bg-gradient-to-r from-slate-50 to-slate-100 shadow-sm border border-slate-200 mb-8">
           <CardHeader>
-            <CardTitle className="text-xl font-semibold text-slate-900">Need Help?</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-slate-600 mb-4">
-              If you have any questions about your order or need to make changes, please don't hesitate to contact us:
+            <CardTitle className="text-xl font-semibold text-slate-900 flex items-center gap-2">
+              <Phone className="h-5 w-5 text-primary" />
+              Need Immediate Assistance?
+            </CardTitle>
+            <p className="text-slate-600">
+              Our customer service team is here to help with any questions or changes to your order.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Link to="/contact">
-                <Button variant="outline" className="flex items-center gap-2">
+                <Button variant="outline" className="w-full flex items-center gap-2 hover:bg-primary hover:text-white transition-colors">
                   <Mail className="h-4 w-4" />
-                  Contact Us
+                  Send Message
                 </Button>
               </Link>
-              <Button variant="outline" className="flex items-center gap-2">
+              <Button variant="outline" className="w-full flex items-center gap-2 hover:bg-primary hover:text-white transition-colors">
                 <Phone className="h-4 w-4" />
-                Call Us: (555) 123-4567
+                Call: (555) 123-4567
               </Button>
+            </div>
+            <div className="text-center pt-4 border-t border-slate-200">
+              <p className="text-sm text-slate-500 mb-2">
+                <strong>Customer Service Hours:</strong>
+              </p>
+              <p className="text-sm text-slate-600">
+                Monday - Friday: 9:00 AM - 6:00 PM<br />
+                Saturday - Sunday: 10:00 AM - 4:00 PM
+              </p>
             </div>
           </CardContent>
         </Card>
 
-        <div className="text-center">
-          <Link to="/">
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
-              <Home className="h-5 w-5 mr-2" />
-              Return to Home
-            </Button>
-          </Link>
+        {/* Order Reference */}
+        <Card className="bg-white shadow-sm border border-slate-200 mb-8">
+          <CardContent className="p-6 text-center">
+            <h3 className="font-semibold text-slate-900 mb-2">Order Reference</h3>
+            <p className="text-2xl font-mono font-bold text-primary mb-2">
+              #MZ{new Date().getFullYear()}{String(Math.floor(Math.random() * 10000)).padStart(4, '0')}
+            </p>
+            <p className="text-sm text-slate-500">
+              Please save this reference number for your records
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Action Buttons */}
+        <div className="text-center space-y-4">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link to="/">
+              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
+                <Home className="h-5 w-5 mr-2" />
+                Return to Home
+              </Button>
+            </Link>
+            <Link to="/hire">
+              <Button size="lg" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-white px-8">
+                Browse More Products
+              </Button>
+            </Link>
+          </div>
+          <p className="text-sm text-slate-500 max-w-md mx-auto">
+            Thank you for choosing Momentz Events. We look forward to making your event extraordinary!
+          </p>
         </div>
       </div>
     </div>
