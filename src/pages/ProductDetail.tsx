@@ -73,19 +73,6 @@ const ProductDetail = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-20">
-      {/* Navigation breadcrumb */}
-      <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center gap-2 text-sm text-slate-600">
-            <Link to="/hire" className="hover:text-primary transition-colors">
-              Hire
-            </Link>
-            <span>/</span>
-            <span className="text-slate-900">{product.name}</span>
-          </div>
-        </div>
-      </div>
-
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Back button */}
         <Button
