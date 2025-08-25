@@ -14,7 +14,9 @@ import {
   Calendar,
   Shield,
   Truck,
-  Clock
+  Clock,
+  ChevronRight,
+  Home
 } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/contexts/CartContext";
@@ -85,6 +87,36 @@ const ProductDetail = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-20">
+      {/* Breadcrumb Navigation */}
+      <div className="bg-white border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <nav className="flex items-center space-x-2 text-sm">
+            <Link 
+              to="/" 
+              className="flex items-center text-slate-500 hover:text-primary transition-colors duration-200 group"
+            >
+              <Home className="h-4 w-4 mr-1 group-hover:scale-110 transition-transform duration-200" />
+              <span className="font-medium">Home</span>
+            </Link>
+            <ChevronRight className="h-4 w-4 text-slate-300" />
+            <Link 
+              to="/hire" 
+              className="text-slate-500 hover:text-primary transition-colors duration-200 font-medium hover:underline decoration-primary decoration-2 underline-offset-4"
+            >
+              Hire
+            </Link>
+            <ChevronRight className="h-4 w-4 text-slate-300" />
+            <span className="text-slate-400 font-medium">
+              {product.category}
+            </span>
+            <ChevronRight className="h-4 w-4 text-slate-300" />
+            <span className="text-slate-700 font-semibold max-w-xs truncate">
+              {product.name}
+            </span>
+          </nav>
+        </div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Back button */}
         <Button
