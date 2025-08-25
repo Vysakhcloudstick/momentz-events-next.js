@@ -219,18 +219,18 @@ const ProductDetail = () => {
         <div className="mt-16 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Description */}
-            <Card className="lg:col-span-2">
+            <Card className="lg:col-span-2 bg-white shadow-sm hover:shadow-md transition-shadow">
               <CardHeader>
-                <CardTitle>Description</CardTitle>
+                <CardTitle className="text-foreground">Description</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-slate-600 leading-relaxed mb-4">
+                <p className="text-muted-foreground leading-relaxed mb-4">
                   {product.longDescription}
                 </p>
                 <div className="space-y-2">
-                  <h4 className="font-medium text-slate-800">Key Features:</h4>
+                  <h4 className="font-medium text-foreground">Key Features:</h4>
                   {product.features.map((feature, index) => (
-                    <div key={index} className="flex items-center gap-2 text-sm text-slate-600">
+                    <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
                       <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
                       {feature}
                     </div>
@@ -240,16 +240,16 @@ const ProductDetail = () => {
             </Card>
 
             {/* Specifications */}
-            <Card>
+            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow">
               <CardHeader>
-                <CardTitle>Specifications</CardTitle>
+                <CardTitle className="text-foreground">Specifications</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
                   {Object.entries(product.specifications).map(([key, value]) => (
                     <div key={key} className="flex justify-between text-sm">
-                      <span className="text-slate-600">{key}:</span>
-                      <span className="font-medium text-slate-800">{value}</span>
+                      <span className="text-muted-foreground">{key}:</span>
+                      <span className="font-medium text-foreground">{value}</span>
                     </div>
                   ))}
                 </div>
@@ -258,14 +258,14 @@ const ProductDetail = () => {
           </div>
 
           {/* Rental Terms */}
-          <Card>
+          <Card className="bg-white shadow-sm hover:shadow-md transition-shadow">
             <CardHeader>
-              <CardTitle>Rental Terms</CardTitle>
+              <CardTitle className="text-foreground">Rental Terms</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {product.rentalTerms.map((term, index) => (
-                  <div key={index} className="flex items-center gap-2 text-sm text-slate-600">
+                  <div key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Calendar className="h-4 w-4 text-primary" />
                     {term}
                   </div>
