@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { Play, Download, Share2, Heart } from "lucide-react";
+import { Play, Download, Share2, Heart, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const Gallery = () => {
   const [activeTab, setActiveTab] = useState<'photos' | 'videos'>('photos');
-  const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
+  const [selectedMedia, setSelectedMedia] = useState<{type: 'photo' | 'video', item: any, index: number} | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const photos = [
     {
@@ -201,6 +203,36 @@ const Gallery = () => {
     ? videos 
     : videos.filter(video => video.category === selectedCategory);
 
+  const openMedia = (type: 'photo' | 'video', item: any, index: number) => {
+    setSelectedMedia({ type, item, index });
+    setIsModalOpen(true);
+  };
+
+  const closeMedia = () => {
+    setSelectedMedia(null);
+    setIsModalOpen(false);
+  };
+
+  const navigateMedia = (direction: 'prev' | 'next') => {
+    if (!selectedMedia) return;
+    
+    const currentItems = selectedMedia.type === 'photo' ? filteredPhotos : filteredVideos;
+    const currentIndex = selectedMedia.index;
+    let newIndex;
+    
+    if (direction === 'prev') {
+      newIndex = currentIndex > 0 ? currentIndex - 1 : currentItems.length - 1;
+    } else {
+      newIndex = currentIndex < currentItems.length - 1 ? currentIndex + 1 : 0;
+    }
+    
+    setSelectedMedia({
+      type: selectedMedia.type,
+      item: currentItems[newIndex],
+      index: newIndex
+    });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted">
       {/* Hero Section */}
@@ -261,11 +293,11 @@ const Gallery = () => {
           {/* Photos Grid */}
           {activeTab === 'photos' && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredPhotos.map((photo) => (
+              {filteredPhotos.map((photo, index) => (
                 <Card 
                   key={photo.id} 
                   className="group overflow-hidden hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 cursor-pointer"
-                  onClick={() => setSelectedMedia(`photo-${photo.id}`)}
+                  onClick={() => openMedia('photo', photo, index)}
                 >
                   <div className="relative overflow-hidden">
                     <img
@@ -304,11 +336,11 @@ const Gallery = () => {
           {/* Videos Grid */}
           {activeTab === 'videos' && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredVideos.map((video) => (
+              {filteredVideos.map((video, index) => (
                 <Card 
                   key={video.id} 
                   className="group overflow-hidden hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 cursor-pointer"
-                  onClick={() => setSelectedMedia(`video-${video.id}`)}
+                  onClick={() => openMedia('video', video, index)}
                 >
                   <div className="relative overflow-hidden">
                     <img
@@ -345,6 +377,115 @@ const Gallery = () => {
           )}
         </div>
       </section>
+
+      {/* Media Modal */}
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="max-w-6xl w-full h-[90vh] p-0 bg-black/95 border-none">
+          <div className="relative w-full h-full flex items-center justify-center">
+            {/* Close Button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute top-4 right-4 z-50 text-white hover:bg-white/20"
+              onClick={closeMedia}
+            >
+              <X className="h-6 w-6" />
+            </Button>
+
+            {/* Navigation Buttons */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-50 text-white hover:bg-white/20"
+              onClick={() => navigateMedia('prev')}
+            >
+              <ChevronLeft className="h-8 w-8" />
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-50 text-white hover:bg-white/20"
+              onClick={() => navigateMedia('next')}
+            >
+              <ChevronRight className="h-8 w-8" />
+            </Button>
+
+            {/* Media Content */}
+            {selectedMedia && (
+              <div className="w-full h-full flex flex-col items-center justify-center p-8">
+                {selectedMedia.type === 'photo' ? (
+                  <div className="relative max-w-full max-h-full">
+                    <img
+                      src={selectedMedia.item.src}
+                      alt={selectedMedia.item.alt}
+                      className="max-w-full max-h-full object-contain"
+                    />
+                    <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-lg p-4">
+                      <div className="flex items-center justify-between text-white">
+                        <div>
+                          <Badge variant="secondary" className="mb-2">
+                            {selectedMedia.item.category}
+                          </Badge>
+                          <h3 className="text-xl font-semibold">{selectedMedia.item.alt}</h3>
+                          <p className="text-white/80">{selectedMedia.item.event} Event</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
+                            <Heart className="h-5 w-5" />
+                          </Button>
+                          <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
+                            <Share2 className="h-5 w-5" />
+                          </Button>
+                          <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
+                            <Download className="h-5 w-5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative max-w-full max-h-full">
+                    <video
+                      controls
+                      className="max-w-full max-h-full"
+                      poster={selectedMedia.item.thumbnail}
+                      src={selectedMedia.item.videoUrl}
+                    >
+                      Your browser does not support the video tag.
+                    </video>
+                    <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-lg p-4">
+                      <div className="flex items-center justify-between text-white">
+                        <div>
+                          <Badge variant="secondary" className="mb-2">
+                            {selectedMedia.item.category}
+                          </Badge>
+                          <h3 className="text-xl font-semibold">{selectedMedia.item.title}</h3>
+                          <div className="flex items-center gap-4 text-white/80 text-sm">
+                            <span>{selectedMedia.item.duration}</span>
+                            <span>{selectedMedia.item.views.toLocaleString()} views</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
+                            <Heart className="h-5 w-5" />
+                          </Button>
+                          <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
+                            <Share2 className="h-5 w-5" />
+                          </Button>
+                          <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
+                            <Download className="h-5 w-5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Call to Action */}
       <section className="bg-gradient-to-r from-primary to-secondary py-16 px-4">
