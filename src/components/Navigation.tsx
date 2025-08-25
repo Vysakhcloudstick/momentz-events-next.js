@@ -16,7 +16,7 @@ const Navigation = () => {
   const navItems = [
     { name: "Hire", href: "/hire", isRoute: true },
     { name: "Contact", href: "/contact", isRoute: true },
-    { name: "Gallery", href: "#gallery" },
+    { name: "Gallery", href: "/gallery", isRoute: true },
   ];
 
   return (
