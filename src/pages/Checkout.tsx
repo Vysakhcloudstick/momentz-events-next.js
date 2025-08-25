@@ -226,7 +226,7 @@ const Checkout = () => {
                                 <Button
                                   variant="outline"
                                   className={cn(
-                                    "w-full pl-3 text-left font-normal",
+                                    "w-full pl-3 text-left font-normal bg-white hover:bg-slate-50",
                                     !field.value && "text-muted-foreground"
                                   )}
                                 >
@@ -287,7 +287,7 @@ const Checkout = () => {
                     control={form.control}
                     name="deliveryRequired"
                     render={({ field }) => (
-                      <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                      <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-4 bg-slate-50 rounded-lg">
                         <FormControl>
                           <Checkbox
                             checked={field.value}
@@ -295,10 +295,10 @@ const Checkout = () => {
                           />
                         </FormControl>
                         <div className="space-y-1 leading-none">
-                          <FormLabel>
+                          <FormLabel className="text-slate-900 font-medium">
                             Delivery Required
                           </FormLabel>
-                          <FormDescription>
+                          <FormDescription className="text-slate-600">
                             Check this if you need delivery service for your rental items
                           </FormDescription>
                         </div>
@@ -321,7 +321,7 @@ const Checkout = () => {
                                     <Button
                                       variant="outline"
                                       className={cn(
-                                        "w-full pl-3 text-left font-normal",
+                                        "w-full pl-3 text-left font-normal bg-white hover:bg-slate-50",
                                         !field.value && "text-muted-foreground"
                                       )}
                                     >
