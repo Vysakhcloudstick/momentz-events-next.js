@@ -11,8 +11,8 @@ const Navigation = () => {
   const location = useLocation();
   const { state } = useCart();
   
-  // Force dark styling for hire, product detail, contact, and gallery pages
-  const isDarkNavigation = location.pathname === '/contact' || location.pathname.startsWith('/hire') || location.pathname === '/gallery' || location.pathname === '/cart';
+  // Force dark styling for hire, product detail, contact, gallery, cart, and checkout pages
+  const isDarkNavigation = location.pathname === '/contact' || location.pathname.startsWith('/hire') || location.pathname === '/gallery' || location.pathname === '/cart' || location.pathname === '/checkout' || location.pathname === '/order-success';
   
   console.log('Navigation - Current path:', location.pathname, 'isDarkNavigation:', isDarkNavigation);
 

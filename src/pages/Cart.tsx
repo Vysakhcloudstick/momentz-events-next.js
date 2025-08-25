@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +19,7 @@ import { useState } from "react";
 
 const Cart = () => {
   const { state, updateQuantity, updateRentalDays, removeItem, clearCart } = useCart();
+  const navigate = useNavigate();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const handleQuantityChange = (id: number, newQuantity: number) => {
@@ -243,7 +244,7 @@ const Cart = () => {
                 </div>
 
                 <Button
-                  onClick={handleCheckout}
+                  onClick={() => navigate("/checkout")}
                   disabled={isCheckingOut}
                   className="w-full bg-primary hover:bg-primary/90 text-white h-12 text-lg"
                 >
