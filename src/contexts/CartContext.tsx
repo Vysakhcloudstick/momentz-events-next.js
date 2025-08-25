@@ -24,11 +24,58 @@ type CartAction =
   | { type: 'CLEAR_CART' }
   | { type: 'LOAD_CART'; payload: CartState };
 
-const initialState: CartState = {
-  items: [],
-  total: 0,
-  itemCount: 0,
+import tableRound from "@/assets/table-round.jpg";
+import gazeboWhite from "@/assets/gazebo-white.jpg";
+import ledLights from "@/assets/led-lights.jpg";
+import chiavariChairs from "@/assets/chiavari-chairs.jpg";
+
+const sampleCartItems: CartItem[] = [
+  {
+    id: 1,
+    name: "Round Dining Tables",
+    price: 45,
+    image: tableRound,
+    category: "TABLES",
+    quantity: 2,
+    rentalDays: 3
+  },
+  {
+    id: 2,
+    name: "White Wedding Gazebo",
+    price: 350,
+    image: gazeboWhite,
+    category: "GAZEBOS",
+    quantity: 1,
+    rentalDays: 1
+  },
+  {
+    id: 3,
+    name: "LED String Lights",
+    price: 85,
+    image: ledLights,
+    category: "LIGHTING",
+    quantity: 4,
+    rentalDays: 2
+  },
+  {
+    id: 4,
+    name: "Chiavari Chairs",
+    price: 12,
+    image: chiavariChairs,
+    category: "CHAIRS",
+    quantity: 8,
+    rentalDays: 2
+  }
+];
+
+const calculateInitialState = (items: CartItem[]): CartState => {
+  const total = items.reduce((sum, item) => sum + (item.price * item.quantity * item.rentalDays), 0);
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  return { items, total, itemCount };
 };
+
+const initialState: CartState = calculateInitialState(sampleCartItems);
+const emptyCartState: CartState = { items: [], total: 0, itemCount: 0 };
 
 const cartReducer = (state: CartState, action: CartAction): CartState => {
   switch (action.type) {
@@ -96,7 +143,7 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
     }
     
     case 'CLEAR_CART':
-      return initialState;
+      return emptyCartState;
     
     case 'LOAD_CART':
       return action.payload;
@@ -121,17 +168,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
   // Load cart from localStorage on mount
-  useEffect(() => {
-    const savedCart = localStorage.getItem('cart');
-    if (savedCart) {
-      try {
-        const parsedCart = JSON.parse(savedCart);
-        dispatch({ type: 'LOAD_CART', payload: parsedCart });
-      } catch (error) {
-        console.error('Error loading cart from localStorage:', error);
-      }
-    }
-  }, []);
+  // useEffect(() => {
+  //   const savedCart = localStorage.getItem('cart');
+  //   if (savedCart) {
+  //     try {
+  //       const parsedCart = JSON.parse(savedCart);
+  //       dispatch({ type: 'LOAD_CART', payload: parsedCart });
+  //     } catch (error) {
+  //       console.error('Error loading cart from localStorage:', error);
+  //     }
+  //   }
+  // }, []);
 
   // Save cart to localStorage whenever state changes
   useEffect(() => {
