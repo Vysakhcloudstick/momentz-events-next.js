@@ -151,7 +151,7 @@ const Checkout = () => {
                       name="firstName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>First Name *</FormLabel>
+                          <FormLabel className="text-slate-900 font-medium">First Name *</FormLabel>
                           <FormControl>
                             <Input placeholder="Enter your first name" className="bg-white" {...field} />
                           </FormControl>
@@ -164,7 +164,7 @@ const Checkout = () => {
                       name="lastName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Last Name *</FormLabel>
+                          <FormLabel className="text-slate-900 font-medium">Last Name *</FormLabel>
                           <FormControl>
                             <Input placeholder="Enter your last name" className="bg-white" {...field} />
                           </FormControl>
@@ -179,7 +179,7 @@ const Checkout = () => {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email Address *</FormLabel>
+                          <FormLabel className="text-slate-900 font-medium">Email Address *</FormLabel>
                           <FormControl>
                             <Input type="email" placeholder="Enter your email" className="bg-white" {...field} />
                           </FormControl>
@@ -192,7 +192,7 @@ const Checkout = () => {
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Phone Number *</FormLabel>
+                          <FormLabel className="text-slate-900 font-medium">Phone Number *</FormLabel>
                           <FormControl>
                             <Input placeholder="Enter your phone number" className="bg-white" {...field} />
                           </FormControl>
@@ -218,8 +218,8 @@ const Checkout = () => {
                       control={form.control}
                       name="eventDate"
                       render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                          <FormLabel>Event Date *</FormLabel>
+                        <FormItem className="flex flex-col space-y-2">
+                          <FormLabel className="text-slate-900 font-medium">Event Date *</FormLabel>
                           <Popover>
                             <PopoverTrigger asChild>
                               <FormControl>
@@ -258,8 +258,8 @@ const Checkout = () => {
                       control={form.control}
                       name="eventType"
                       render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Event Type *</FormLabel>
+                        <FormItem className="flex flex-col space-y-2">
+                          <FormLabel className="text-slate-900 font-medium">Event Type *</FormLabel>
                           <FormControl>
                             <Input placeholder="e.g., Wedding, Birthday, Corporate" className="bg-white" {...field} />
                           </FormControl>
@@ -313,8 +313,8 @@ const Checkout = () => {
                           control={form.control}
                           name="deliveryDate"
                           render={({ field }) => (
-                            <FormItem className="flex flex-col">
-                              <FormLabel>Delivery Date *</FormLabel>
+                            <FormItem className="flex flex-col space-y-2">
+                              <FormLabel className="text-slate-900 font-medium">Delivery Date *</FormLabel>
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <FormControl>
@@ -353,8 +353,8 @@ const Checkout = () => {
                           control={form.control}
                           name="deliveryTime"
                           render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Delivery Time *</FormLabel>
+                            <FormItem className="flex flex-col space-y-2">
+                              <FormLabel className="text-slate-900 font-medium">Delivery Time *</FormLabel>
                               <FormControl>
                                 <Input type="time" className="bg-white" {...field} />
                               </FormControl>
@@ -368,7 +368,7 @@ const Checkout = () => {
                         name="deliveryAddress"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Delivery Address *</FormLabel>
+                            <FormLabel className="text-slate-900 font-medium">Delivery Address *</FormLabel>
                           <FormControl>
                             <Textarea
                               placeholder="Enter complete delivery address including city, state, and postal code"
@@ -385,7 +385,7 @@ const Checkout = () => {
                         name="deliveryConditions"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Delivery Conditions (Optional)</FormLabel>
+                            <FormLabel className="text-slate-900 font-medium">Delivery Conditions (Optional)</FormLabel>
                           <FormControl>
                             <Textarea
                               placeholder="Any special delivery instructions or conditions"
@@ -417,7 +417,7 @@ const Checkout = () => {
                     name="specialRequests"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Special Requests (Optional)</FormLabel>
+                        <FormLabel className="text-slate-900 font-medium">Special Requests (Optional)</FormLabel>
                         <FormControl>
                           <Textarea
                             placeholder="Any special requests or additional information about your event"
