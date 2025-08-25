@@ -153,7 +153,7 @@ const Checkout = () => {
                         <FormItem>
                           <FormLabel>First Name *</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter your first name" {...field} />
+                            <Input placeholder="Enter your first name" className="bg-white" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -166,7 +166,7 @@ const Checkout = () => {
                         <FormItem>
                           <FormLabel>Last Name *</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter your last name" {...field} />
+                            <Input placeholder="Enter your last name" className="bg-white" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -181,7 +181,7 @@ const Checkout = () => {
                         <FormItem>
                           <FormLabel>Email Address *</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="Enter your email" {...field} />
+                            <Input type="email" placeholder="Enter your email" className="bg-white" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -194,7 +194,7 @@ const Checkout = () => {
                         <FormItem>
                           <FormLabel>Phone Number *</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter your phone number" {...field} />
+                            <Input placeholder="Enter your phone number" className="bg-white" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -261,7 +261,7 @@ const Checkout = () => {
                         <FormItem>
                           <FormLabel>Event Type *</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g., Wedding, Birthday, Corporate" {...field} />
+                            <Input placeholder="e.g., Wedding, Birthday, Corporate" className="bg-white" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -356,7 +356,7 @@ const Checkout = () => {
                             <FormItem>
                               <FormLabel>Delivery Time *</FormLabel>
                               <FormControl>
-                                <Input type="time" {...field} />
+                                <Input type="time" className="bg-white" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -369,13 +369,13 @@ const Checkout = () => {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Delivery Address *</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                placeholder="Enter complete delivery address including city, state, and postal code"
-                                className="resize-none"
-                                {...field}
-                              />
-                            </FormControl>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Enter complete delivery address including city, state, and postal code"
+                              className="resize-none bg-white"
+                              {...field}
+                            />
+                          </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -386,13 +386,13 @@ const Checkout = () => {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Delivery Conditions (Optional)</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                placeholder="Any special delivery instructions or conditions"
-                                className="resize-none"
-                                {...field}
-                              />
-                            </FormControl>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Any special delivery instructions or conditions"
+                              className="resize-none bg-white"
+                              {...field}
+                            />
+                          </FormControl>
                             <FormDescription>
                               Please specify any special requirements for delivery
                             </FormDescription>
@@ -421,7 +421,7 @@ const Checkout = () => {
                         <FormControl>
                           <Textarea
                             placeholder="Any special requests or additional information about your event"
-                            className="resize-none"
+                            className="resize-none bg-white"
                             rows={4}
                             {...field}
                           />
