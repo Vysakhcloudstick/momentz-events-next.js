@@ -9,7 +9,7 @@ const Contact = () => {
       <ContactHero />
 
       {/* Contact Section */}
-      <section className="py-20 bg-gradient-to-br from-slate-50 via-white to-slate-100">
+      <section className="py-20 bg-slate-100">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid lg:grid-cols-3 gap-8 mb-16">
             {/* Contact Cards */}

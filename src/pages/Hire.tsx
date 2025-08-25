@@ -130,208 +130,257 @@ const Hire = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-24 pb-16">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-light mb-6 text-gray-900">
-            Hire Our <span className="text-primary font-normal">Premium Products</span>
+    <div className="min-h-screen">
+      {/* Enhanced Hero Section */}
+      <section className="relative pt-32 pb-24 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100">
+        {/* Decorative elements */}
+        <div className="absolute inset-0">
+          <div className="absolute top-20 left-1/4 w-72 h-72 bg-primary/8 rounded-full blur-3xl"></div>
+          <div className="absolute top-40 right-1/3 w-96 h-96 bg-accent/6 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
+        </div>
+        
+        <div className="relative max-w-6xl mx-auto px-6 text-center">
+          <div className="mb-8">
+            <span className="inline-block px-4 py-2 bg-accent/10 text-accent text-sm font-medium rounded-full mb-6">
+              Premium Rentals
+            </span>
+          </div>
+          <h1 className="text-5xl md:text-7xl font-light tracking-tight mb-8 leading-tight">
+            <span className="text-slate-800">Hire Our</span>
+            <br />
+            <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent font-medium">
+              Premium Products
+            </span>
           </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto font-light">
+          <p className="text-xl md:text-2xl text-slate-600 max-w-4xl mx-auto leading-relaxed font-light mb-12">
             Transform your event with our carefully curated collection of premium rental items. 
             From elegant decor to professional equipment, we have everything you need.
           </p>
-        </div>
-
-        {/* Modern Search and Filter Bar */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-          <div className="flex flex-col lg:flex-row gap-4 items-center">
-            {/* Search Bar */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <Input
-                placeholder="Search products..."
-                className="pl-10 pr-4 py-2 border-gray-200 focus:border-primary focus:ring-1 focus:ring-primary"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+          
+          {/* Floating category preview */}
+          <div className="flex justify-center items-center gap-3 opacity-70 flex-wrap">
+            <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
+              <div className="w-2 h-2 bg-primary rounded-full"></div>
+              <span className="text-sm text-slate-600">Tables</span>
             </div>
-            
-            {/* Category Pills */}
-            <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
-              {categories.slice(0, 6).map((category) => (
-                <button
-                  key={category}
-                  onClick={() => setActiveCategory(category)}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                    activeCategory === category
-                      ? 'bg-primary text-white shadow-md'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  {category}
-                </button>
-              ))}
-              
-              {/* More Categories Dropdown */}
-              <div className="relative group">
-                <button className="px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all duration-200 flex items-center gap-1">
-                  <Filter className="h-4 w-4" />
-                  More
-                </button>
-                <div className="absolute right-0 top-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 min-w-48">
-                  <div className="grid grid-cols-1 gap-1">
-                    {moreCategories.map((category) => (
-                      <button
-                        key={category}
-                        onClick={() => setActiveCategory(category)}
-                        className={`px-3 py-2 rounded-lg text-sm text-left transition-all duration-200 ${
-                          activeCategory === category
-                            ? 'bg-primary text-white'
-                            : 'text-gray-700 hover:bg-gray-100'
-                        }`}
-                      >
-                        {category}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
+              <div className="w-2 h-2 bg-accent rounded-full"></div>
+              <span className="text-sm text-slate-600">Lighting</span>
+            </div>
+            <div className="hidden md:flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
+              <div className="w-2 h-2 bg-primary rounded-full"></div>
+              <span className="text-sm text-slate-600">Chairs</span>
+            </div>
+            <div className="hidden lg:flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
+              <div className="w-2 h-2 bg-accent rounded-full"></div>
+              <span className="text-sm text-slate-600">Decor</span>
             </div>
           </div>
         </div>
+        
+        {/* Bottom wave */}
+        <div className="absolute bottom-0 left-0 right-0">
+          <svg viewBox="0 0 1200 120" className="w-full h-16 text-slate-100">
+            <path d="M0,60 C300,120 900,0 1200,60 L1200,120 L0,120 Z" fill="currentColor" />
+          </svg>
+        </div>
+      </section>
 
-        {/* Active Filter Display */}
-        {(activeCategory !== "All" || searchTerm) && (
-          <div className="mb-6">
-            <div className="flex flex-wrap gap-2 items-center">
-              <span className="text-sm text-gray-600">Filters:</span>
-              {activeCategory !== "All" && (
-                <Badge variant="secondary" className="flex items-center gap-1">
-                  {activeCategory}
-                  <button
-                    onClick={() => setActiveCategory("All")}
-                    className="ml-1 hover:text-red-500"
-                  >
-                    ×
-                  </button>
-                </Badge>
-              )}
-              {searchTerm && (
-                <Badge variant="secondary" className="flex items-center gap-1">
-                  Search: "{searchTerm}"
-                  <button
-                    onClick={() => setSearchTerm("")}
-                    className="ml-1 hover:text-red-500"
-                  >
-                    ×
-                  </button>
-                </Badge>
-              )}
-            </div>
-          </div>
-        )}
-        {/* Products Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProducts().length > 0 ? (
-            filteredProducts().map((product) => (
-            <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 bg-white border-gray-200">
-              <div className="relative overflow-hidden rounded-t-lg">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+      {/* Main Content */}
+      <div className="bg-slate-100 pb-16">
+        <div className="max-w-7xl mx-auto px-6">
+          {/* Modern Search and Filter Bar */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+            <div className="flex flex-col lg:flex-row gap-4 items-center">
+              {/* Search Bar */}
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  placeholder="Search products..."
+                  className="pl-10 pr-4 py-2 border-gray-200 focus:border-primary focus:ring-1 focus:ring-primary"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                 />
-                <Badge 
-                  className={`absolute top-3 right-3 ${
-                    product.availability === 'Available' 
-                      ? 'bg-green-500 hover:bg-green-600' 
-                      : 'bg-orange-500 hover:bg-orange-600'
-                  }`}
-                >
-                  {product.availability}
-                </Badge>
               </div>
               
-              <CardHeader className="pb-3">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <Badge variant="outline" className="text-xs mb-2 border-primary text-primary">
-                      {product.category}
-                    </Badge>
-                    <CardTitle className="text-xl font-semibold text-gray-900 group-hover:text-primary transition-colors">
-                      {product.name}
-                    </CardTitle>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-primary">{product.price}</div>
-                    <div className="text-sm text-gray-500">per day</div>
-                  </div>
-                </div>
+              {/* Category Pills */}
+              <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
+                {categories.slice(0, 6).map((category) => (
+                  <button
+                    key={category}
+                    onClick={() => setActiveCategory(category)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                      activeCategory === category
+                        ? 'bg-primary text-white shadow-md'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                ))}
                 
-                <div className="flex items-center gap-1 mt-2">
-                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  <span className="text-sm font-medium text-gray-700">{product.rating}</span>
-                  <span className="text-sm text-gray-500">(24+ reviews)</span>
-                </div>
-              </CardHeader>
-
-              <CardContent className="pt-0">
-                <p className="text-gray-600 text-sm mb-4 leading-relaxed">
-                  {product.description}
-                </p>
-                
-                <div className="space-y-2 mb-4">
-                  {product.features.map((feature, index) => (
-                    <div key={index} className="flex items-center gap-2 text-sm text-gray-600">
-                      <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
-                      {feature}
+                {/* More Categories Dropdown */}
+                <div className="relative group">
+                  <button className="px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all duration-200 flex items-center gap-1">
+                    <Filter className="h-4 w-4" />
+                    More
+                  </button>
+                  <div className="absolute right-0 top-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 min-w-48">
+                    <div className="grid grid-cols-1 gap-1">
+                      {moreCategories.map((category) => (
+                        <button
+                          key={category}
+                          onClick={() => setActiveCategory(category)}
+                          className={`px-3 py-2 rounded-lg text-sm text-left transition-all duration-200 ${
+                            activeCategory === category
+                              ? 'bg-primary text-white'
+                              : 'text-gray-700 hover:bg-gray-100'
+                          }`}
+                        >
+                          {category}
+                        </button>
+                      ))}
                     </div>
-                  ))}
+                  </div>
                 </div>
+              </div>
+            </div>
+          </div>
 
-                <div className="flex gap-2">
-                  <Button 
-                    className="flex-1 bg-primary hover:bg-primary/90 text-white"
-                    size="sm"
-                  >
-                    <Calendar className="h-4 w-4 mr-2" />
-                    Book Now
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    className="px-3 border-gray-300 hover:bg-gray-50"
-                  >
-                    <ShoppingCart className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-            ))
-          ) : (
-            <div className="col-span-full text-center py-16">
-              <div className="text-gray-400 mb-4">
-                <Search className="h-16 w-16 mx-auto mb-4" />
-                <h3 className="text-xl font-medium text-gray-600">No products found</h3>
-                <p className="text-gray-500 mt-2">Try adjusting your search or filter criteria</p>
+          {/* Active Filter Display */}
+          {(activeCategory !== "All" || searchTerm) && (
+            <div className="mb-6">
+              <div className="flex flex-wrap gap-2 items-center">
+                <span className="text-sm text-gray-600">Filters:</span>
+                {activeCategory !== "All" && (
+                  <Badge variant="secondary" className="flex items-center gap-1">
+                    {activeCategory}
+                    <button
+                      onClick={() => setActiveCategory("All")}
+                      className="ml-1 hover:text-red-500"
+                    >
+                      ×
+                    </button>
+                  </Badge>
+                )}
+                {searchTerm && (
+                  <Badge variant="secondary" className="flex items-center gap-1">
+                    Search: "{searchTerm}"
+                    <button
+                      onClick={() => setSearchTerm("")}
+                      className="ml-1 hover:text-red-500"
+                    >
+                      ×
+                    </button>
+                  </Badge>
+                )}
               </div>
             </div>
           )}
-        </div>
+          
+          {/* Products Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredProducts().length > 0 ? (
+              filteredProducts().map((product) => (
+              <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 bg-white border-gray-200">
+                <div className="relative overflow-hidden rounded-t-lg">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <Badge 
+                    className={`absolute top-3 right-3 ${
+                      product.availability === 'Available' 
+                        ? 'bg-green-500 hover:bg-green-600' 
+                        : 'bg-orange-500 hover:bg-orange-600'
+                    }`}
+                  >
+                    {product.availability}
+                  </Badge>
+                </div>
+                
+                <CardHeader className="pb-3">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <Badge variant="outline" className="text-xs mb-2 border-primary text-primary">
+                        {product.category}
+                      </Badge>
+                      <CardTitle className="text-xl font-semibold text-gray-900 group-hover:text-primary transition-colors">
+                        {product.name}
+                      </CardTitle>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-primary">{product.price}</div>
+                      <div className="text-sm text-gray-500">per day</div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-1 mt-2">
+                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    <span className="text-sm font-medium text-gray-700">{product.rating}</span>
+                    <span className="text-sm text-gray-500">(24+ reviews)</span>
+                  </div>
+                </CardHeader>
 
-        {/* Call to Action */}
-        <div className="mt-16 text-center bg-white rounded-2xl p-12 shadow-sm">
-          <h2 className="text-3xl font-light mb-4 text-gray-900">
-            Need Something <span className="text-primary font-normal">Custom?</span>
-          </h2>
-          <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
-            Can't find exactly what you're looking for? Our team can source or create custom pieces for your special event.
-          </p>
-          <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
-            <Users className="h-5 w-5 mr-2" />
-            Contact Our Team
-          </Button>
+                <CardContent className="pt-0">
+                  <p className="text-gray-600 text-sm mb-4 leading-relaxed">
+                    {product.description}
+                  </p>
+                  
+                  <div className="space-y-2 mb-4">
+                    {product.features.map((feature, index) => (
+                      <div key={index} className="flex items-center gap-2 text-sm text-gray-600">
+                        <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
+                        {feature}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button 
+                      className="flex-1 bg-primary hover:bg-primary/90 text-white"
+                      size="sm"
+                    >
+                      <Calendar className="h-4 w-4 mr-2" />
+                      Book Now
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      className="px-3 border-gray-300 hover:bg-gray-50"
+                    >
+                      <ShoppingCart className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+              ))
+            ) : (
+              <div className="col-span-full text-center py-16">
+                <div className="text-gray-400 mb-4">
+                  <Search className="h-16 w-16 mx-auto mb-4" />
+                  <h3 className="text-xl font-medium text-gray-600">No products found</h3>
+                  <p className="text-gray-500 mt-2">Try adjusting your search or filter criteria</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Call to Action */}
+          <div className="mt-16 text-center bg-white rounded-2xl p-12 shadow-sm">
+            <h2 className="text-3xl font-light mb-4 text-gray-900">
+              Need Something <span className="text-primary font-normal">Custom?</span>
+            </h2>
+            <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+              Can't find exactly what you're looking for? Our team can source or create custom pieces for your special event.
+            </p>
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
+              <Users className="h-5 w-5 mr-2" />
+              Contact Our Team
+            </Button>
+          </div>
         </div>
       </div>
     </div>
