@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import heroVideoPoster from "@/assets/hero-video-poster.jpg";
+import { Link } from "react-router-dom";
 
 const Hero = () => {
   return (
@@ -50,7 +51,7 @@ const Hero = () => {
             className="bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 px-12 py-6 text-base font-light tracking-wide transition-all duration-300"
             variant="outline"
           >
-            Explore Our Services
+          <Link to={'/hire'}>Explore Our Services</Link>
           </Button>
         </div>
       </div>

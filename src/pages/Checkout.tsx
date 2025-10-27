@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +16,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/contexts/CartContext";
 import { cn } from "@/lib/utils";
+import { fetchCartItems, fetchOrderSummary } from "@/redux/slice/CartSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+
+
+
 
 const checkoutSchema = z.object({
   // Customer Information
@@ -23,20 +28,20 @@ const checkoutSchema = z.object({
   lastName: z.string().min(1, "Last name is required"),
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().min(10, "Please enter a valid phone number"),
-  
+
   // Event Information
   eventDate: z.date({
     required_error: "Event date is required"
   }),
   eventType: z.string().min(1, "Event type is required"),
-  
+
   // Delivery Information
   deliveryRequired: z.boolean(),
   deliveryDate: z.date().optional(),
   deliveryTime: z.string().optional(),
   deliveryAddress: z.string().optional(),
   deliveryConditions: z.string().optional(),
-  
+
   // Additional Information
   specialRequests: z.string().optional(),
 }).refine((data) => {
@@ -54,7 +59,20 @@ type CheckoutFormData = z.infer<typeof checkoutSchema>;
 const Checkout = () => {
   const { state, clearCart } = useCart();
   const navigate = useNavigate();
+
+
+
+
+
+  const dispatch = useAppDispatch()
+  const { cartData, orderSummaryData } = useAppSelector((state) => state.cart)
+  console.log("orderSummaryData",orderSummaryData)
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    dispatch(fetchCartItems())
+    dispatch(fetchOrderSummary())
+  }, [dispatch])
 
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
@@ -69,7 +87,7 @@ const Checkout = () => {
 
   const handleSubmit = async (data: CheckoutFormData) => {
     setIsSubmitting(true);
-    
+
     try {
       // Here you would send the order data to your backend
       console.log("Order data:", {
@@ -78,14 +96,14 @@ const Checkout = () => {
         total: state.total,
         orderDate: new Date().toISOString(),
       });
-      
+
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 2000));
-      
+
       // Clear cart and redirect to success page
       clearCart();
       navigate("/order-success");
-      
+
     } catch (error) {
       console.error("Order submission failed:", error);
       alert("There was an error processing your order. Please try again.");
@@ -369,13 +387,13 @@ const Checkout = () => {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="text-slate-900 font-medium">Delivery Address *</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Enter complete delivery address including city, state, and postal code"
-                              className="resize-none bg-white"
-                              {...field}
-                            />
-                          </FormControl>
+                            <FormControl>
+                              <Textarea
+                                placeholder="Enter complete delivery address including city, state, and postal code"
+                                className="resize-none bg-white"
+                                {...field}
+                              />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -386,13 +404,13 @@ const Checkout = () => {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="text-slate-900 font-medium">Delivery Conditions (Optional)</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Any special delivery instructions or conditions"
-                              className="resize-none bg-white"
-                              {...field}
-                            />
-                          </FormControl>
+                            <FormControl>
+                              <Textarea
+                                placeholder="Any special delivery instructions or conditions"
+                                className="resize-none bg-white"
+                                {...field}
+                              />
+                            </FormControl>
                             <FormDescription>
                               Please specify any special requirements for delivery
                             </FormDescription>
@@ -445,16 +463,16 @@ const Checkout = () => {
                 <CardContent className="space-y-4">
                   {/* Order Items */}
                   <div className="space-y-3">
-                    {state.items.map((item) => (
+                    {cartData?.map((item) => (
                       <div key={item.id} className="flex gap-3 p-3 bg-slate-50 rounded-lg">
                         <img
-                          src={item.image}
-                          alt={item.name}
+                          src={`http://localhost:1337${item?.image?.url}`}
+                          alt={item.title}
                           className="w-16 h-16 object-cover rounded-md"
                         />
                         <div className="flex-1">
-                          <h4 className="font-medium text-slate-900 text-sm">{item.name}</h4>
-                          <Badge variant="outline" className="text-xs mb-1">
+                          <h4 className="font-medium text-slate-900 text-sm">{item.title}</h4>
+                          <Badge variant="outline" className="text-xs mb-1 text-primary">
                             {item.category}
                           </Badge>
                           <p className="text-xs text-slate-600">
@@ -470,24 +488,33 @@ const Checkout = () => {
 
                   {/* Order Totals */}
                   <div className="space-y-2 pt-4 border-t border-slate-200">
-                    <div className="flex justify-between text-slate-600">
-                      <span>Subtotal ({state.itemCount} items)</span>
-                      <span>${state.total.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between text-slate-600">
-                      <span>Delivery</span>
-                      <span>{watchDeliveryRequired ? "To be calculated" : "Not required"}</span>
-                    </div>
-                    <div className="flex justify-between text-lg font-bold text-slate-900 pt-2 border-t">
-                      <span>Total</span>
-                      <span>${state.total.toFixed(2)}+</span>
-                    </div>
-                    {watchDeliveryRequired && (
-                      <p className="text-xs text-slate-500">
-                        + Delivery charges will be calculated based on location
-                      </p>
+                    {orderSummaryData && (
+                      <>
+                        <div className="flex justify-between text-slate-600">
+                          <span>Subtotal ({cartData?.length} items)</span>
+                          <span>${orderSummaryData?.Subtotal?.toFixed(2)}</span>
+                        </div>
+
+                        <div className="flex justify-between text-slate-600">
+                          <span>Delivery</span>
+                          <span>{watchDeliveryRequired ? "To be calculated" : "Not required"}</span>
+                        </div>
+
+                        <div className="flex justify-between text-lg font-bold text-slate-900 pt-2 border-t">
+                          <span>Total</span>
+                          <span>${orderSummaryData?.Total?.toFixed(2)}+</span>
+                        </div>
+
+                        {watchDeliveryRequired && (
+                          <p className="text-xs text-slate-500">
+                            + Delivery charges will be calculated based on location
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
+
+
 
                   {/* Submit Button */}
                   <Button

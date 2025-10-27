@@ -1,8 +1,30 @@
 import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin, Facebook, Instagram, Twitter, Calendar, Heart } from "lucide-react";
 import momentzLogo from "@/assets/momentz-logo.png";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { useEffect } from "react";
+import { fetchCopyRightUrl, fetchFooterAddressDetails, fetchFooterBusinessHour, fetchFooterContent, fetchServiceLinks } from "@/redux/slice/footerSlice";
+import { fetchLogo } from "@/redux/slice/logoSlice";
+
 
 const Footer = () => {
+
+
+  const dispatch = useAppDispatch()
+
+  useEffect(() => {
+    dispatch(fetchFooterContent())
+    dispatch(fetchServiceLinks())
+    dispatch(fetchFooterAddressDetails())
+    dispatch(fetchFooterBusinessHour())
+    dispatch(fetchCopyRightUrl())
+    dispatch(fetchLogo())
+  }, [dispatch])
+
+  const { footerData, serviceLinks, footerAddressData, footerbusinessHourData, footercopyRightUrlData } = useAppSelector((state) => state.footer)
+  const{logoImage}=useAppSelector((state)=>state.logo)
+
+  console.log("footerData", footerAddressData)
   return (
     <footer className="bg-slate-900 text-white">
       {/* Main Footer Content */}
@@ -12,13 +34,13 @@ const Footer = () => {
           <div className="space-y-4">
             <Link to="/" className="inline-block">
               <img
-                src={momentzLogo}
+                src={`http://localhost:1337${logoImage?.logo?.url}`}
                 alt="Momentz Events"
                 className="h-8 w-auto brightness-0 invert"
               />
             </Link>
             <p className="text-slate-300 text-sm leading-relaxed">
-              Creating unforgettable moments with premium event rental services. From intimate gatherings to grand celebrations, we bring your vision to life.
+              {footerData?.footerContent}
             </p>
             <div className="flex space-x-4">
               <a
@@ -99,31 +121,11 @@ const Footer = () => {
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-white">Our Services</h3>
             <ul className="space-y-2">
-              <li>
-                <a href="#" className="text-slate-300 hover:text-white transition-colors duration-200 text-sm">
-                  Wedding Rentals
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-slate-300 hover:text-white transition-colors duration-200 text-sm">
-                  Corporate Events
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-slate-300 hover:text-white transition-colors duration-200 text-sm">
-                  Birthday Parties
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-slate-300 hover:text-white transition-colors duration-200 text-sm">
-                  Graduation Events
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-slate-300 hover:text-white transition-colors duration-200 text-sm">
-                  Event Planning
-                </a>
-              </li>
+              {serviceLinks?.map((service) => (
+                <li key={service.id}  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm cursor-pointer">      
+                   <Link to={'/gallery'}> {service.ourServices}</Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -133,9 +135,9 @@ const Footer = () => {
             <div className="space-y-3">
               <div className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                <div className="text-slate-300 text-sm">
-                  <p>123 Event Street</p>
-                  <p>City, State 12345</p>
+                <div className="text-slate-300">
+                  <p className="text-sm whitespace-pre-line">{footerAddressData?.address}</p>
+                 
                 </div>
               </div>
               <div className="flex items-center space-x-3">
@@ -144,7 +146,7 @@ const Footer = () => {
                   href="tel:+1234567890"
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
                 >
-                  (555) 123-4567
+                  {footerAddressData?.phoneNumber}
                 </a>
               </div>
               <div className="flex items-center space-x-3">
@@ -153,7 +155,7 @@ const Footer = () => {
                   href="mailto:info@momentzevents.com"
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
                 >
-                  info@momentzevents.com
+                  {footerAddressData?.Email}
                 </a>
               </div>
             </div>
@@ -161,9 +163,8 @@ const Footer = () => {
               <p className="text-slate-400 text-xs">
                 Business Hours:
               </p>
-              <p className="text-slate-300 text-sm">
-                Mon - Fri: 9:00 AM - 6:00 PM<br />
-                Sat - Sun: 10:00 AM - 4:00 PM
+              <p className="text-slate-300 text-sm whitespace-pre-line">
+               {footerbusinessHourData?.businessHour}
               </p>
             </div>
           </div>
@@ -175,7 +176,7 @@ const Footer = () => {
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-slate-400 text-sm text-center md:text-left">
-              <p>&copy; 2024 Momentz Events. All rights reserved.</p>
+              <p>&copy;{footercopyRightUrlData?.copyRightUrl}</p>
             </div>
             <div className="flex flex-wrap justify-center md:justify-end space-x-6 text-sm">
               <a

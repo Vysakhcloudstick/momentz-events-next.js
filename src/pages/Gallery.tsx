@@ -1,14 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Play, Download, Share2, Heart, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { fetchcategories, fetchEventPictures, fetchEventVideos } from "@/redux/slice/eventSlice";
+
+
+
 
 const Gallery = () => {
   const [activeTab, setActiveTab] = useState<'photos' | 'videos'>('photos');
-  const [selectedMedia, setSelectedMedia] = useState<{type: 'photo' | 'video', item: any, index: number} | null>(null);
+  const [selectedMedia, setSelectedMedia] = useState<{ type: 'photo' | 'video', item: any, index: number } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { eventPictureData,eventVideoData,categoryData } = useAppSelector((state) => state.event)
+
+  console.log("SleectedMedia",selectedMedia)
+
+  console.log("eventVedios", eventVideoData)
+  const dispatch = useAppDispatch()
+
+  useEffect(() => {
+    dispatch(fetchEventPictures())
+    dispatch(fetchEventVideos())
+    dispatch(fetchcategories())
+  }, [dispatch])
+
 
   const photos = [
     {
@@ -192,16 +210,16 @@ const Gallery = () => {
     }
   ];
 
-  const categories = ['All', 'Weddings', 'Corporate', 'Birthdays', 'Celebrations', 'Graduations', 'Launches'];
+  // const categories = ['All', 'Weddings', 'Corporate', 'Birthdays', 'Celebrations', 'Graduations', 'Launches'];
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const filteredPhotos = selectedCategory === 'All' 
-    ? photos 
-    : photos.filter(photo => photo.category === selectedCategory);
+  const filteredEventPictures = selectedCategory === 'All'
+    ? eventPictureData
+    : eventPictureData.filter(photo => photo.category === selectedCategory);
 
-  const filteredVideos = selectedCategory === 'All' 
-    ? videos 
-    : videos.filter(video => video.category === selectedCategory);
+  const filtertedEventVideo = selectedCategory === 'All'
+    ? eventVideoData
+    : eventVideoData.filter(video => video.category === selectedCategory);
 
   const openMedia = (type: 'photo' | 'video', item: any, index: number) => {
     setSelectedMedia({ type, item, index });
@@ -215,17 +233,17 @@ const Gallery = () => {
 
   const navigateMedia = (direction: 'prev' | 'next') => {
     if (!selectedMedia) return;
-    
-    const currentItems = selectedMedia.type === 'photo' ? filteredPhotos : filteredVideos;
+
+    const currentItems = selectedMedia.type === 'photo' ? eventPictureData : eventVideoData;
     const currentIndex = selectedMedia.index;
     let newIndex;
-    
+
     if (direction === 'prev') {
       newIndex = currentIndex > 0 ? currentIndex - 1 : currentItems.length - 1;
     } else {
       newIndex = currentIndex < currentItems.length - 1 ? currentIndex + 1 : 0;
     }
-    
+
     setSelectedMedia({
       type: selectedMedia.type,
       item: currentItems[newIndex],
@@ -243,7 +261,7 @@ const Gallery = () => {
           <div className="absolute top-40 right-1/3 w-96 h-96 bg-accent/6 rounded-full blur-3xl"></div>
           <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
         </div>
-        
+
         <div className="relative max-w-7xl mx-auto px-6 text-center">
           <div className="mb-8">
             <span className="inline-block px-4 py-2 bg-accent/10 text-accent text-sm font-medium rounded-full mb-6">
@@ -258,28 +276,27 @@ const Gallery = () => {
             </span>
           </h1>
           <p className="text-xl md:text-2xl text-slate-600 max-w-4xl mx-auto leading-relaxed font-light mb-12">
-            Explore our collection of memorable moments captured at various events. 
+            Explore our collection of memorable moments captured at various events.
             From intimate celebrations to grand occasions, witness the magic we create.
           </p>
-          
+
           {/* Category Filter */}
           <div className="flex flex-wrap justify-center gap-3 mb-8">
-            {categories.map((category) => (
+            {categoryData?.map((category) => (
               <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                className={`px-6 py-3 rounded-full text-sm font-medium transition-all duration-200 ${
-                  selectedCategory === category
-                    ? 'bg-primary text-white shadow-md'
-                    : 'bg-white/80 backdrop-blur-sm text-slate-700 hover:bg-white shadow-lg border border-slate-200'
-                }`}
+                key={category.id}
+                onClick={() => setSelectedCategory(category.categoryTab)}
+                className={`px-6 py-3 rounded-full text-sm font-medium transition-all duration-200 ${selectedCategory === category.categoryTab
+                  ? 'bg-primary text-white shadow-md'
+                  : 'bg-white/80 backdrop-blur-sm text-slate-700 hover:bg-white shadow-lg border border-slate-200'
+                  }`}
               >
-                {category}
+                {category.categoryTab}
               </button>
             ))}
           </div>
         </div>
-        
+
         {/* Bottom wave */}
         <div className="absolute bottom-0 left-0 right-0">
           <svg viewBox="0 0 1200 120" className="w-full h-16 text-slate-100">
@@ -296,23 +313,21 @@ const Gallery = () => {
             <div className="bg-white rounded-2xl p-2 shadow-sm border border-gray-100">
               <button
                 onClick={() => setActiveTab('photos')}
-                className={`px-8 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  activeTab === 'photos'
-                    ? 'bg-primary text-white shadow-md'
-                    : 'text-slate-600 hover:text-slate-800'
-                }`}
+                className={`px-8 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${activeTab === 'photos'
+                  ? 'bg-primary text-white shadow-md'
+                  : 'text-slate-600 hover:text-slate-800'
+                  }`}
               >
-                Photos ({filteredPhotos.length})
+                Photos ({eventPictureData.length})
               </button>
               <button
                 onClick={() => setActiveTab('videos')}
-                className={`px-8 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  activeTab === 'videos'
-                    ? 'bg-primary text-white shadow-md'
-                    : 'text-slate-600 hover:text-slate-800'
-                }`}
+                className={`px-8 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${activeTab === 'videos'
+                  ? 'bg-primary text-white shadow-md'
+                  : 'text-slate-600 hover:text-slate-800'
+                  }`}
               >
-                Videos ({filteredVideos.length})
+                Videos ({eventVideoData.length})
               </button>
             </div>
           </div>
@@ -320,16 +335,16 @@ const Gallery = () => {
           {/* Photos Grid */}
           {activeTab === 'photos' && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredPhotos.map((photo, index) => (
-                <Card 
-                  key={photo.id} 
+              {filteredEventPictures?.map((photo, index) => (
+                <Card
+                  key={photo.id}
                   className="group overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1 cursor-pointer bg-white border-gray-200"
                   onClick={() => openMedia('photo', photo, index)}
                 >
                   <div className="relative overflow-hidden">
                     <img
-                      src={photo.src}
-                      alt={photo.alt}
+                      src={`http://localhost:1337${photo.image.url}`}
+                      alt={photo.title}
                       className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -343,7 +358,7 @@ const Gallery = () => {
                         {photo.category}
                       </Badge>
                       <div className="flex items-center justify-between text-white">
-                        <span className="text-sm font-medium">{photo.event}</span>
+                        <span className="text-sm font-medium">{photo.Event}</span>
                         <div className="flex items-center gap-2">
                           <Button size="icon" variant="ghost" className="h-6 w-6 text-white hover:bg-white/20">
                             <Share2 className="h-3 w-3" />
@@ -363,16 +378,16 @@ const Gallery = () => {
           {/* Videos Grid */}
           {activeTab === 'videos' && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredVideos.map((video, index) => (
-                <Card 
-                  key={video.id} 
+              {filtertedEventVideo?.map((video, index) => (
+                <Card
+                  key={video.id}
                   className="group overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1 cursor-pointer bg-white border-gray-200"
                   onClick={() => openMedia('video', video, index)}
                 >
                   <div className="relative overflow-hidden">
-                    <img
-                      src={video.thumbnail}
-                      alt={video.title}
+                    <video
+                      src={`http://localhost:1337${video.video.url}`}
+                      poster={`http://localhost:1337${video.thumbnail.url}`}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
@@ -407,17 +422,17 @@ const Gallery = () => {
 
       {/* Media Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-6xl w-full h-[90vh] p-0 bg-black/95 border-none">
+        <DialogContent className="max-w-6xl w-full h-[90vh] p-0 bg-black/95 border-none object-contain">
           <div className="relative w-full h-full flex items-center justify-center">
             {/* Close Button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute top-4 right-4 z-50 text-white hover:bg-white/20"
-              onClick={closeMedia}
-            >
-              <X className="h-6 w-6" />
-            </Button>
+            {/* <Button
+      variant="ghost"
+      size="icon"
+      className="absolute top-4 right-4 z-50 text-white hover:bg-white/20"
+      onClick={closeMedia}
+    >
+      <X className="h-6 w-6" />
+    </Button> */}
 
             {/* Navigation Buttons */}
             <Button
@@ -428,7 +443,7 @@ const Gallery = () => {
             >
               <ChevronLeft className="h-8 w-8" />
             </Button>
-            
+
             <Button
               variant="ghost"
               size="icon"
@@ -444,8 +459,8 @@ const Gallery = () => {
                 {selectedMedia.type === 'photo' ? (
                   <div className="relative max-w-full max-h-full">
                     <img
-                      src={selectedMedia.item.src}
-                      alt={selectedMedia.item.alt}
+                      src={`http://localhost:1337${selectedMedia.item.image.url}`}
+                      alt={selectedMedia.item.title}
                       className="max-w-full max-h-full object-contain"
                     />
                     <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-lg p-4">
@@ -454,7 +469,7 @@ const Gallery = () => {
                           <Badge variant="secondary" className="mb-2">
                             {selectedMedia.item.category}
                           </Badge>
-                          <h3 className="text-xl font-semibold">{selectedMedia.item.alt}</h3>
+                          <h3 className="text-xl font-semibold">{selectedMedia.item.title}</h3>
                           <p className="text-white/80">{selectedMedia.item.event} Event</p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -472,12 +487,12 @@ const Gallery = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="relative max-w-full max-h-full">
+                  <div className="relative w-full h-full flex items-center justify-center overflow-auto">
                     <video
                       controls
-                      className="max-w-full max-h-full"
-                      poster={selectedMedia.item.thumbnail}
-                      src={selectedMedia.item.videoUrl}
+                      className="w-auto max-h-full object-fit "
+                      poster={`http://localhost:1337${selectedMedia.item.thumbnail.url}`}
+                      src={`http://localhost:1337${selectedMedia.item.video.url}`}
                     >
                       Your browser does not support the video tag.
                     </video>

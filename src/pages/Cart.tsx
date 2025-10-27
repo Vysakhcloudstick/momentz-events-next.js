@@ -14,37 +14,95 @@ import {
   Shield,
   Truck
 } from "lucide-react";
-import { useCart } from "@/contexts/CartContext";
-import { useState } from "react";
+// Removed: import { useCart } from "@/contexts/CartContext"; 
+import { useEffect, useState, useMemo } from "react";
+import { 
+  addOrderSummary,
+  fetchCartItems, 
+  updateCartItemQuantity, 
+  // updateCartItemRentalDays, // Must be defined in CartSlice.ts
+  // removeCartItem, // Must be defined in CartSlice.ts
+  // clearAllCartItems // Must be defined in CartSlice.ts
+} from "@/redux/slice/CartSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+
+
 
 const Cart = () => {
-  const { state, updateQuantity, updateRentalDays, removeItem, clearCart } = useCart();
+  // Removed: const { state, updateQuantity, updateRentalDays, removeItem, clearCart } = useCart();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { cartData, } = useAppSelector((state) => state.cart);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
+  // --- Calculations based on Redux data (replaces context 'state.total' and 'state.itemCount') ---
+ const subtotal = useMemo(() => {
+  console.log("cartData in Cart component:", cartData);
+  if (!Array.isArray(cartData)) return 0;
+  return cartData.reduce(
+    (acc, item) => acc + item.price * item.quantity * item.rentalDays,
+    0
+  );
+}, [cartData]);
+
+  // const itemCount = useMemo(() => 
+  //   cartData?.reduce((acc, item) => acc + item.quantity, 0), 
+  //   [cartData]
+  // );
+  // -----------------------------------------------------------------------------------------------
+
+  useEffect(() => {
+    dispatch(fetchCartItems());
+  }, [dispatch]);
+
+ 
+
   const handleQuantityChange = (id: number, newQuantity: number) => {
-    if (newQuantity >= 1) {
-      updateQuantity(id, newQuantity);
-    }
+    const item = Math.max(1, newQuantity);
+    dispatch(updateCartItemQuantity({ id, item }));
   };
 
   const handleRentalDaysChange = (id: number, newDays: number) => {
-    if (newDays >= 1) {
-      updateRentalDays(id, newDays);
-    }
+    const rentalDays = Math.max(1, newDays);
+    dispatch(updateCartItemRentalDays({ id, rentalDays })); // Dispatches Redux Thunk
   };
 
-  const handleCheckout = async () => {
-    setIsCheckingOut(true);
-    // Here you would integrate with your payment system
-    // For now, we'll just simulate a checkout process
+  const handleRemoveItem = (id: number) => {
+    dispatch(removeCartItem(id)); // Dispatches Redux Thunk
+  };
+
+  const handleClearCart = () => {
+    dispatch(clearAllCartItems()); // Dispatches Redux Thunk
+  };
+  
+
+const handleCheckout = async () => {
+  setIsCheckingOut(true);
+
+  const payload = {
+    data: {
+      Subtotal: subtotal,
+      Total: subtotal, 
+    },
+  };
+
+  try {
+    await dispatch(addOrderSummary(payload));
+    console.log("Order summary dispatched:", payload);
+
     setTimeout(() => {
-      alert('Checkout functionality would be implemented here');
       setIsCheckingOut(false);
+      navigate("/checkout");
     }, 2000);
-  };
+  } catch (error) {
+    console.error("Error while adding order summary:", error);
+    setIsCheckingOut(false);
+  }
+};
 
-  if (state.items.length === 0) {
+
+  // Check for empty cart using Redux data
+  if (cartData.length === 0) {
     return (
       <div className="min-h-screen bg-slate-50 pt-20">
         <div className="max-w-4xl mx-auto px-6 py-12">
@@ -74,7 +132,7 @@ const Cart = () => {
           <div>
             <h1 className="text-3xl font-bold text-slate-900 mb-2">Shopping Cart</h1>
             <p className="text-slate-600">
-              {state.itemCount} {state.itemCount === 1 ? 'item' : 'items'} in your cart
+              {cartData?.length} {cartData?.length === 1 ? 'item' : 'items'} in your cart
             </p>
           </div>
           <Link to="/hire">
@@ -88,15 +146,16 @@ const Cart = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Cart Items */}
           <div className="lg:col-span-2 space-y-4">
-            {state.items.map((item) => (
+            {/* Iterates over Redux data */}
+            {cartData?.map((item) => (
               <Card key={item.id} className="bg-white shadow-sm border border-slate-200">
                 <CardContent className="p-6">
                   <div className="flex gap-4">
                     {/* Product Image */}
                     <div className="w-24 h-24 rounded-lg overflow-hidden bg-slate-100 flex-shrink-0">
                       <img
-                        src={item.image}
-                        alt={item.name}
+                        src={`http://localhost:1337${item?.image?.url}`}
+                        alt={item.title}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -108,13 +167,13 @@ const Cart = () => {
                           <Badge variant="outline" className="text-xs mb-2 border-primary text-primary">
                             {item.category}
                           </Badge>
-                          <h3 className="text-lg font-semibold text-slate-900">{item.name}</h3>
+                          <h3 className="text-lg font-semibold text-slate-900">{item.title}</h3>
                           <p className="text-slate-600">${item.price}/day</p>
                         </div>
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => removeItem(item.id)}
+                          onClick={() => handleRemoveItem(item.id)} // Uses Redux handler
                           className="text-slate-400 hover:text-red-500 hover:bg-red-50"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -131,15 +190,15 @@ const Cart = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
+                              onClick={() => handleQuantityChange(item.id, item.quantity - 1)} 
                               disabled={item.quantity <= 1}
                             >
-                              <Minus className="h-4 w-4" />
+                              <Minus className="h-4 w-4 text-black" />
                             </Button>
                             <Input
                               type="number"
-                              value={item.quantity}
-                              onChange={(e) => handleQuantityChange(item.id, parseInt(e.target.value) || 1)}
+                              value={item?.quantity}
+                              onChange={(e) => handleQuantityChange(item.id, parseInt(e.target.value) || 1)} // Uses Redux handler
                               className="w-16 h-8 text-center border-none focus-visible:ring-0"
                               min="1"
                             />
@@ -147,9 +206,9 @@ const Cart = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
+                              onClick={() => handleQuantityChange(item.id, item?.quantity + 1)} // Uses Redux handler
                             >
-                              <Plus className="h-4 w-4" />
+                              <Plus className="h-4 w-4 text-black" />
                             </Button>
                           </div>
                         </div>
@@ -162,15 +221,15 @@ const Cart = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              onClick={() => handleRentalDaysChange(item.id, item.rentalDays - 1)}
+                              onClick={() => handleRentalDaysChange(item.id, item.rentalDays - 1)} // Uses Redux handler
                               disabled={item.rentalDays <= 1}
                             >
-                              <Minus className="h-4 w-4" />
+                              <Minus className="h-4 w-4 text-black" />
                             </Button>
                             <Input
                               type="number"
-                              value={item.rentalDays}
-                              onChange={(e) => handleRentalDaysChange(item.id, parseInt(e.target.value) || 1)}
+                              value={item?.rentalDays}
+                              onChange={(e) => handleRentalDaysChange(item.id, parseInt(e.target.value) || 1)} // Uses Redux handler
                               className="w-16 h-8 text-center border-none focus-visible:ring-0"
                               min="1"
                             />
@@ -178,9 +237,9 @@ const Cart = () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              onClick={() => handleRentalDaysChange(item.id, item.rentalDays + 1)}
+                              onClick={() => handleRentalDaysChange(item.id, item.rentalDays + 1)} // Uses Redux handler
                             >
-                              <Plus className="h-4 w-4" />
+                              <Plus className="h-4 w-4 text-black" />
                             </Button>
                           </div>
                         </div>
@@ -205,7 +264,7 @@ const Cart = () => {
             <div className="pt-4">
               <Button
                 variant="outline"
-                onClick={clearCart}
+                onClick={handleClearCart} // Uses Redux handler
                 className="text-red-600 border-red-300 hover:bg-red-50 hover:border-red-400"
               >
                 <Trash2 className="h-4 w-4 mr-2" />
@@ -224,8 +283,9 @@ const Cart = () => {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-slate-600">
-                    <span>Subtotal ({state.itemCount} items)</span>
-                    <span>${state.total.toFixed(2)}</span>
+                    {/* Uses calculated itemCount and subtotal */}
+                    <span>Subtotal ({cartData?.length} items)</span>
+                    <span>${subtotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-slate-600">
                     <span>Delivery</span>
@@ -238,13 +298,14 @@ const Cart = () => {
                   <div className="border-t border-slate-200 pt-2">
                     <div className="flex justify-between text-lg font-bold text-slate-900">
                       <span>Total</span>
-                      <span>${state.total.toFixed(2)}</span>
+                      {/* Uses calculated subtotal */}
+                      <span>${subtotal.toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
 
                 <Button
-                  onClick={() => navigate("/checkout")}
+                  onClick={handleCheckout}
                   disabled={isCheckingOut}
                   className="w-full bg-primary hover:bg-primary/90 text-white h-12 text-lg"
                 >

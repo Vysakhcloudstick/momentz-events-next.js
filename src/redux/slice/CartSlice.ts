@@ -1,0 +1,234 @@
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axios from "axios";
+
+
+interface cart {
+    id?: number,
+    title: string,
+    category: string,
+    price: number,
+    image: {
+        url: string
+    },
+    quantity: number
+    rentalDays: number
+}
+
+
+interface orderSummary {
+    id?: number,
+    Subtotal: number,
+    Total: number
+}
+
+
+interface cartState {
+    cartData: cart[],
+    orderSummaryData: orderSummary|null,
+    status: "idle" | "loading" | "succeeded" | "failed"
+    error: string | null
+
+}
+
+
+
+const initialState: cartState = {
+    cartData: [],
+    orderSummaryData: null,
+    status: 'idle',
+    error: null
+}
+
+
+export const addToCart = createAsyncThunk(
+    "addToCart",
+    async (payload: any, { rejectWithValue }) => {
+        try {
+            const response = await axios.post('http://localhost:1337/api/cart-datas', payload)
+            return response.data.data
+        }
+        catch (error: any) {
+            return rejectWithValue('error in adding items to cart!')
+        }
+    }
+)
+
+
+export const fetchCartItems = createAsyncThunk(
+    "fetchCartItems",
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await axios.get('http://localhost:1337/api/cart-datas?populate[image]=true')
+            return response.data.data
+        }
+        catch (error: any) {
+            return rejectWithValue('error in fetching items to cart!')
+        }
+    }
+)
+
+export const addOrderSummary = createAsyncThunk(
+    "addOrderSummary",
+    async (payload: any, { rejectWithValue }) => {
+        try {
+            const response = await axios.post('http://localhost:1337/api/order-summaries', payload)
+            return response.data.data
+        }
+        catch (error: any) {
+            return rejectWithValue('error in adding orderSummary!')
+        }
+    }
+)
+
+export const fetchOrderSummary = createAsyncThunk(
+    "fetchOrderSummary",
+    async(_,{rejectWithValue})=>{
+        try{
+            const response = await axios.get('http://localhost:1337/api/order-summaries')
+            return response.data.data
+        }
+        catch(error:any){
+            return rejectWithValue('error in fetching order summary')
+        }
+    }
+)
+
+
+export const updateCartItemQuantity = createAsyncThunk(
+  "cart/updateQuantity",
+  async (
+    { id, item }: { id: number; item: number },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await axios.put(
+        `http://localhost:1337/api/cart-datas/${id}`,
+        {
+          data: { quantity: item }
+        },
+       
+      );
+
+      return response.data.data;
+    } catch (error: any) {
+      console.error("Update Quantity Error:", error.response?.data || error);
+      return rejectWithValue("Error in updating quantity");
+    }
+  }
+);
+
+
+export const updateCartItemRentalDays = createAsyncThunk(
+    "update/cartItemsrentalDays",
+    async ({ id, day }: { id: number; day: number }, { rejectWithValue }) => {
+        try {
+            const response = await axios.put(`http://localhost:1337/api/cart-datas/${id}`, day)
+            return response.data.data
+        }
+        catch (error: any) {
+            return rejectWithValue('error in updating rental Days')
+        }
+    }
+)
+
+export const removeCartItem = createAsyncThunk(
+    "remove/cartItem",
+    async ({ id, item }: { id: number; item: number }, { rejectWithValue }) => {
+        try {
+            const response = await axios.put(`http://localhost:1337/api/cart-datas/${id}`, item)
+            return response.data.data
+        }
+        catch (error: any) {
+            return rejectWithValue('error in updating rental Days')
+        }
+    }
+)
+
+
+
+
+
+
+
+const cartSlice = createSlice({
+    name: "cart",
+    initialState,
+    reducers: {},
+    extraReducers: (builder) => {
+        builder
+            .addCase(addToCart.pending, (state) => {
+                state.status = 'loading',
+                    state.error = null
+            })
+            .addCase(addToCart.fulfilled, (state, action) => {
+                
+                    state.error = null
+            })
+            .addCase(addToCart.rejected, (state) => {
+                state.status = 'failed',
+                    state.error = "error in api call"
+            })
+            .addCase(fetchCartItems.pending, (state) => {
+                state.status = 'loading',
+                    state.error = null
+            })
+            .addCase(fetchCartItems.fulfilled, (state, action) => {
+                state.cartData = action.payload,
+                    state.error = null
+
+            })
+            .addCase(fetchCartItems.rejected, (state) => {
+                state.status = 'failed',
+                    state.error = "error in api call"
+            })
+            .addCase(addOrderSummary.pending, (state) => {
+                state.status = 'loading',
+                    state.error = null
+            })
+            .addCase(addOrderSummary.fulfilled, (state, action) => {
+                state.orderSummaryData = action.payload,
+                    state.error = null
+
+            })
+            .addCase(addOrderSummary.rejected, (state) => {
+                state.status = 'failed',
+                    state.error = "error in api call"
+            })
+            .addCase(updateCartItemQuantity.pending, (state) => {
+                state.status = 'loading',
+                    state.error = null
+            })
+            .addCase(updateCartItemQuantity.fulfilled, (state, action) => {
+                const updatedItem = action.payload;
+
+                const existingItem = state.cartData.find(item => item.id === updatedItem.id);
+
+                if (existingItem) {
+                    existingItem.quantity = updatedItem.quantity;
+                }
+
+              
+                state.error = null;
+            })
+            .addCase(updateCartItemQuantity.rejected, (state) => {
+                state.status = 'failed',
+                    state.error = "error in api call"
+            })
+             .addCase(fetchOrderSummary.pending, (state) => {
+                state.status = 'loading',
+                    state.error = null
+            })
+            .addCase(fetchOrderSummary.fulfilled, (state, action) => {
+                state.orderSummaryData = action.payload,
+                    state.error = null
+
+            })
+            .addCase(fetchOrderSummary.rejected, (state) => {
+                state.status = 'failed',
+                    state.error = "error in api call"
+            })
+    }
+})
+
+
+export default cartSlice.reducer

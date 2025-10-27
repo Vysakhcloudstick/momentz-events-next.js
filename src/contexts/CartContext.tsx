@@ -2,7 +2,7 @@ import React, { createContext, useContext, useReducer, useEffect } from 'react';
 
 export interface CartItem {
   id: number;
-  name: string;
+  title: string;
   price: number;
   image: string;
   category: string;

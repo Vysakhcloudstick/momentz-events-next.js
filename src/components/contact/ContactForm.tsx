@@ -128,8 +128,9 @@ const ContactForm = () => {
                   Preferred Time
                 </label>
                 <div className="relative">
-                  <Clock className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-500" />
+                  {/* <Clock className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-500" /> */}
                   <Input
+                   type="time"
                     name="preferredTime"
                     value={formData.preferredTime}
                     onChange={handleInputChange}
