@@ -578,7 +578,7 @@ const Hire = () => {
                           handleBookNow(product?.id)
                           console.log(`Added ${product.title} to cart`);
                         }}
-                        className="flex-1 bg-primary hover:bg-primary/90 text-white"
+                        className="flex-1 bg-primary hover:bg-primary/90 text-slate-900"
                         size="sm"
                       >
                         <Calendar className="h-4 w-4 mr-2" />
@@ -618,7 +618,7 @@ const Hire = () => {
             <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
               Can't find exactly what you're looking for? Our team can source or create custom pieces for your special event.
             </p>
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
+            <Button size="lg" className="bg-primary hover:bg-primary/90 text-slate-900 px-8">
               <Users className="h-5 w-5 mr-2" />
               <Link to={'/contact'}>Contact Our Team</Link>
             </Button>

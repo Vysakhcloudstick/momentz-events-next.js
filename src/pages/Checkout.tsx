@@ -829,8 +829,8 @@ const Checkout = () => {
         <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle className="text-slate-900">Order Submitted!</AlertDialogTitle>
-              <AlertDialogDescription className="text-slate-600">
+              <AlertDialogTitle className="text-slate-500">Order Submitted!</AlertDialogTitle>
+              <AlertDialogDescription className="text-slate-300">
                 Your order has been successfully placed. Would you like to clear your cart now?
               </AlertDialogDescription>
             </AlertDialogHeader>
