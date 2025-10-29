@@ -4,7 +4,9 @@ import {configureStore} from "@reduxjs/toolkit";
 import  eventSlice  from './slice/eventSlice';
 import  footerSlice  from './slice/footerSlice';
 import  cartSlice  from './slice/CartSlice';
-import logoSlice from './slice/logoSlice'
+import logoSlice from './slice/logoSlice';
+import orderSuccessSlice from './slice/orderSuccessSlice'
+import bookNowSlice from './slice/bookNowSlice'
 
 
 
@@ -16,6 +18,8 @@ export const hireStore = configureStore({
             footer:footerSlice,
             cart:cartSlice,
             logo:logoSlice,
+            order:orderSuccessSlice,
+            book:bookNowSlice,
     }
 })
 

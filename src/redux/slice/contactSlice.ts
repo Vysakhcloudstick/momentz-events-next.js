@@ -20,8 +20,16 @@ interface contactInfo {
 
 }
 
+interface contactFloatingLabels{
+    id?:number,
+    visitUs:string,
+    CallUs:string,
+    EmailUs:string
+}
+
 interface formState {
     contactData: formPayload[],
+    contactFloatingLabelsData:contactFloatingLabels |null,
     contactInfoData: contactInfo | null,
     status: "idle" | "loading" | "succeeded" | "failed"
     error: string | null
@@ -29,6 +37,7 @@ interface formState {
 
 const initialState: formState = {
     contactData: [],
+    contactFloatingLabelsData:null,
     contactInfoData: null,
     status: "idle",
     error: null,
@@ -68,6 +77,23 @@ export const fetchContactInfo = createAsyncThunk(
 )
 
 
+export const fetchContactFloatingLabels = createAsyncThunk(
+    "fetchContactlabels",
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await axios.get(`http://localhost:1337/api/conatct-floating-labels`)
+            console.log("repsonse",response.data.data)
+            return response.data.data
+        }
+        catch (error: any) {
+            return rejectWithValue("error in fetching contact labels")
+
+        }
+    }
+
+)
+
+
 const contactFormSlice = createSlice({
     name: 'contactForm',
     initialState,
@@ -94,6 +120,18 @@ const contactFormSlice = createSlice({
                 state.error = null
         })
         builder.addCase(fetchContactInfo.rejected, (state) => {
+            state.status = "failed",
+                state.error = "error in api calling"
+        })
+         builder.addCase(fetchContactFloatingLabels.pending, (state) => {
+            state.status = 'loading',
+                state.error = null
+        })
+        builder.addCase(fetchContactFloatingLabels.fulfilled, (state, action) => {
+            state.contactFloatingLabelsData = action.payload[0],
+                state.error = null
+        })
+        builder.addCase(fetchContactFloatingLabels.rejected, (state) => {
             state.status = "failed",
                 state.error = "error in api calling"
         })

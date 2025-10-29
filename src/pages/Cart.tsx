@@ -14,95 +14,75 @@ import {
   Shield,
   Truck
 } from "lucide-react";
-// Removed: import { useCart } from "@/contexts/CartContext"; 
+
 import { useEffect, useState, useMemo } from "react";
 import { 
-  addOrderSummary,
   fetchCartItems, 
-  updateCartItemQuantity, 
-  // updateCartItemRentalDays, // Must be defined in CartSlice.ts
-  // removeCartItem, // Must be defined in CartSlice.ts
-  // clearAllCartItems // Must be defined in CartSlice.ts
+  removeAllCartItems, 
+  removeCartItem, 
+  updateCartItemQuantity,
+  updateCartItemRentalDays, 
+  // NOTE: clearAllCartItems is not defined in the slice you provided, keeping commented
+  // clearAllCartItems 
 } from "@/redux/slice/CartSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 
 
 
+
+
 const Cart = () => {
-  // Removed: const { state, updateQuantity, updateRentalDays, removeItem, clearCart } = useCart();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { cartData, } = useAppSelector((state) => state.cart);
+  const { cartData } = useAppSelector((state) => state.cart);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
-  // --- Calculations based on Redux data (replaces context 'state.total' and 'state.itemCount') ---
- const subtotal = useMemo(() => {
-  console.log("cartData in Cart component:", cartData);
-  if (!Array.isArray(cartData)) return 0;
-  return cartData.reduce(
-    (acc, item) => acc + item.price * item.quantity * item.rentalDays,
-    0
-  );
-}, [cartData]);
-
-  // const itemCount = useMemo(() => 
-  //   cartData?.reduce((acc, item) => acc + item.quantity, 0), 
-  //   [cartData]
-  // );
-  // -----------------------------------------------------------------------------------------------
+  // Calculates subtotal using local state derivation (useMemo + reduce)
+  const subtotal = useMemo(() => {
+    if (!Array.isArray(cartData)) return 0;
+    return cartData.reduce(
+      (acc, item) => acc + item.price * item.quantity * item.rentalDays,
+      0
+    );
+  }, [cartData]);
 
   useEffect(() => {
     dispatch(fetchCartItems());
   }, [dispatch]);
 
  
-
-  const handleQuantityChange = (id: number, newQuantity: number) => {
+  const handleQuantityChange = async (id: number, newQuantity: number) => {
     const item = Math.max(1, newQuantity);
-    dispatch(updateCartItemQuantity({ id, item }));
+    await dispatch(updateCartItemQuantity({ id, item }));
   };
 
-  const handleRentalDaysChange = (id: number, newDays: number) => {
-    const rentalDays = Math.max(1, newDays);
-    dispatch(updateCartItemRentalDays({ id, rentalDays })); // Dispatches Redux Thunk
+  const handleRentalDaysChange = async(id: number, newDays: number) => {
+    const day = Math.max(1, newDays);
+    await dispatch(updateCartItemRentalDays({ id, day })); 
   };
 
-  const handleRemoveItem = (id: number) => {
-    dispatch(removeCartItem(id)); // Dispatches Redux Thunk
+  const handleRemoveItem = async(id: number) => {
+    // Correctly dispatches the thunk with the payload wrapped in an object
+    await dispatch(removeCartItem({id})); 
   };
 
-  const handleClearCart = () => {
-    dispatch(clearAllCartItems()); // Dispatches Redux Thunk
+  const handleClearCart =async () => {
+   await dispatch(removeAllCartItems()); 
+    console.warn("clearAllCartItems is not fully implemented. Manual deletion required.");
   };
   
 
 const handleCheckout = async () => {
   setIsCheckingOut(true);
 
-  const payload = {
-    data: {
-      Subtotal: subtotal,
-      Total: subtotal, 
-    },
-  };
-
-  try {
-    await dispatch(addOrderSummary(payload));
-    console.log("Order summary dispatched:", payload);
-
     setTimeout(() => {
       setIsCheckingOut(false);
       navigate("/checkout");
     }, 2000);
-  } catch (error) {
-    console.error("Error while adding order summary:", error);
-    setIsCheckingOut(false);
   }
-};
 
 
-  // Check for empty cart using Redux data
-  if (cartData.length === 0) {
+  if (!Array.isArray(cartData) || cartData.length === 0) {
     return (
       <div className="min-h-screen bg-slate-50 pt-20">
         <div className="max-w-4xl mx-auto px-6 py-12">
@@ -173,7 +153,7 @@ const handleCheckout = async () => {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => handleRemoveItem(item.id)} // Uses Redux handler
+                          onClick={() => handleRemoveItem(item.id)}
                           className="text-slate-400 hover:text-red-500 hover:bg-red-50"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -198,7 +178,7 @@ const handleCheckout = async () => {
                             <Input
                               type="number"
                               value={item?.quantity}
-                              onChange={(e) => handleQuantityChange(item.id, parseInt(e.target.value) || 1)} // Uses Redux handler
+                              onChange={(e) => handleQuantityChange(item.id, parseInt(e.target.value) || 1)}
                               className="w-16 h-8 text-center border-none focus-visible:ring-0"
                               min="1"
                             />
@@ -206,7 +186,7 @@ const handleCheckout = async () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              onClick={() => handleQuantityChange(item.id, item?.quantity + 1)} // Uses Redux handler
+                              onClick={() => handleQuantityChange(item.id, item?.quantity + 1)}
                             >
                               <Plus className="h-4 w-4 text-black" />
                             </Button>
@@ -221,7 +201,7 @@ const handleCheckout = async () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              onClick={() => handleRentalDaysChange(item.id, item.rentalDays - 1)} // Uses Redux handler
+                              onClick={() => handleRentalDaysChange(item.id, item.rentalDays - 1)}
                               disabled={item.rentalDays <= 1}
                             >
                               <Minus className="h-4 w-4 text-black" />
@@ -229,7 +209,7 @@ const handleCheckout = async () => {
                             <Input
                               type="number"
                               value={item?.rentalDays}
-                              onChange={(e) => handleRentalDaysChange(item.id, parseInt(e.target.value) || 1)} // Uses Redux handler
+                              onChange={(e) => handleRentalDaysChange(item.id, parseInt(e.target.value) || 1)}
                               className="w-16 h-8 text-center border-none focus-visible:ring-0"
                               min="1"
                             />
@@ -237,7 +217,7 @@ const handleCheckout = async () => {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8"
-                              onClick={() => handleRentalDaysChange(item.id, item.rentalDays + 1)} // Uses Redux handler
+                              onClick={() => handleRentalDaysChange(item.id, item.rentalDays + 1)}
                             >
                               <Plus className="h-4 w-4 text-black" />
                             </Button>
@@ -264,8 +244,8 @@ const handleCheckout = async () => {
             <div className="pt-4">
               <Button
                 variant="outline"
-                onClick={handleClearCart} // Uses Redux handler
-                className="text-red-600 border-red-300 hover:bg-red-50 hover:border-red-400"
+                onClick={handleClearCart}
+                className="text-red-600 border-red-300 bg-red-50 hover:border-red-400 hover:text-red-600  hover:bg-red-50"
               >
                 <Trash2 className="h-4 w-4 mr-2" />
                 Clear Cart
@@ -283,7 +263,6 @@ const handleCheckout = async () => {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-slate-600">
-                    {/* Uses calculated itemCount and subtotal */}
                     <span>Subtotal ({cartData?.length} items)</span>
                     <span>${subtotal.toFixed(2)}</span>
                   </div>
@@ -298,7 +277,6 @@ const handleCheckout = async () => {
                   <div className="border-t border-slate-200 pt-2">
                     <div className="flex justify-between text-lg font-bold text-slate-900">
                       <span>Total</span>
-                      {/* Uses calculated subtotal */}
                       <span>${subtotal.toFixed(2)}</span>
                     </div>
                   </div>

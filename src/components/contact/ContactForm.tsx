@@ -118,7 +118,7 @@ const ContactForm = () => {
                       onSelect={setSelectedDate}
                       disabled={(date) => date < new Date()}
                       initialFocus
-                      className="p-4 pointer-events-auto"
+                      className="p-4 pointer-events-auto text-black"
                     />
                   </PopoverContent>
                 </Popover>

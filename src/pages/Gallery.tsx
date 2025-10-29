@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { fetchcategories, fetchEventPictures, fetchEventVideos } from "@/redux/slice/eventSlice";
+import { Link } from "react-router-dom";
 
 
 
@@ -455,13 +456,13 @@ const Gallery = () => {
 
             {/* Media Content */}
             {selectedMedia && (
-              <div className="w-full h-full flex flex-col items-center justify-center p-8">
+              <div className="w-full h-full flex flex-col items-center justify-center p-8 max-h-[90vh]  overflow-auto">
                 {selectedMedia.type === 'photo' ? (
                   <div className="relative max-w-full max-h-full">
                     <img
                       src={`http://localhost:1337${selectedMedia.item.image.url}`}
                       alt={selectedMedia.item.title}
-                      className="max-w-full max-h-full object-contain"
+                      className="max-h-full object-contain"
                     />
                     <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-lg p-4">
                       <div className="flex items-center justify-between text-white">
@@ -543,7 +544,7 @@ const Gallery = () => {
               Get a Quote
             </Button>
             <Button size="lg" variant="outline" className="border-gray-300 hover:bg-gray-50">
-              View Our Services
+              <Link to={'/hire'}> View Our Services</Link>
             </Button>
           </div>
         </div>

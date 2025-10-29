@@ -4,6 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import {
   ShoppingCart,
   Star,
   ArrowLeft,
@@ -16,65 +25,40 @@ import {
   Truck,
   Clock,
   ChevronRight,
-  Home
+  Home,
+  CheckCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCart } from "@/contexts/CartContext";
-// import tableRound from "@/assets/table-round.jpg";
-// import gazeboWhite from "@/assets/gazebo-white.jpg";
-// import ledLights from "@/assets/led-lights.jpg";
-// import chiavariChairs from "@/assets/chiavari-chairs.jpg";
-// import whiteLinen from "@/assets/white-linen.jpg";
-// import artificialFlowers from "@/assets/artificial-flowers.jpg";
 import { fetchProductData } from "@/redux/slice/productSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { addToCart } from "@/redux/slice/CartSlice";
-// import { url } from "inspector";
+import { addToCart, fetchCartItems, updateCartItemQuantity } from "@/redux/slice/CartSlice";
+import { useToast } from "@/components/ui/use-toast";
 
 
 
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  // State for Success Dialog
+  const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+
   console.log("selectedimage",selectedImageIndex)
   const { addItem } = useCart();
   const dispatch = useAppDispatch()
   const { productData } = useAppSelector((state) => state.product)
+  const { cartData } = useAppSelector((state) => state.cart)
+
 
 
   useEffect(() => {
     dispatch(fetchProductData())
+    dispatch(fetchCartItems())
   }, [dispatch])
-
-  // Sample products data (in a real app, this would come from an API)
-  // const products = [
-  //   {
-  //     id: 1,
-  //     name: "Round Dining Tables",
-  //     category: "TABLES",
-  //     price: 45,
-  //     image: tableRound,
-  //     images: [tableRound, gazeboWhite, ledLights], // Multiple images for gallery
-  //     description: "Premium round tables seating 8-10 guests, perfect for elegant dining experiences at weddings and special events.",
-  //     longDescription: "Our premium round dining tables are crafted from high-quality materials and designed to seat 8-10 guests comfortably. Each table features an elegant design that complements any event theme, from rustic outdoor weddings to sophisticated corporate gatherings. The tables are easy to set up and can be paired with our premium linens and centerpieces.",
-  //     rating: 4.8,
-  //     reviewCount: 127,
-  //     availability: "Available",
-  //     features: ["Seats 8-10", "White linen available", "Elegant design", "Weather resistant", "Easy setup"],
-  //     specifications: {
-  //       "Diameter": "60 inches",
-  //       "Height": "30 inches",
-  //       "Material": "High-grade wood composite",
-  //       "Weight": "45 lbs",
-  //       "Setup": "Tool-free assembly"
-  //     },
-  //     rentalTerms: ["Minimum 1-day rental", "Setup service available", "Free delivery within 10 miles"],
-  //     relatedProducts: [2, 4, 5]
-  //   }
-  //   // ... other products would be here
-  // ];
 
   // Find the product by ID
   const product = productData?.find(p => p.id === Number(id))
@@ -83,45 +67,113 @@ const ProductDetail = () => {
   const incrementQuantity = () => setQuantity(prev => prev + 1);
   const decrementQuantity = () => setQuantity(prev => Math.max(1, prev - 1));
 
-  const handleAddToCart =async () => {
-    addItem({
-      id: Number(product.id),
-      title: product?.title,
-      price: product?.price,
-      image: product?.image?.url,
-      category: product?.category,
-      rentalDays: 1,
-      quantity: quantity
-    });
-    console.log("addItem",addItem)
+  const handleAddToCart = async () => {
+    
+    const exisitingCartItem = cartData?.find(p => p.title === product?.title);
 
-
-   const payload={
-    data:{
-      title: product?.title,
-      price: product?.price,
-      image: product?.image?.id,
-      category: product?.category,
-      rentalDays: 1,
-      quantity: quantity
-    }}
-
-    try{
-      await dispatch(addToCart(payload))
-      console.log("payload before aaddting to cart",payload)
-    }
-    catch(error:any){
-      console.log("errorInaddToCart",error)
+     if (!product || product.availability === 'Unavailable') {
+      
+      toast({
+        title: "Product Unavailable",
+        description: `Sorry, ${product?.title || 'this item'} is currently out of stock for immediate booking.`,
+        variant: "destructive",
+      });
+      
+      return;
     }
 
-    // Show success message or redirect to cart
-    alert(`Added ${quantity} x ${product.title} to cart!`);
+
+    const itemData = {
+      title: product?.title,
+      price: product?.price,
+      image: product?.image?.id, 
+      category: product?.category,
+      rentalDays: 1, 
+    };
+
+    try {
+      if (exisitingCartItem) {
+        
+        const newTotalQuantity = exisitingCartItem.quantity + quantity;
+        console.log("newTOtalQuantity",newTotalQuantity)
+
+       
+        
+
+        await dispatch(updateCartItemQuantity({id:exisitingCartItem.id , item:newTotalQuantity}));
+        
+        // Use Dialog instead of alert
+        setSuccessMessage(`Updated quantity to ${newTotalQuantity} for ${product.title} in your cart!`);
+        setIsSuccessDialogOpen(true);
+
+      } else {
+        
+        const createPayload = {
+          data: {
+            ...itemData,
+            quantity: quantity 
+          }
+        };
+        
+        await dispatch(addToCart(createPayload));
+        
+        // Use Dialog instead of alert
+        setSuccessMessage(`Added ${quantity} ${product.title} to your cart successfully!`);
+        setIsSuccessDialogOpen(true);
+      }
+      
+      dispatch(fetchCartItems()); 
+
+      addItem({
+        id: Number(product.id),
+        title: product?.title,
+        price: product?.price,
+        image: product?.image?.url,
+        category: product?.category,
+        rentalDays: 1,
+        quantity: quantity
+      });
+
+    } catch (error: any) {
+      console.error("Error in handleAddToCart:", error);
+     toast({
+        title: "Failed",
+        description: `Failed to add item to cart`,
+        variant: "destructive",
+      });
+    }
   };
 
-  const totalPrice = product?.price * product?.quantity;
+  const totalPrice = product?.price * quantity; 
 
   return (
     <div className="min-h-screen bg-slate-50 pt-20">
+      {/* Success Dialog Component */}
+      <Dialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader className="flex items-center text-center pt-4">
+            <CheckCircle className="h-10 w-10 text-green-500 mb-2" />
+            <DialogTitle className="text-2xl font-bold text-slate-400">Success!</DialogTitle>
+            <DialogDescription className="text-base text-slate-300">
+              {successMessage}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center">
+            <DialogClose asChild>
+              <Button onClick={() => navigate('/cart')} className="bg-primary hover:bg-primary/90">
+                <ShoppingCart className="h-4 w-4 mr-2" />
+               <Link to={'/cart'}> View Cart</Link>
+              </Button>
+            </DialogClose>
+            <DialogClose asChild>
+              <Button variant="outline">
+                <Link to={'/hire'}> Continue Shopping</Link>
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
       {/* Breadcrumb Navigation */}
       <div className="bg-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-6 py-4">
@@ -192,9 +244,6 @@ const ProductDetail = () => {
                   </button>
                 ))}
               </div>
-        
-
-
           </div>
 
           {/* Product Details */}
@@ -209,7 +258,7 @@ const ProductDetail = () => {
                   <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
                   <span className="font-medium text-slate-700">{product?.rating}</span>
                 </div>
-                <span className="text-slate-500">({product?.review})</span>
+                <span className="text-slate-500">{product?.review}</span>
                 <Badge className="bg-green-100 text-green-800 border-green-200">
                   {product?.availability}
                 </Badge>

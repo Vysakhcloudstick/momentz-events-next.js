@@ -1,9 +1,30 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Home, Mail, Phone, Calendar } from "lucide-react";
+import { fetchFooterBusinessHour } from "@/redux/slice/footerSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { useEffect } from "react";
+import { fetchOrderAssitanceData, fetchOrderReferenceCard, fetchwhatHappensNextCard } from "@/redux/slice/orderSuccessSlice";
+
+
+
 
 const OrderSuccess = () => {
+
+  const dispatch =useAppDispatch()
+  const location=useLocation()
+  console.log("generaterefk",location.state.refid)
+  const {footerbusinessHourData}=useAppSelector((state)=>state.footer)
+    const {orderAssitanceCardData, whatHappensNextSectionData}=useAppSelector((state)=>state.order)
+  console.log("whapentNextcard",whatHappensNextSectionData)
+  useEffect(()=>{
+  dispatch(fetchFooterBusinessHour())
+  dispatch(fetchOrderAssitanceData())
+  dispatch(fetchOrderReferenceCard())
+  dispatch(fetchwhatHappensNextCard())
+  },[dispatch])
+
   return (
     <div className="min-h-screen bg-slate-50 pt-20">
       <div className="max-w-4xl mx-auto px-6 py-12">
@@ -16,7 +37,7 @@ const OrderSuccess = () => {
                 Thank You!
               </h1>
               <h2 className="text-2xl md:text-3xl font-semibold text-green-600 mb-4">
-                Your Order Has Been Confirmed
+                Your Order Has Been Successfully Placed!
               </h2>
               <p className="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
                 We're thrilled to be part of your special event! Your rental request has been successfully submitted, 
@@ -43,10 +64,9 @@ const OrderSuccess = () => {
                 1
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-2 text-lg">Email Confirmation</h3>
+                <h3 className="font-semibold text-slate-900 mb-2 text-lg">{whatHappensNextSectionData?.EmailConfirmation?.title}</h3>
                 <p className="text-slate-600">
-                  You'll receive a detailed email confirmation with your complete order summary, 
-                  including product images and rental details, within the next 15 minutes.
+                  {whatHappensNextSectionData?.EmailConfirmation?.description}
                 </p>
               </div>
             </div>
@@ -56,10 +76,9 @@ const OrderSuccess = () => {
                 2
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-2 text-lg">Personal Consultation</h3>
+                <h3 className="font-semibold text-slate-900 mb-2 text-lg">{whatHappensNextSectionData?.PersonalConsultation?.title}</h3>
                 <p className="text-slate-600">
-                  Our event specialists will contact you within 24 hours to discuss delivery logistics, 
-                  final pricing, and any special requirements for your event.
+                  {whatHappensNextSectionData?.PersonalConsultation?.description}
                 </p>
               </div>
             </div>
@@ -69,10 +88,9 @@ const OrderSuccess = () => {
                 3
               </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-2 text-lg">Delivery & Setup</h3>
+                <h3 className="font-semibold text-slate-900 mb-2 text-lg">{whatHappensNextSectionData?.DeliverySetup?.title}</h3>
                 <p className="text-slate-600">
-                  On your specified date, our professional team will deliver and expertly set up 
-                  all rental items according to your event requirements.
+                  {whatHappensNextSectionData?.DeliverySetup?.description}
                 </p>
               </div>
             </div>
@@ -95,21 +113,21 @@ const OrderSuccess = () => {
               <Link to="/contact">
                 <Button variant="outline" className="w-full flex items-center gap-2 hover:bg-primary hover:text-white transition-colors">
                   <Mail className="h-4 w-4" />
-                  Send Message
+                  {orderAssitanceCardData?.sendMessage}
                 </Button>
               </Link>
               <Button variant="outline" className="w-full flex items-center gap-2 hover:bg-primary hover:text-white transition-colors">
                 <Phone className="h-4 w-4" />
-                Call: (555) 123-4567
+                {orderAssitanceCardData?.call}
               </Button>
             </div>
             <div className="text-center pt-4 border-t border-slate-200">
               <p className="text-sm text-slate-500 mb-2">
                 <strong>Customer Service Hours:</strong>
               </p>
-              <p className="text-sm text-slate-600">
-                Monday - Friday: 9:00 AM - 6:00 PM<br />
-                Saturday - Sunday: 10:00 AM - 4:00 PM
+              <p className="text-sm text-slate-600 whitespace-pre-line">
+               {footerbusinessHourData?.businessHour}<br />
+               
               </p>
             </div>
           </CardContent>
@@ -120,7 +138,7 @@ const OrderSuccess = () => {
           <CardContent className="p-6 text-center">
             <h3 className="font-semibold text-slate-900 mb-2">Order Reference</h3>
             <p className="text-2xl font-mono font-bold text-primary mb-2">
-              #MZ{new Date().getFullYear()}{String(Math.floor(Math.random() * 10000)).padStart(4, '0')}
+              #{location.state.refid}
             </p>
             <p className="text-sm text-slate-500">
               Please save this reference number for your records

@@ -1,4 +1,16 @@
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { fetchContactFloatingLabels } from "@/redux/slice/contactSlice";
+import { useEffect } from "react";
+
 const ContactHero = () => {
+  const dispatch= useAppDispatch()
+  const {contactFloatingLabelsData}= useAppSelector((state)=>state.contactForm)
+
+
+
+  useEffect(()=>{
+  dispatch(fetchContactFloatingLabels())
+  },[dispatch])
   return (
     <section className="relative pt-32 pb-24 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100">
       {/* Decorative elements */}
@@ -29,15 +41,15 @@ const ContactHero = () => {
         <div className="flex justify-center items-center gap-4 opacity-60">
           <div className="hidden md:flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
             <div className="w-2 h-2 bg-primary rounded-full"></div>
-            <span className="text-sm text-slate-600">Visit Us</span>
+            <span className="text-sm text-slate-600">{contactFloatingLabelsData?.visitUs}</span>
           </div>
           <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
             <div className="w-2 h-2 bg-accent rounded-full"></div>
-            <span className="text-sm text-slate-600">Call Us</span>
+            <span className="text-sm text-slate-600">{contactFloatingLabelsData?.CallUs}</span>
           </div>
           <div className="hidden md:flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
             <div className="w-2 h-2 bg-primary rounded-full"></div>
-            <span className="text-sm text-slate-600">Email Us</span>
+            <span className="text-sm text-slate-600">{contactFloatingLabelsData?.EmailUs}</span>
           </div>
         </div>
       </div>

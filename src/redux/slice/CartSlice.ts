@@ -8,7 +8,7 @@ interface cart {
     category: string,
     price: number,
     image: {
-        url: string
+       id:number, url: string
     },
     quantity: number
     rentalDays: number
@@ -24,7 +24,7 @@ interface orderSummary {
 
 interface cartState {
     cartData: cart[],
-    orderSummaryData: orderSummary|null,
+    orderSummaryData: orderSummary | null,
     status: "idle" | "loading" | "succeeded" | "failed"
     error: string | null
 
@@ -67,54 +67,54 @@ export const fetchCartItems = createAsyncThunk(
     }
 )
 
-export const addOrderSummary = createAsyncThunk(
-    "addOrderSummary",
-    async (payload: any, { rejectWithValue }) => {
-        try {
-            const response = await axios.post('http://localhost:1337/api/order-summaries', payload)
-            return response.data.data
-        }
-        catch (error: any) {
-            return rejectWithValue('error in adding orderSummary!')
-        }
-    }
-)
+// export const addOrderSummary = createAsyncThunk(
+//     "addOrderSummary",
+//     async (payload: any, { rejectWithValue }) => {
+//         try {
+//             const response = await axios.post('http://localhost:1337/api/order-summaries', payload)
+//             return response.data.data
+//         }
+//         catch (error: any) {
+//             return rejectWithValue('error in adding orderSummary!')
+//         }
+//     }
+// )
 
-export const fetchOrderSummary = createAsyncThunk(
-    "fetchOrderSummary",
-    async(_,{rejectWithValue})=>{
-        try{
-            const response = await axios.get('http://localhost:1337/api/order-summaries')
-            return response.data.data
-        }
-        catch(error:any){
-            return rejectWithValue('error in fetching order summary')
-        }
-    }
-)
+// export const fetchOrderSummary = createAsyncThunk(
+//     "fetchOrderSummary",
+//     async (_, { rejectWithValue }) => {
+//         try {
+//             const response = await axios.get('http://localhost:1337/api/order-summaries')
+//             return response.data.data
+//         }
+//         catch (error: any) {
+//             return rejectWithValue('error in fetching order summary')
+//         }
+//     }
+// )
 
 
 export const updateCartItemQuantity = createAsyncThunk(
-  "cart/updateQuantity",
-  async (
-    { id, item }: { id: number; item: number },
-    { rejectWithValue }
-  ) => {
-    try {
-      const response = await axios.put(
-        `http://localhost:1337/api/cart-datas/${id}`,
-        {
-          data: { quantity: item }
-        },
-       
-      );
+    "cart/updateQuantity",
+    async (
+        { id, item }: { id: number; item: number },
+        { rejectWithValue }
+    ) => {
+        try {
+            const response = await axios.put(
+                `http://localhost:1337/api/cart-datas/${id}`,
+                {
+                    data: { quantity: item }
+                },
 
-      return response.data.data;
-    } catch (error: any) {
-      console.error("Update Quantity Error:", error.response?.data || error);
-      return rejectWithValue("Error in updating quantity");
+            );
+
+            return response.data.data;
+        } catch (error: any) {
+            console.error("Update Quantity Error:", error.response?.data || error);
+            return rejectWithValue("Error in updating quantity");
+        }
     }
-  }
 );
 
 
@@ -122,7 +122,9 @@ export const updateCartItemRentalDays = createAsyncThunk(
     "update/cartItemsrentalDays",
     async ({ id, day }: { id: number; day: number }, { rejectWithValue }) => {
         try {
-            const response = await axios.put(`http://localhost:1337/api/cart-datas/${id}`, day)
+            const response = await axios.put(`http://localhost:1337/api/cart-datas/${id}`, {
+                data: { rentalDays: day }
+            })
             return response.data.data
         }
         catch (error: any) {
@@ -133,14 +135,30 @@ export const updateCartItemRentalDays = createAsyncThunk(
 
 export const removeCartItem = createAsyncThunk(
     "remove/cartItem",
-    async ({ id, item }: { id: number; item: number }, { rejectWithValue }) => {
+    async ({ id }: { id: number}, { rejectWithValue }) => {
         try {
-            const response = await axios.put(`http://localhost:1337/api/cart-datas/${id}`, item)
+            console.log("id",id)
+            const response = await axios.delete(`http://localhost:1337/api/cart-datas/${id}`)
             return response.data.data
         }
         catch (error: any) {
-            return rejectWithValue('error in updating rental Days')
+            return rejectWithValue('error in removing cart items')
         }
+    }
+)
+
+
+export const removeAllCartItems =createAsyncThunk(
+    "removeAllItems",
+    async(_,{rejectWithValue})=>{
+  try{
+    const resposne = await axios.delete(`http://localhost:1337/api/cart-data/deleteAll`)
+    return resposne.data.data
+  }
+  catch(error:any){
+ return rejectWithValue('error in removing all cart items')
+
+  }
     }
 )
 
@@ -161,8 +179,8 @@ const cartSlice = createSlice({
                     state.error = null
             })
             .addCase(addToCart.fulfilled, (state, action) => {
-                
-                    state.error = null
+               state.status='succeeded'
+                state.error = null
             })
             .addCase(addToCart.rejected, (state) => {
                 state.status = 'failed',
@@ -181,19 +199,19 @@ const cartSlice = createSlice({
                 state.status = 'failed',
                     state.error = "error in api call"
             })
-            .addCase(addOrderSummary.pending, (state) => {
-                state.status = 'loading',
-                    state.error = null
-            })
-            .addCase(addOrderSummary.fulfilled, (state, action) => {
-                state.orderSummaryData = action.payload,
-                    state.error = null
+            // .addCase(addOrderSummary.pending, (state) => {
+            //     state.status = 'loading',
+            //         state.error = null
+            // })
+            // .addCase(addOrderSummary.fulfilled, (state, action) => {
+            //     state.orderSummaryData = action.payload,
+            //         state.error = null
 
-            })
-            .addCase(addOrderSummary.rejected, (state) => {
-                state.status = 'failed',
-                    state.error = "error in api call"
-            })
+            // })
+            // .addCase(addOrderSummary.rejected, (state) => {
+            //     state.status = 'failed',
+            //         state.error = "error in api call"
+            // })
             .addCase(updateCartItemQuantity.pending, (state) => {
                 state.status = 'loading',
                     state.error = null
@@ -207,26 +225,76 @@ const cartSlice = createSlice({
                     existingItem.quantity = updatedItem.quantity;
                 }
 
-              
+
                 state.error = null;
             })
             .addCase(updateCartItemQuantity.rejected, (state) => {
                 state.status = 'failed',
                     state.error = "error in api call"
             })
-             .addCase(fetchOrderSummary.pending, (state) => {
+            // .addCase(fetchOrderSummary.pending, (state) => {
+            //     state.status = 'loading',
+            //         state.error = null
+            // })
+            // .addCase(fetchOrderSummary.fulfilled, (state, action) => {
+            //     state.orderSummaryData = action.payload,
+            //         state.error = null
+
+            // })
+            // .addCase(fetchOrderSummary.rejected, (state) => {
+            //     state.status = 'failed',
+            //         state.error = "error in api call"
+            // })
+            .addCase(updateCartItemRentalDays.pending, (state) => {
                 state.status = 'loading',
                     state.error = null
             })
-            .addCase(fetchOrderSummary.fulfilled, (state, action) => {
-                state.orderSummaryData = action.payload,
-                    state.error = null
+            .addCase(updateCartItemRentalDays.fulfilled, (state, action) => {
+                const updatedItem = action.payload;
 
+                const existingItem = state.cartData.find(item => item.id === updatedItem.id);
+
+                if (existingItem) {
+                    existingItem.rentalDays = updatedItem.rentalDays;
+                }
+
+
+                state.error = null;
             })
-            .addCase(fetchOrderSummary.rejected, (state) => {
+            .addCase(updateCartItemRentalDays.rejected, (state) => {
                 state.status = 'failed',
                     state.error = "error in api call"
             })
+            .addCase(removeCartItem.pending, (state) => {
+                state.status = 'loading',
+                    state.error = null
+            })
+            .addCase(removeCartItem.fulfilled, (state, action) => {
+                
+                const { id } = action.payload;
+
+                state.cartData = state.cartData.filter(item => item.id !== id);
+
+                state.error = null;
+            })
+            .addCase(removeCartItem.rejected, (state) => {
+                state.status = 'failed',
+                    state.error = "error in api call"
+            })
+            .addCase(removeAllCartItems.pending, (state) => {
+                state.status = 'loading',
+                    state.error = null
+            })
+            .addCase(removeAllCartItems.fulfilled, (state, action) => {
+                state.cartData = action.payload,
+                    state.error = null
+
+            })
+            .addCase(removeAllCartItems.rejected, (state) => {
+                state.status = 'failed',
+                    state.error = "error in api call"
+            })
+            
     }
 })
 

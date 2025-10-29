@@ -2,9 +2,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { ShoppingCart, Star, Users, Calendar, Search, Filter } from "lucide-react";
+import { ShoppingCart, Star, Users, Calendar, Search, Filter, CheckCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 // import tableRound from "@/assets/table-round.jpg";
 // import gazeboWhite from "@/assets/gazebo-white.jpg";
 // import ledLights from "@/assets/led-lights.jpg";
@@ -14,6 +14,21 @@ import { Link } from "react-router-dom";
 import { fetchFloatingCategories, fetchProductCategories, fetchProductData } from "../redux/slice/productSlice"
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { addToCart } from "@/redux/slice/CartSlice";
+import { fetchCartItems, updateCartItemQuantity } from "@/redux/slice/CartSlice";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { addToCheckout, fetchBookNowData, updateBookedItemQuantity } from "@/redux/slice/bookNowSlice";
+import { useToast } from "@/components/ui/use-toast";
+
+
+
 
 
 
@@ -21,9 +36,16 @@ import { addToCart } from "@/redux/slice/CartSlice";
 const Hire = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
+  const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   const dispatch = useAppDispatch()
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
   const { productData, floatingCategoryData, productCategoryData, } = useAppSelector((state) => state.product)
+  const { cartData } = useAppSelector((state) => state.cart)
+   const { bookedItemData } = useAppSelector((state) => state.book)
   console.log(productData, "'product Data")
 
 
@@ -35,14 +57,109 @@ const Hire = () => {
     await dispatch(fetchFloatingCategories())
   }
 
-  const getProductCategory=async()=>{
+  const getProductCategory = async () => {
     await dispatch(fetchProductCategories())
+  }
+
+  const getCartItems = async () => {
+    await dispatch(fetchCartItems())
+  }
+
+  const handleBookNow = async (id) => {
+
+    // You MUST ensure productData is available in the component's scope
+    const product = productData?.find(p => p.id === Number(id))
+
+    if (!product || product.availability === 'Unavailable') {
+
+      toast({
+        title: "Product Unavailable",
+        description: `Sorry, ${product?.title || 'this item'} is currently out of stock for immediate booking.`,
+        variant: "destructive",
+      });
+
+      return;
+    }
+
+    // 1. Check if the item already exists in the booked items (from Redux)
+    // NOTE: 'bookedItemData' must be correctly loaded from your Redux store.
+    const existingProduct = bookedItemData?.find(p => p.title === product?.title)
+
+     if (existingProduct) {
+        // 2. If it exists, calculate the new quantity
+        const newTotalQuantity = existingProduct.quantity + product?.quantity;
+        console.log("newTOtalQuantity for Book Now", newTotalQuantity)
+
+        // 3. Dispatch the update action instead of adding a new item
+        await dispatch(updateBookedItemQuantity({ 
+            id: existingProduct.id, 
+            item: newTotalQuantity 
+        }));
+
+        // Optional: Show a success message
+        toast({
+            title: "Quantity Updated!",
+            description: `${product.title} quantity updated to ${newTotalQuantity} in your booking.`,
+            variant: "default",
+        });
+        
+        // Refresh booked data after update
+        dispatch(fetchBookNowData()); 
+
+        // If the item was updated, we stop here and navigate
+        return navigate('/checkout',{state:{fromPage:'hire.tsx'}});
+     }
+
+    // --- EXECUTE ADDITION (if item does NOT exist) ---
+    const itemData = {
+      data: {
+        title: product?.title,
+        price: product?.price,
+        image: product?.image?.id,
+        category: product?.category,
+        rating: product?.rating,
+        quantity: product?.quantity,
+        review: product?.review,
+        description: product?.description,
+        features: product?.descriptionFeatures,
+        availability: product?.availability,
+        rentalDays: 1,
+      }
+    };
+
+    try {
+
+      // Ensure 'addToCheckout' is the correct action to add a single item to the Book Now collection
+      await dispatch(addToCheckout(itemData)); 
+      
+      // Refresh booked data after addition
+      dispatch(fetchBookNowData()); 
+
+      // Optional: Add a success toast for confirmation
+      toast({
+        title: "Success!",
+        description: "Item added to checkout.",
+      });
+
+      navigate('/checkout',{state:{fromPage:'hire.tsx'}});
+
+    }
+    catch (error) {
+      console.error("Error in checkout:", error);
+      // Show an error toast for API/Redux failure
+      toast({
+        title: "Order Failed",
+        description: "There was an error processing your request. Please try again.",
+        variant: "destructive",
+      });
+    }
   }
 
   useEffect(() => {
     getProducts()
     getFloatingCategory()
     getProductCategory()
+    getCartItems()
   }, [dispatch])
   // Sample products data based on event rental categories
   // const products = [
@@ -160,36 +277,100 @@ const Hire = () => {
   };
 
 
-  const handleAddToCart =async (id) => {
+  const handleAddToCart = async (id) => {
 
-const product = productData?.find(p => p.id === Number(id))
+    const product = productData?.find(p => p.id === Number(id))
 
-      
-    const payload={
-      data:{
-        title: product?.title,
-        price: product?.price,
-        image: product?.image?.id,
-        category: product?.category,
-        rentalDays: 1,
-        quantity: product?.quantity
-      }}
-  
-      try{
+    if (!product || product.availability === 'Unavailable') {
+
+      toast({
+        title: "Product Unavailable",
+        description: `Sorry, ${product?.title || 'this item'} is currently out of stock for immediate booking.`,
+        variant: "destructive",
+      });
+
+      return;
+    }
+
+
+
+    const exisitingCartItem = cartData?.find(p => p.title === product?.title);
+
+    try {
+      if (exisitingCartItem) {
+
+        const newTotalQuantity = exisitingCartItem.quantity + product?.quantity;
+        console.log("newTOtalQuantity", newTotalQuantity)
+
+
+
+
+        await dispatch(updateCartItemQuantity({ id: exisitingCartItem.id, item: newTotalQuantity }));
+
+        // Use Dialog instead of alert
+        setSuccessMessage(`Updated quantity to ${newTotalQuantity} for ${product.title} in your cart!`);
+        setIsSuccessDialogOpen(true);
+
+      } else {
+        const payload = {
+          data: {
+            title: product?.title,
+            price: product?.price,
+            image: product?.image?.id,
+            category: product?.category,
+            rentalDays: 1,
+            quantity: product?.quantity
+          }
+        }
+
+
         await dispatch(addToCart(payload))
-        console.log("payload before aaddting to cart",payload)
+        console.log("payload before aaddting to cart", payload)
+        setSuccessMessage(`Added ${product?.quantity} ${product?.title} to your cart successfully!`);
+        setIsSuccessDialogOpen(true);
+
+
       }
-      catch(error:any){
-        console.log("errorInaddToCart",error)
-      }
-  
+      dispatch(fetchCartItems());
+
+
+
+
+
+
       // Show success message or redirect to cart
-      
-    };
+
+    } catch (error: any) {
+      console.log("errorInaddToCart", error)
+    }
+  }
 
   return (
     <div className="min-h-screen">
-      {/* Enhanced Hero Section */}
+      <Dialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader className="flex items-center text-center pt-4">
+            <CheckCircle className="h-10 w-10 text-green-500 mb-2" />
+            <DialogTitle className="text-2xl font-bold text-slate-400">Success!</DialogTitle>
+            <DialogDescription className="text-base text-slate-300">
+              {successMessage}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center">
+            <DialogClose asChild>
+              <Button onClick={() => navigate('/cart')} className="bg-primary hover:bg-primary/90">
+                <ShoppingCart className="h-4 w-4 mr-2" />
+                <Link to={'/cart'}> View Cart</Link>
+              </Button>
+            </DialogClose>
+            <DialogClose asChild>
+              <Button onClick={() => setIsSuccessDialogOpen(false)} variant="outline">
+                Continue Shopping
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <section className="relative pt-32 pb-24 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100">
         {/* Decorative elements */}
         <div className="absolute inset-0">
@@ -382,7 +563,7 @@ const product = productData?.find(p => p.id === Number(id))
 
                     <div className="space-y-2 mb-4">
 
-                      {product.descriptionFeatures.split('\n').slice(0,3).map((feature, index) => (
+                      {product.descriptionFeatures.split('\n').slice(0, 3).map((feature, index) => (
                         <div key={index} className="flex items-center gap-2 text-sm text-gray-600">
                           <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
                           <span className='whitespace-pre-line'>{feature}</span>
@@ -394,7 +575,7 @@ const product = productData?.find(p => p.id === Number(id))
                     <div className="flex gap-2">
                       <Button
                         onClick={() => {
-                          // Add to cart functionality
+                          handleBookNow(product?.id)
                           console.log(`Added ${product.title} to cart`);
                         }}
                         className="flex-1 bg-primary hover:bg-primary/90 text-white"
