@@ -52,12 +52,13 @@ const ProductDetail = () => {
   const dispatch = useAppDispatch()
   const { productData } = useAppSelector((state) => state.product)
   const { cartData } = useAppSelector((state) => state.cart)
+  const cartId = localStorage.getItem("cartId")
 
 
 
   useEffect(() => {
     dispatch(fetchProductData())
-    dispatch(fetchCartItems())
+    dispatch(fetchCartItems({cartId}))
   }, [dispatch])
 
   // Find the product by ID
@@ -122,7 +123,7 @@ const ProductDetail = () => {
         setIsSuccessDialogOpen(true);
       }
       
-      dispatch(fetchCartItems()); 
+      dispatch(fetchCartItems({cartId})); 
 
       addItem({
         id: Number(product.id),
@@ -162,12 +163,12 @@ const ProductDetail = () => {
             <DialogClose asChild>
               <Button onClick={() => navigate('/cart')} className="bg-primary hover:bg-primary/90">
                 <ShoppingCart className="h-4 w-4 mr-2" />
-               <Link to={'/cart'}> View Cart</Link>
+                View Cart
               </Button>
             </DialogClose>
             <DialogClose asChild>
-              <Button variant="outline">
-                <Link to={'/hire'}> Continue Shopping</Link>
+              <Button onClick={()=>navigate('/hire')} variant="outline">
+                Continue Shopping
               </Button>
             </DialogClose>
           </DialogFooter>
@@ -490,16 +491,16 @@ const ProductDetail = () => {
             Contact our team for personalized recommendations and custom packages
           </p>
           <div className="flex gap-4 justify-center">
-            <Link to="/contact">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
+           
+              <Button onClick={()=>navigate('/contact')} size="lg" className="bg-primary hover:bg-primary/90 text-white">
                 Get Quote
               </Button>
-            </Link>
-            <Link to="/hire">
-              <Button size="lg" variant="outline">
+           
+         
+              <Button onClick={()=>navigate('/hire')} size="lg" variant="outline">
                 Browse More
               </Button>
-            </Link>
+           
           </div>
         </div>
       </div>

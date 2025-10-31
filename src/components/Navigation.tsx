@@ -17,9 +17,10 @@ const Navigation = () => {
   const {logoImage}=useAppSelector((state)=>state.logo)
    const {cartData}=useAppSelector((state)=>state.cart)
    console.log("logoImage",logoImage)
+   const cartId = localStorage.getItem("cartId")
 
 useEffect(()=>{
- dispatch(fetchCartItems())
+ dispatch(fetchCartItems({cartId}))
  dispatch(fetchLogo())
   },[dispatch])
   

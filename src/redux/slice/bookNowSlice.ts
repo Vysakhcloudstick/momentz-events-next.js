@@ -111,9 +111,12 @@ export const removeBookedItem = createAsyncThunk(
 
 export const removeAllBookedItems = createAsyncThunk(
     "delete/allbookedItems",
+   
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.delete(`http://localhost:1337/api/book-now/clear`)
+             console.log("sasdasdasdasd")
+            const response = await axios.delete(`http://localhost:1337/api/book-nows/clear`)
+            console.log('Bookings cleared successfully:', response.data.data);
             return response.data.data
         }
         catch (error: any) {

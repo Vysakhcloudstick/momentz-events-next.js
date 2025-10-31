@@ -15,7 +15,8 @@ const ContactForm = () => {
     selectedDate,
     setSelectedDate,
     handleInputChange,
-    handleSubmit
+    handleSubmit,
+    loading,
   } = useContactForm();
 
   return (
@@ -161,7 +162,7 @@ const ContactForm = () => {
                 className="w-full h-16 bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-primary-foreground font-medium text-lg transition-all duration-300 hover:shadow-xl hover:shadow-primary/25 group"
               >
                 <Send className="mr-3 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
-                Send Message
+                {!loading ? 'Send Message' :'Sending...'}
               </Button>
             </div>
           </form>

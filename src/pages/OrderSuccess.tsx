@@ -1,4 +1,4 @@
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Home, Mail, Phone, Calendar } from "lucide-react";
@@ -14,6 +14,7 @@ const OrderSuccess = () => {
 
   const dispatch =useAppDispatch()
   const location=useLocation()
+  const navigate= useNavigate()
   console.log("generaterefk",location.state.refid)
   const {footerbusinessHourData}=useAppSelector((state)=>state.footer)
     const {orderAssitanceCardData, whatHappensNextSectionData}=useAppSelector((state)=>state.order)
@@ -110,12 +111,12 @@ const OrderSuccess = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Link to="/contact">
-                <Button variant="outline" className="w-full flex items-center gap-2 hover:bg-primary hover:text-white transition-colors">
+         
+                <Button onClick={()=>navigate('/contact')} variant="outline" className="w-full flex items-center gap-2 hover:bg-primary hover:text-white transition-colors">
                   <Mail className="h-4 w-4" />
                   {orderAssitanceCardData?.sendMessage}
                 </Button>
-              </Link>
+           
               <Button variant="outline" className="w-full flex items-center gap-2 hover:bg-primary hover:text-white transition-colors">
                 <Phone className="h-4 w-4" />
                 {orderAssitanceCardData?.call}
@@ -149,17 +150,17 @@ const OrderSuccess = () => {
         {/* Action Buttons */}
         <div className="text-center space-y-4">
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
+           
+              <Button onClick={()=>navigate('/')} size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
                 <Home className="h-5 w-5 mr-2" />
                 Return to Home
               </Button>
-            </Link>
-            <Link to="/hire">
-              <Button size="lg" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-white px-8">
+            
+         
+              <Button onClick={()=>navigate('/hire')} size="lg" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-white px-8">
                 Browse More Products
               </Button>
-            </Link>
+          
           </div>
           <p className="text-sm text-slate-500 max-w-md mx-auto">
             Thank you for choosing Momentz Events. We look forward to making your event extraordinary!

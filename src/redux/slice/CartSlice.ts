@@ -11,7 +11,8 @@ interface cart {
        id:number, url: string
     },
     quantity: number
-    rentalDays: number
+    rentalDays: number,
+    cartId:string,
 }
 
 
@@ -56,9 +57,9 @@ export const addToCart = createAsyncThunk(
 
 export const fetchCartItems = createAsyncThunk(
     "fetchCartItems",
-    async (_, { rejectWithValue }) => {
+    async ({cartId}:{cartId:string}, { rejectWithValue }) => {
         try {
-            const response = await axios.get('http://localhost:1337/api/cart-datas?populate[image]=true')
+            const response = await axios.get(`http://localhost:1337/api/cart-datas?filters[cartId][\$eq]=${cartId}&populate=*`)
             return response.data.data
         }
         catch (error: any) {

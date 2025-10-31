@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { fetchcategories, fetchEventPictures, fetchEventVideos } from "@/redux/slice/eventSlice";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 
 
@@ -15,12 +15,15 @@ const Gallery = () => {
   const [activeTab, setActiveTab] = useState<'photos' | 'videos'>('photos');
   const [selectedMedia, setSelectedMedia] = useState<{ type: 'photo' | 'video', item: any, index: number } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // NEW STATE: Track if the video is playing inside the modal
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const { eventPictureData,eventVideoData,categoryData } = useAppSelector((state) => state.event)
 
   console.log("SleectedMedia",selectedMedia)
 
   console.log("eventVedios", eventVideoData)
   const dispatch = useAppDispatch()
+  const navigate =useNavigate()
 
   useEffect(() => {
     dispatch(fetchEventPictures())
@@ -104,7 +107,7 @@ const Gallery = () => {
     },
     {
       id: 10,
-      src: "https://images.unsplash.com/photo-1505236858219-8359eb29e329?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2062&q=80",
+      src: "https://images.unsplash.com/photo-1505236858219-8359eb29e329?ixlib=rb-4.0.3&ixid=M3wxnjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2062&q=80",
       alt: "Elegant Table Setting",
       event: "Wedding",
       likes: 189,
@@ -211,7 +214,6 @@ const Gallery = () => {
     }
   ];
 
-  // const categories = ['All', 'Weddings', 'Corporate', 'Birthdays', 'Celebrations', 'Graduations', 'Launches'];
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const filteredEventPictures = selectedCategory === 'All'
@@ -225,17 +227,31 @@ const Gallery = () => {
   const openMedia = (type: 'photo' | 'video', item: any, index: number) => {
     setSelectedMedia({ type, item, index });
     setIsModalOpen(true);
+    // Reset playing state whenever a new video/photo is opened
+    setIsVideoPlaying(false); 
   };
 
   const closeMedia = () => {
     setSelectedMedia(null);
     setIsModalOpen(false);
+    setIsVideoPlaying(false);
+  };
+
+  const handlePlayVideo = (e: React.MouseEvent<HTMLDivElement>) => {
+      const videoElement = e.currentTarget.querySelector('video');
+      if (videoElement) {
+          videoElement.play();
+          setIsVideoPlaying(true);
+      }
   };
 
   const navigateMedia = (direction: 'prev' | 'next') => {
     if (!selectedMedia) return;
 
-    const currentItems = selectedMedia.type === 'photo' ? eventPictureData : eventVideoData;
+    const currentItems = selectedCategory === 'All'
+      ? (selectedMedia.type === 'photo' ? eventPictureData : eventVideoData)
+      : (selectedMedia.type === 'photo' ? filteredEventPictures : filtertedEventVideo);
+      
     const currentIndex = selectedMedia.index;
     let newIndex;
 
@@ -250,6 +266,8 @@ const Gallery = () => {
       item: currentItems[newIndex],
       index: newIndex
     });
+    // Reset playing state when navigating
+    setIsVideoPlaying(false);
   };
 
   return (
@@ -386,17 +404,19 @@ const Gallery = () => {
                   onClick={() => openMedia('video', video, index)}
                 >
                   <div className="relative overflow-hidden">
-                    <video
-                      src={`http://localhost:1337${video.video.url}`}
-                      poster={`http://localhost:1337${video.thumbnail.url}`}
+                    <img
+                      src={`http://localhost:1337${video.thumbnail.url}`}
+                      alt={video.title}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                    
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="bg-white/20 backdrop-blur-sm rounded-full p-4 group-hover:bg-white/30 transition-colors duration-300">
+                      <div className="bg-white/30 backdrop-blur-sm rounded-full p-4 group-hover:bg-white/50 transition-colors duration-300">
                         <Play className="h-8 w-8 text-white fill-white" />
                       </div>
                     </div>
+
                     <div className="absolute top-3 right-3">
                       <Badge variant="secondary" className="bg-black/60 text-white">
                         {video.duration}
@@ -425,16 +445,6 @@ const Gallery = () => {
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-6xl w-full h-[90vh] p-0 bg-black/95 border-none object-contain">
           <div className="relative w-full h-full flex items-center justify-center">
-            {/* Close Button */}
-            {/* <Button
-      variant="ghost"
-      size="icon"
-      className="absolute top-4 right-4 z-50 text-white hover:bg-white/20"
-      onClick={closeMedia}
-    >
-      <X className="h-6 w-6" />
-    </Button> */}
-
             {/* Navigation Buttons */}
             <Button
               variant="ghost"
@@ -488,16 +498,34 @@ const Gallery = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="relative w-full h-full flex items-center justify-center overflow-auto">
+                  // *** VIDEO LOGIC MODIFIED FOR PLAY BUTTON OVERLAY ***
+                  <div 
+                    className="relative w-full h-full flex items-center justify-center overflow-hidden cursor-pointer"
+                    onClick={!isVideoPlaying ? handlePlayVideo : undefined}
+                  >
                     <video
                       controls
-                      className="w-auto max-h-full object-fit "
+                      className="w-auto max-h-full object-fit"
                       poster={`http://localhost:1337${selectedMedia.item.thumbnail.url}`}
                       src={`http://localhost:1337${selectedMedia.item.video.url}`}
+                      onPlay={() => setIsVideoPlaying(true)}
+                      onPause={() => setIsVideoPlaying(false)}
+                      onEnded={() => setIsVideoPlaying(false)}
                     >
                       Your browser does not support the video tag.
                     </video>
-                    <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-lg p-4">
+
+                    {/* Play Button Overlay (Visible when not playing) */}
+                    {!isVideoPlaying && (
+                        <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/40 transition-opacity duration-300">
+                            <div className="bg-white/30 backdrop-blur-sm rounded-full p-6 transition-colors duration-300 hover:bg-white/50">
+                                <Play className="h-12 w-12 text-white fill-white" />
+                            </div>
+                        </div>
+                    )}
+                    
+                    {/* Media Info Card */}
+                    <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-lg p-4 z-20">
                       <div className="flex items-center justify-between text-white">
                         <div>
                           <Badge variant="secondary" className="mb-2">
@@ -523,6 +551,7 @@ const Gallery = () => {
                       </div>
                     </div>
                   </div>
+                  // *** END VIDEO LOGIC MODIFIED ***
                 )}
               </div>
             )}
@@ -543,8 +572,8 @@ const Gallery = () => {
             <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
               Get a Quote
             </Button>
-            <Button size="lg" variant="outline" className="border-gray-300 hover:bg-gray-50">
-              <Link to={'/hire'}> View Our Services</Link>
+            <Button onClick={() => navigate('/hire')} size="lg" variant="outline" className="border-gray-300 hover:bg-gray-50">
+              View Our Services
             </Button>
           </div>
         </div>

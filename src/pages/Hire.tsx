@@ -47,6 +47,7 @@ const Hire = () => {
   const { cartData } = useAppSelector((state) => state.cart)
    const { bookedItemData } = useAppSelector((state) => state.book)
   console.log(productData, "'product Data")
+  const cartId = localStorage.getItem("cartId")
 
 
   const getProducts = async () => {
@@ -62,7 +63,7 @@ const Hire = () => {
   }
 
   const getCartItems = async () => {
-    await dispatch(fetchCartItems())
+    await dispatch(fetchCartItems({cartId}))
   }
 
   const handleBookNow = async (id) => {
@@ -314,6 +315,7 @@ const Hire = () => {
       } else {
         const payload = {
           data: {
+            cartId:localStorage.getItem("cartId"),
             title: product?.title,
             price: product?.price,
             image: product?.image?.id,
@@ -331,7 +333,7 @@ const Hire = () => {
 
 
       }
-      dispatch(fetchCartItems());
+      getCartItems()
 
 
 
@@ -360,7 +362,7 @@ const Hire = () => {
             <DialogClose asChild>
               <Button onClick={() => navigate('/cart')} className="bg-primary hover:bg-primary/90">
                 <ShoppingCart className="h-4 w-4 mr-2" />
-                <Link to={'/cart'}> View Cart</Link>
+               View Cart
               </Button>
             </DialogClose>
             <DialogClose asChild>
@@ -618,9 +620,9 @@ const Hire = () => {
             <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
               Can't find exactly what you're looking for? Our team can source or create custom pieces for your special event.
             </p>
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-slate-900 px-8">
+            <Button onClick={() => navigate('/contact')} size="lg" className="bg-primary hover:bg-primary/90 text-slate-900 px-8">
               <Users className="h-5 w-5 mr-2" />
-              <Link to={'/contact'}>Contact Our Team</Link>
+             Contact Our Team
             </Button>
           </div>
         </div>

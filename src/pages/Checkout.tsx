@@ -20,7 +20,7 @@ import { fetchCartItems, removeAllCartItems } from "@/redux/slice/CartSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { addCheckoutData } from "@/redux/slice/checkoutSlice";
 import {
-  AlertDialog,
+  AlertDialog, // Keep import for now, although the component is removed below
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
@@ -83,8 +83,8 @@ const Checkout = () => {
   const { cartData } = useAppSelector((state) => state.cart)
   const { bookedItemData } = useAppSelector((state) => state.book) as { bookedItemData: BookedItem[] };
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [formData, setFormData] = useState<CheckoutFormData | null>(null);
+  // const [isDialogOpen, setIsDialogOpen] = useState(false); // REMOVED
+  // const [formData, setFormData] = useState<CheckoutFormData | null>(null); // REMOVED
   const [orderReferenceId, setOrderReferenceId] = useState<string | null>(null);
 
   const [editableBookedItems, setEditableBookedItems] = useState<BookedItem[] | null>(null);
@@ -203,15 +203,9 @@ const Checkout = () => {
   const calculatedTotal = calculatedSubtotal;
 
 
-  const handleFormSubmitAndOpenDialog = (data: CheckoutFormData) => {
-    setFormData(data);
-    // Only open the dialog if there are items in the cart
-    if (Array.isArray(cartData) && cartData.length > 0) {
-        setIsDialogOpen(true);
-    } else {
-        // If cart is empty, proceed directly to submission logic
-        executeSubmissionAndKeepCart(data);
-    }
+  // Renamed and simplified
+  const handleFormSubmit = (data: CheckoutFormData) => {
+    executeSubmission(data);
   }
   
   const coreExecuteSubmission = async (data: CheckoutFormData) => {
@@ -268,46 +262,33 @@ const Checkout = () => {
 
     try {
       await dispatch(addCheckoutData(orderPayload)).unwrap();
-      await dispatch(removeAllBookedItems())
+      
+      // Clear the booked items regardless of cart status
+      await dispatch(removeAllBookedItems());
+
+      // If coming from cart, also clear the cart items
+      if (!cameFromHire && Array.isArray(cartData) && cartData.length > 0) {
+          await dispatch(removeAllCartItems());
+          clearCart(); // Clear local context cart
+      }
+      
       return generatedRef;
+
     } catch (error) {
       console.error("Order submission failed:", error);
       alert("There was an error processing your order. Please try again. Check Strapi logs for validation details.");
       return null;
     } finally {
         setIsSubmitting(false);
-        setFormData(null);
     }
   };
 
-  const executeSubmissionAndClearCart = async () => {
-    if (!formData) return;
-    setIsDialogOpen(false); // Close dialog before starting process
-
-    const generatedRef = await coreExecuteSubmission(formData);
-
-    if (generatedRef) {
-      try {
-        await dispatch(removeAllCartItems());
-        clearCart();
-        setOrderReferenceId(generatedRef);
-        navigate(`/order-success`, { state: { refid: generatedRef } });
-      } catch (error) {
-        setOrderReferenceId(generatedRef);
-        navigate(`/order-success`, { state: { refid: generatedRef } });
-      }
-    }
-  };
-
-  const executeSubmissionAndKeepCart = async (data: CheckoutFormData | null = formData) => {
-    if (!data) return;
-    setIsDialogOpen(false); // Close dialog if open
-
+  // Simplified and consolidated submission logic
+  const executeSubmission = async (data: CheckoutFormData) => {
     const generatedRef = await coreExecuteSubmission(data);
 
     if (generatedRef) {
       setOrderReferenceId(generatedRef);
-      await dispatch(removeAllBookedItems())
       navigate(`/order-success`, { state: { refid: generatedRef } });
     }
   };
@@ -327,11 +308,11 @@ const Checkout = () => {
             <p className="text-slate-600 mb-8">
               Your cart is empty. Please add items to your cart before proceeding to checkout.
             </p>
-            <Link to="/hire">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
+            
+              <Button onClick={()=> navigate('/hire')} size="lg" className="bg-primary hover:bg-primary/90 text-white">
                 Browse Products
               </Button>
-            </Link>
+           
           </div>
         </div>
       </div>
@@ -346,16 +327,17 @@ const Checkout = () => {
             <h1 className="text-3xl font-bold text-slate-900 mb-2">Checkout</h1>
             <p className="text-slate-600">Complete your order details</p>
           </div>
-          <Link to={backButtonPath}>
-            <Button variant="outline" className="border-gray-300 hover:bg-gray-50">
+          
+            <Button onClick={() => navigate(backButtonPath)} variant="outline" className="border-gray-300 hover:bg-gray-50">
               <ArrowLeft className="h-4 w-4 mr-2" />
               {backButtonText}
             </Button>
-          </Link>
+         
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleFormSubmitAndOpenDialog)} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Change handler to the new simplified function */}
+          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-8">
               <Card className="bg-white shadow-sm border border-slate-200">
                 <CardHeader>
@@ -825,35 +807,7 @@ const Checkout = () => {
         </Form>
       </div>
 
-      {Array.isArray(cartData) && cartData.length > 0 && (
-        <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle className="text-slate-500">Order Submitted!</AlertDialogTitle>
-              <AlertDialogDescription className="text-slate-300">
-                Your order has been successfully placed. Would you like to clear your cart now?
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel
-                onClick={() => executeSubmissionAndKeepCart(formData)}
-                disabled={isSubmitting}
-                className="border-slate-300 hover:bg-slate-50"
-              >
-                No, Keep Items
-              </AlertDialogCancel>
-              <AlertDialogAction
-                onClick={executeSubmissionAndClearCart}
-                disabled={isSubmitting}
-                className="bg-primary hover:bg-primary/90"
-              >
-                Yes, Clear Cart
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
-
+      {/* REMOVED: AlertDialog component is completely removed */}
     </div>
   );
 };

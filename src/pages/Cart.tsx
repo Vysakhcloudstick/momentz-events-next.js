@@ -46,8 +46,14 @@ const Cart = () => {
     );
   }, [cartData]);
 
+  const cartId =localStorage.getItem("cartId")
+
+
+
+  
+
   useEffect(() => {
-    dispatch(fetchCartItems());
+    dispatch(fetchCartItems({cartId}));
   }, [dispatch]);
 
  
@@ -92,12 +98,12 @@ const handleCheckout = async () => {
             <p className="text-slate-600 mb-8 max-w-md mx-auto">
               Looks like you haven't added any items to your cart yet. Browse our products and find something perfect for your event.
             </p>
-            <Link to="/hire">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
+           
+              <Button onClick={()=> navigate('/hire')} size="lg" className="bg-primary hover:bg-primary/90 text-white">
                 <ArrowLeft className="h-5 w-5 mr-2" />
                 Continue Shopping
               </Button>
-            </Link>
+          
           </div>
         </div>
       </div>
@@ -115,12 +121,12 @@ const handleCheckout = async () => {
               {cartData?.length} {cartData?.length === 1 ? 'item' : 'items'} in your cart
             </p>
           </div>
-          <Link to="/hire">
-            <Button variant="outline" className="border-gray-300 hover:bg-gray-50">
+    
+            <Button onClick={()=> navigate('/hire')} variant="outline" className="border-gray-300 hover:bg-gray-50">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Continue Shopping
             </Button>
-          </Link>
+       
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -316,11 +322,11 @@ const handleCheckout = async () => {
                 {/* Contact Info */}
                 <div className="bg-slate-50 rounded-lg p-4 text-center">
                   <p className="text-sm text-slate-600 mb-2">Need help with your order?</p>
-                  <Link to="/contact">
-                    <Button variant="outline" size="sm">
+            
+                    <Button onClick={()=>navigate('/contact')} variant="outline" size="sm">
                       Contact Us
                     </Button>
-                  </Link>
+                
                 </div>
               </CardContent>
             </Card>

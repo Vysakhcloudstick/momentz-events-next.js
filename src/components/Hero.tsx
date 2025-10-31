@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
 import heroVideoPoster from "@/assets/hero-video-poster.jpg";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
 
 const Hero = () => {
+  const navigate= useNavigate()
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Video Background */}
@@ -43,6 +45,7 @@ const Hero = () => {
           <Button 
             size="lg" 
             className="bg-primary text-black hover:bg-primary/90 px-12 py-6 text-base font-medium tracking-wide transition-all duration-300"
+            onClick={()=>navigate('/gallery')}
           >
             Plan Your Event
           </Button>
@@ -50,8 +53,9 @@ const Hero = () => {
             size="lg" 
             className="bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 px-12 py-6 text-base font-light tracking-wide transition-all duration-300"
             variant="outline"
+            onClick={()=>navigate('/hire')}
           >
-          <Link to={'/hire'}>Explore Our Services</Link>
+         Explore Our Services
           </Button>
         </div>
       </div>
