@@ -34,7 +34,7 @@ import { fetchBookNowData, removeAllBookedItems, removeBookedItem, updateBookedI
 
 const checkoutSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
+  lastName: z.string().optional(),
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().min(10, "Please enter a valid phone number"),
 
