@@ -55,22 +55,30 @@ const ProductDetail = () => {
   const cartId = localStorage.getItem("cartId")
 
 
+  const getCartItems=async()=>{
+    await dispatch(fetchCartItems({cartId}))
+  }
+
+
 
   useEffect(() => {
     dispatch(fetchProductData())
-    dispatch(fetchCartItems({cartId}))
+    getCartItems()
   }, [dispatch])
 
   // Find the product by ID
-  const product = productData?.find(p => p.id === Number(id))
+   const product = productData?.find(p => p.id === Number(id))
   console.log("product", product)
+
 
   const incrementQuantity = () => setQuantity(prev => prev + 1);
   const decrementQuantity = () => setQuantity(prev => Math.max(1, prev - 1));
 
   const handleAddToCart = async () => {
+
+  
     
-    const exisitingCartItem = cartData?.find(p => p.title === product?.title);
+    
 
      if (!product || product.availability === 'Unavailable') {
       
@@ -82,9 +90,10 @@ const ProductDetail = () => {
       
       return;
     }
-
+      const exisitingCartItem = cartData?.find(p => p.title === product?.title);  
 
     const itemData = {
+      cartId:cartId,
       title: product?.title,
       price: product?.price,
       image: product?.image?.id, 
@@ -102,6 +111,7 @@ const ProductDetail = () => {
         
 
         await dispatch(updateCartItemQuantity({id:exisitingCartItem.id , item:newTotalQuantity}));
+        getCartItems()
         
         // Use Dialog instead of alert
         setSuccessMessage(`Updated quantity to ${newTotalQuantity} for ${product.title} in your cart!`);
@@ -118,12 +128,13 @@ const ProductDetail = () => {
         
         await dispatch(addToCart(createPayload));
         
+        
         // Use Dialog instead of alert
         setSuccessMessage(`Added ${quantity} ${product.title} to your cart successfully!`);
         setIsSuccessDialogOpen(true);
       }
       
-      dispatch(fetchCartItems({cartId})); 
+      getCartItems()
 
       addItem({
         id: Number(product.id),
@@ -469,7 +480,7 @@ const ProductDetail = () => {
                     <p className="text-sm text-slate-600 mb-3">{relatedProduct?.description}</p>
                     <div className="flex justify-between items-center">
                       <div className="text-xl font-bold text-primary">${relatedProduct?.price}/day</div>
-                      <Button size="sm" variant="outline">
+                      <Button onClick={handleAddToCart} size="sm" variant="outline">
                         <ShoppingCart className="h-4 w-4 mr-1" />
                         Add
                       </Button>
