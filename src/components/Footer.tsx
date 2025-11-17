@@ -34,7 +34,7 @@ const Footer = () => {
           <div className="space-y-4">
             <Link to="/" className="inline-block">
               <img
-                src={`http://localhost:1337${logoImage?.logo?.url}`}
+                src={`https://stapi.abhilashca.site${logoImage?.logo?.url}`}
                 alt="Momentz Events"
                 className="h-8 w-auto brightness-0 invert"
               />

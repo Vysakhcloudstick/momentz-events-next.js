@@ -129,7 +129,7 @@ export const useContactForm = () => {
     }
 
     try {
-      const logoUrl = `http://localhost:1337${logoImage?.logo?.url}`;
+      const logoUrl = `https://stapi.abhilashca.site${logoImage?.logo?.url}`;
       const base64Logo: any = await convertImageUrlToBase64(logoUrl);
 
       const emailParams = {

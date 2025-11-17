@@ -362,7 +362,7 @@ const Gallery = () => {
                 >
                   <div className="relative overflow-hidden">
                     <img
-                      src={`http://localhost:1337${photo.image.url}`}
+                      src={`https://stapi.abhilashca.site${photo.image.url}`}
                       alt={photo.title}
                       className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
                     />
@@ -405,7 +405,7 @@ const Gallery = () => {
                 >
                   <div className="relative overflow-hidden">
                     <img
-                      src={`http://localhost:1337${video.thumbnail.url}`}
+                      src={`https://stapi.abhilashca.site${video.thumbnail.url}`}
                       alt={video.title}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
                     />
@@ -470,7 +470,7 @@ const Gallery = () => {
                 {selectedMedia.type === 'photo' ? (
                   <div className="relative max-w-full max-h-full">
                     <img
-                      src={`http://localhost:1337${selectedMedia.item.image.url}`}
+                      src={`https://stapi.abhilashca.site${selectedMedia.item.image.url}`}
                       alt={selectedMedia.item.title}
                       className="max-h-full object-contain"
                     />
@@ -506,8 +506,8 @@ const Gallery = () => {
                     <video
                       controls
                       className="w-auto max-h-full object-fit"
-                      poster={`http://localhost:1337${selectedMedia.item.thumbnail.url}`}
-                      src={`http://localhost:1337${selectedMedia.item.video.url}`}
+                      poster={`https://stapi.abhilashca.site${selectedMedia.item.thumbnail.url}`}
+                      src={`https://stapi.abhilashca.site${selectedMedia.item.video.url}`}
                       onPlay={() => setIsVideoPlaying(true)}
                       onPause={() => setIsVideoPlaying(false)}
                       onEnded={() => setIsVideoPlaying(false)}
@@ -569,12 +569,12 @@ const Gallery = () => {
             Let's create beautiful memories together. Get in touch to discuss your event photography and videography needs.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
+            <Button onClick={() => navigate('/contact')} size="lg" className="bg-primary hover:bg-primary/90 text-white px-8">
               Get a Quote
             </Button>
-            <Button onClick={() => navigate('/hire')} size="lg" variant="outline" className="border-gray-300 hover:bg-gray-50">
+            {/* <Button onClick={() => navigate('/hire')} size="lg" variant="outline" className="border-gray-300 hover:bg-gray-50">
               View Our Services
-            </Button>
+            </Button> */}
           </div>
         </div>
       </section>

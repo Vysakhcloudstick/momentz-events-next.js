@@ -26,7 +26,7 @@ export const fetchLogo =createAsyncThunk(
     async(_,{rejectWithValue})=>{
         try{
 
-            const response = await axios.get('http://localhost:1337/api/logos?populate[logo]=true')
+            const response = await axios.get('https://stapi.abhilashca.site/api/logos?populate[logo]=true')
             return response.data.data
         }
         catch(error:any){

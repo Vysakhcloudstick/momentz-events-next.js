@@ -53,7 +53,7 @@ const Hero = () => {
             size="lg" 
             className="bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 px-12 py-6 text-base font-light tracking-wide transition-all duration-300"
             variant="outline"
-            onClick={()=>navigate('/hire')}
+            onClick={()=>navigate('/services')}
           >
          Explore Our Services
           </Button>

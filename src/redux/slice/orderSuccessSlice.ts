@@ -52,7 +52,7 @@ export const  fetchOrderReferenceCard= createAsyncThunk(
     "fetch/order-success",
     async(_,{rejectWithValue})=>{
         try{
-            const response = await axios.get('http://localhost:1337/api/checkouts')
+            const response = await axios.get('https://stapi.abhilashca.site/api/checkouts')
             return response.data.data
         }
         catch(error:any){
@@ -65,7 +65,7 @@ export const  fetchOrderAssitanceData= createAsyncThunk(
     "fetch/order-assitance",
     async(_,{rejectWithValue})=>{
         try{
-            const response = await axios.get('http://localhost:1337/api/order-success-assistance-cards')
+            const response = await axios.get('https://stapi.abhilashca.site/api/order-success-assistance-cards')
             return response.data.data
         }
         catch(error:any){
@@ -78,7 +78,7 @@ export const fetchwhatHappensNextCard= createAsyncThunk(
     "fetch/order-whatHappensNextCard",
     async(_,{rejectWithValue})=>{
         try{
-            const response = await axios.get('http://localhost:1337/api/what-happens-next-sections?populate=EmailConfirmation&populate=PersonalConsultation&populate=DeliverySetup')
+            const response = await axios.get('https://stapi.abhilashca.site/api/what-happens-next-sections?populate=EmailConfirmation&populate=PersonalConsultation&populate=DeliverySetup')
             return response.data.data
         }
         catch(error:any){

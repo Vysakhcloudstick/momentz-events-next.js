@@ -7,6 +7,7 @@ import  cartSlice  from './slice/CartSlice';
 import logoSlice from './slice/logoSlice';
 import orderSuccessSlice from './slice/orderSuccessSlice'
 import bookNowSlice from './slice/bookNowSlice'
+import serviceSlice from './slice/serviceSlice'
 
 
 
@@ -20,6 +21,7 @@ export const hireStore = configureStore({
             logo:logoSlice,
             order:orderSuccessSlice,
             book:bookNowSlice,
+            service:serviceSlice,
     }
 })
 

@@ -516,7 +516,7 @@ const Hire = () => {
                 <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 bg-white border-gray-200">
                   <div className="relative overflow-hidden rounded-t-lg">
                     <img
-                      src={`http://localhost:1337${product.image.url}`}
+                      src={`https://stapi.abhilashca.site${product.image.url}`}
                       alt={product.title}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                     />

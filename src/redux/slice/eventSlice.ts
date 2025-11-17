@@ -52,7 +52,7 @@ export const fetchEventPictures = createAsyncThunk(
     "fetchEventPictures",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get('http://localhost:1337/api/event-pictures?populate[image]=true')
+            const response = await axios.get('https://stapi.abhilashca.site/api/event-pictures?populate[image]=true')
             return response.data.data
         }
         catch (error: any) {
@@ -64,7 +64,7 @@ export const fetchEventVideos =createAsyncThunk(
     "fetchVedios",
     async(_,{rejectWithValue})=>{
         try{ 
-            const response = await axios.get('http://localhost:1337/api/event-videos?populate[thumbnail]=true&populate[video]=true')
+            const response = await axios.get('https://stapi.abhilashca.site/api/event-videos?populate[thumbnail]=true&populate[video]=true')
             return response.data.data
         }
         catch(error:any){
@@ -77,7 +77,7 @@ export const fetchcategories =createAsyncThunk(
     "fetchCategory",
     async(_,{rejectWithValue})=>{
         try{
-            const response= await axios.get(`http://localhost:1337/api/category-tabs`)
+            const response= await axios.get(`https://stapi.abhilashca.site/api/category-tabs`)
             return response.data.data
         }
         catch(error:any){

@@ -140,7 +140,7 @@ const handleCheckout = async () => {
                     {/* Product Image */}
                     <div className="w-24 h-24 rounded-lg overflow-hidden bg-slate-100 flex-shrink-0">
                       <img
-                        src={`http://localhost:1337${item?.image?.url}`}
+                        src={`https://stapi.abhilashca.site${item?.image?.url}`}
                         alt={item.title}
                         className="w-full h-full object-cover"
                       />

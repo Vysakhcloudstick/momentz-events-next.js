@@ -65,7 +65,7 @@ export const fetchFooterContent = createAsyncThunk(
     "fetchFooterContent",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`http://localhost:1337/api/footer-contents?populate[FooterMainIcon]=true&populate[footerIcons]=true`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/footer-contents?populate[FooterMainIcon]=true&populate[footerIcons]=true`)
             return response.data.data
         }
         catch (error: any) {
@@ -78,7 +78,7 @@ export const fetchServiceLinks = createAsyncThunk(
     "fetchServices",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`http://localhost:1337/api/service-links`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/service-links`)
             return response.data.data
         }
         catch (error: any) {
@@ -90,7 +90,7 @@ export const fetchFooterAddressDetails = createAsyncThunk(
     "fetchAddressDetails",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`http://localhost:1337/api/addresses`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/addresses`)
             return response.data.data
         }
         catch (error: any) {
@@ -104,7 +104,7 @@ export const fetchFooterBusinessHour = createAsyncThunk(
     "fetchBusinessHour",
     async(_,{rejectWithValue})=>{
         try{
-            const response = await axios.get(`http://localhost:1337/api/business-hours`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/business-hours`)
             return response.data.data
         }
         catch(error:any){
@@ -117,7 +117,7 @@ export const fetchCopyRightUrl = createAsyncThunk(
     "fetchCopyRighturl",
     async(_,{rejectWithValue})=>{
         try{
-            const response = await axios.get(`http://localhost:1337/api/copy-right-urls`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/copy-right-urls`)
             return response.data.data
         }
         catch(error:any){

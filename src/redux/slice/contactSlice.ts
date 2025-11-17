@@ -48,7 +48,7 @@ export const addContactForm = createAsyncThunk(
     "contactForm",
     async (payload, { rejectWithValue }) => {
         try {
-            const response = await axios.post('http://localhost:1337/api/contactforms', payload)
+            const response = await axios.post('https://stapi.abhilashca.site/api/contactforms', payload)
             return response.data.data
         }
         catch (error: any) {
@@ -64,7 +64,7 @@ export const fetchContactInfo = createAsyncThunk(
     "fetchContactInfo",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`http://localhost:1337/api/contact-cards`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/contact-cards`)
             console.log("repsonse",response.data.data)
             return response.data.data
         }
@@ -81,7 +81,7 @@ export const fetchContactFloatingLabels = createAsyncThunk(
     "fetchContactlabels",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`http://localhost:1337/api/conatct-floating-labels`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/conatct-floating-labels`)
             console.log("repsonse",response.data.data)
             return response.data.data
         }

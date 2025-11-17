@@ -65,7 +65,7 @@ export const addCheckoutData = createAsyncThunk(
     "addCheckoutData",
     async (payload, { rejectWithValue }) => {
         try {
-            const resposne = await axios.post('http://localhost:1337/api/checkouts', payload)
+            const resposne = await axios.post('https://stapi.abhilashca.site/api/checkouts', payload)
             return resposne.data.data
         }
         catch (error: any) {

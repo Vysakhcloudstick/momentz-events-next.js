@@ -30,7 +30,7 @@ useEffect(()=>{
   console.log('Navigation - Current path:', location.pathname, 'isDarkNavigation:', isDarkNavigation);
 
   const navItems = [
-    { name: "Hire", href: "/hire", isRoute: true },
+    // { name: "Hire", href: "/hire", isRoute: true },
     { name: "Contact", href: "/contact", isRoute: true },
     { name: "Gallery", href: "/gallery", isRoute: true },
   ];
@@ -43,7 +43,7 @@ useEffect(()=>{
           <div className="flex items-center">
             <Link to="/">
               <img
-              src={`http://localhost:1337${logoImage?.logo?.url}`}
+              src={`https://stapi.abhilashca.site${logoImage?.logo?.url}`}
               alt="Momentz Events"
                 className={`h-8 w-auto transition-all duration-300 ${isDarkNavigation ? 'brightness-0 invert-0' : 'opacity-90'}`}
                 style={isDarkNavigation ? { filter: 'brightness(0) saturate(100%)' } : {}}

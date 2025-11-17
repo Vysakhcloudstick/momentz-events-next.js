@@ -65,7 +65,7 @@ export const fetchProductData= createAsyncThunk(
     "fetchProducts",
     async(_,{rejectWithValue})=>{
         try{
-              const response = await axios.get('http://localhost:1337/api/product-details?populate[image]=true&populate[imageThumbnail]=true&populate[specifications]=true')
+              const response = await axios.get('https://stapi.abhilashca.site/api/product-details?populate[image]=true&populate[imageThumbnail]=true&populate[specifications]=true')
               return response.data.data
         }
         catch(error:any){
@@ -80,7 +80,7 @@ export const fetchFloatingCategories= createAsyncThunk(
     "fetchFloatingcategory",
     async(_,{rejectWithValue})=>{
         try{
-              const response = await axios.get('http://localhost:1337/api/floating-categories')
+              const response = await axios.get('https://stapi.abhilashca.site/api/floating-categories')
               return response.data.data
         }
         catch(error:any){
@@ -95,7 +95,7 @@ export const fetchProductCategories = createAsyncThunk(
   "fetchProductCategory",
   async(_,{rejectWithValue})=>{
     try{
-      const response = await axios.get('http://localhost:1337/api/product-catgeories')
+      const response = await axios.get('https://stapi.abhilashca.site/api/product-catgeories')
       return response.data.data
     }
     catch(error:any){

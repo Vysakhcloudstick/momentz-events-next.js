@@ -645,7 +645,7 @@ const Checkout = () => {
                     {dataToUse?.map((item) => (
                       <div key={item.id} className="flex gap-3 p-3 bg-slate-50 rounded-lg">
                         <img
-                          src={`http://localhost:1337${item?.image?.url}`}
+                          src={`https://stapi.abhilashca.site${item?.image?.url}`}
                           alt={item.title}
                           className="w-16 h-16 object-cover rounded-md"
                         />

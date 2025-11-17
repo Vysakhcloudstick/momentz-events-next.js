@@ -17,6 +17,20 @@
 .logo.react:hover {
   filter: drop-shadow(0 0 2em #61dafbaa);
 }
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes marquee {
+  /* Start position: 0% horizontal translation */
+  0% {
+    transform: translateX(0%);
+  }
+  /* End position: Move left by 100% of the element's width */
+  100% {
+    transform: translateX(-100%);
+  }
+}
 
 @keyframes logo-spin {
   from {

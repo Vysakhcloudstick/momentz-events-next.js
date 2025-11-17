@@ -232,7 +232,7 @@ const ProductDetail = () => {
           <div className="space-y-4">
             <div className="aspect-square bg-white rounded-xl overflow-hidden shadow-sm">
               <img
-                src={selectedImageIndex? `http://localhost:1337${selectedImageIndex}` :`http://localhost:1337${product?.image?.url}`}
+                src={selectedImageIndex? `https://stapi.abhilashca.site${selectedImageIndex}` :`https://stapi.abhilashca.site${product?.image?.url}`}
                 alt={product?.title}
                 className="w-full h-full object-cover"
               />
@@ -249,7 +249,7 @@ const ProductDetail = () => {
                       }`}
                   >
                     <img
-                      src={`http://localhost:1337${thumb?.url}`}
+                      src={`https://stapi.abhilashca.site${thumb?.url}`}
                       alt={`${product?.title} thumbnail ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
@@ -451,7 +451,7 @@ const ProductDetail = () => {
                 >
                   <div className="relative overflow-hidden rounded-t-lg">
                     <img
-                      src={`http://localhost:1337${relatedProduct?.image?.url}`}
+                      src={`https://stapi.abhilashca.site${relatedProduct?.image?.url}`}
                       alt={relatedProduct?.title}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                     />
