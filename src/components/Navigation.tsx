@@ -17,7 +17,6 @@ const Navigation = () => {
   console.log('Navigation - Current path:', location.pathname, 'isDarkNavigation:', isDarkNavigation);
 
   const navItems = [
-    { name: "Hire", href: "/hire", isRoute: true },
     { name: "Contact", href: "/contact", isRoute: true },
     { name: "Gallery", href: "/gallery", isRoute: true },
   ];
