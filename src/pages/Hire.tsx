@@ -5,12 +5,6 @@ import { Input } from "@/components/ui/input";
 import { ShoppingCart, Star, Users, Calendar, Search, Filter, CheckCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-// import tableRound from "@/assets/table-round.jpg";
-// import gazeboWhite from "@/assets/gazebo-white.jpg";
-// import ledLights from "@/assets/led-lights.jpg";
-// import chiavariChairs from "@/assets/chiavari-chairs.jpg";
-// import whiteLinen from "@/assets/white-linen.jpg";
-// import artificialFlowers from "@/assets/artificial-flowers.jpg";
 import { fetchFloatingCategories, fetchProductCategories, fetchProductData } from "../redux/slice/productSlice"
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { addToCart } from "@/redux/slice/CartSlice";
@@ -27,11 +21,22 @@ import {
 import { addToCheckout, fetchBookNowData, updateBookedItemQuantity } from "@/redux/slice/bookNowSlice";
 import { useToast } from "@/components/ui/use-toast";
 
+// --- Theme Colors ---
+// Primary Background/Canvas: #F5F2ED
+// Main Text/Dark Accent: #3A332C
+// Highlight/Button Color: #BB9D77
+// Secondary Text/Light Accent: #8C8681
+// Border Color: #E5E0DA
 
-
-
-
-
+const PRIMARY = 'bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white'; // Primary/Button Color
+const PRIMARY_TEXT = 'text-[#BB9D77]'; // Text color for primary
+const PRIMARY_BORDER = 'border-[#BB9D77]'; // Border color for primary
+const PRIMARY_BG_LIGHT = 'bg-[#BB9D77]/10'; // Light background tint for primary
+const DARK_TEXT = 'text-[#3A332C]'; // Main Text/Title Color (was text-slate-900/700/800)
+const LIGHT_ACCENT_TEXT = 'text-[#8C8681]'; // Secondary Text/Subtle Text (was text-slate-500/600)
+const CANVAS_BG = 'bg-[#F5F2ED]'; // Light Canvas/Background (was bg-slate-50)
+const CARD_BG = 'bg-[#FFFFFF]'; // Card Background
+const BORDER_COLOR = 'border-[#E5E0DA]'; // Subtle Border Color (was border-slate-100/200)
 
 const Hire = () => {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -45,7 +50,7 @@ const Hire = () => {
 
   const { productData, floatingCategoryData, productCategoryData, } = useAppSelector((state) => state.product)
   const { cartData } = useAppSelector((state) => state.cart)
-   const { bookedItemData } = useAppSelector((state) => state.book)
+  const { bookedItemData } = useAppSelector((state) => state.book)
   console.log(productData, "'product Data")
   const cartId = localStorage.getItem("cartId")
 
@@ -63,7 +68,7 @@ const Hire = () => {
   }
 
   const getCartItems = async () => {
-    await dispatch(fetchCartItems({cartId}))
+    await dispatch(fetchCartItems({ cartId }))
   }
 
   const handleBookNow = async (id) => {
@@ -86,30 +91,30 @@ const Hire = () => {
     // NOTE: 'bookedItemData' must be correctly loaded from your Redux store.
     const existingProduct = bookedItemData?.find(p => p.title === product?.title)
 
-     if (existingProduct) {
-        // 2. If it exists, calculate the new quantity
-        const newTotalQuantity = existingProduct.quantity + product?.quantity;
-        console.log("newTOtalQuantity for Book Now", newTotalQuantity)
+    if (existingProduct) {
+      // 2. If it exists, calculate the new quantity
+      const newTotalQuantity = existingProduct.quantity + product?.quantity;
+      console.log("newTOtalQuantity for Book Now", newTotalQuantity)
 
-        // 3. Dispatch the update action instead of adding a new item
-        await dispatch(updateBookedItemQuantity({ 
-            id: existingProduct.id, 
-            item: newTotalQuantity 
-        }));
+      // 3. Dispatch the update action instead of adding a new item
+      await dispatch(updateBookedItemQuantity({
+        id: existingProduct.id,
+        item: newTotalQuantity
+      }));
 
-        // Optional: Show a success message
-        toast({
-            title: "Quantity Updated!",
-            description: `${product.title} quantity updated to ${newTotalQuantity} in your booking.`,
-            variant: "default",
-        });
-        
-        // Refresh booked data after update
-        dispatch(fetchBookNowData()); 
+      // Optional: Show a success message
+      toast({
+        title: "Quantity Updated!",
+        description: `${product.title} quantity updated to ${newTotalQuantity} in your booking.`,
+        variant: "default",
+      });
 
-        // If the item was updated, we stop here and navigate
-        return navigate('/checkout',{state:{fromPage:'hire.tsx'}});
-     }
+      // Refresh booked data after update
+      dispatch(fetchBookNowData());
+
+      // If the item was updated, we stop here and navigate
+      return navigate('/checkout', { state: { fromPage: 'hire.tsx' } });
+    }
 
     // --- EXECUTE ADDITION (if item does NOT exist) ---
     const itemData = {
@@ -131,10 +136,10 @@ const Hire = () => {
     try {
 
       // Ensure 'addToCheckout' is the correct action to add a single item to the Book Now collection
-      await dispatch(addToCheckout(itemData)); 
-      
+      await dispatch(addToCheckout(itemData));
+
       // Refresh booked data after addition
-      dispatch(fetchBookNowData()); 
+      dispatch(fetchBookNowData());
 
       // Optional: Add a success toast for confirmation
       toast({
@@ -142,7 +147,7 @@ const Hire = () => {
         description: "Item added to checkout.",
       });
 
-      navigate('/checkout',{state:{fromPage:'hire.tsx'}});
+      navigate('/checkout', { state: { fromPage: 'hire.tsx' } });
 
     }
     catch (error) {
@@ -162,102 +167,7 @@ const Hire = () => {
     getProductCategory()
     getCartItems()
   }, [dispatch])
-  // Sample products data based on event rental categories
-  // const products = [
-  //   {
-  //     id: 1,
-  //     name: "Round Dining Tables",
-  //     category: "TABLES",
-  //     price: "$45",
-  //     image: tableRound,
-  //     description: "Premium round tables seating 8-10 guests",
-  //     rating: 4.8,
-  //     availability: "Available",
-  //     features: ["Seats 8-10", "White linen available", "Elegant design"]
-  //   },
-  //   {
-  //     id: 2,
-  //     name: "White Wedding Gazebo",
-  //     category: "GAZEBOS",
-  //     price: "$350",
-  //     image: gazeboWhite,
-  //     description: "Beautiful white gazebo perfect for outdoor ceremonies",
-  //     rating: 4.9,
-  //     availability: "Available",
-  //     features: ["Weather resistant", "Easy setup", "Elegant design"]
-  //   },
-  //   {
-  //     id: 3,
-  //     name: "LED String Lights",
-  //     category: "LIGHTING",
-  //     price: "$85",
-  //     image: ledLights,
-  //     description: "Warm LED string lights for ambient lighting",
-  //     rating: 4.7,
-  //     availability: "Available",
-  //     features: ["Energy efficient", "Weather proof", "Warm white"]
-  //   },
-  //   {
-  //     id: 4,
-  //     name: "Chiavari Chairs",
-  //     category: "CHAIRS",
-  //     price: "$12",
-  //     image: chiavariChairs,
-  //     description: "Elegant chiavari chairs for weddings and events",
-  //     rating: 4.8,
-  //     availability: "Available",
-  //     features: ["Comfortable seating", "Multiple colors", "Stackable"]
-  //   },
-  //   {
-  //     id: 5,
-  //     name: "Premium Table Linen",
-  //     category: "LINEN",
-  //     price: "$25",
-  //     image: whiteLinen,
-  //     description: "High-quality table linens in various colors",
-  //     rating: 4.6,
-  //     availability: "Available",
-  //     features: ["Multiple sizes", "Wrinkle resistant", "Premium fabric"]
-  //   },
-  //   {
-  //     id: 6,
-  //     name: "Artificial Flower Arrangements",
-  //     category: "ARTIFICIAL FLOWERS",
-  //     price: "$75",
-  //     image: artificialFlowers,
-  //     description: "Beautiful artificial flower arrangements",
-  //     rating: 4.5,
-  //     availability: "Available",
-  //     features: ["No maintenance", "Long lasting", "Various styles"]
-  //   },
-  //   {
-  //     id: 7,
-  //     name: "Crystal Candle Holders",
-  //     category: "CANDLE HOLDERS",
-  //     price: "$15",
-  //     image: tableRound,
-  //     description: "Elegant crystal candle holders for ambiance",
-  //     rating: 4.7,
-  //     availability: "Available",
-  //     features: ["Premium crystal", "Various sizes", "Safe design"]
-  //   },
-  //   {
-  //     id: 8,
-  //     name: "Red Carpet Runner",
-  //     category: "CARPETS",
-  //     price: "$45",
-  //     image: gazeboWhite,
-  //     description: "Premium red carpet for grand entrances",
-  //     rating: 4.8,
-  //     availability: "Available",
-  //     features: ["Various lengths", "Professional grade", "Easy installation"]
-  //   }
-  // ];
 
-  // const categories = ["All", "TABLES", "GAZEBOS", "HEATING & COOLING", "LIGHTING", "LINEN", "ARTIFICIAL FLOWERS", "ACCESSORIES", "CHAIRS", "BACKDROPS"];
-  // const moreCategories = ["PLINTHS", "CAKE TABLES", "FLOWER STANDS", "CARPETS", "CANDLE HOLDERS", "THEMED BACKDROPS", "WALK WAY LIGHT ARCH", "CAKE STAND", "EQUIPMENTS"];
-
-  // const allCategories = [...categories, ...moreCategories];
 
   const filteredProducts = () => {
     let filtered = productData;
@@ -315,7 +225,7 @@ const Hire = () => {
       } else {
         const payload = {
           data: {
-            cartId:localStorage.getItem("cartId"),
+            cartId: localStorage.getItem("cartId"),
             title: product?.title,
             price: product?.price,
             image: product?.image?.id,
@@ -348,89 +258,90 @@ const Hire = () => {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[#F5F2ED]"> {/* Applied primary theme background */}
       <Dialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader className="flex items-center text-center pt-4">
             <CheckCircle className="h-10 w-10 text-green-500 mb-2" />
-            <DialogTitle className="text-2xl font-bold text-slate-400">Success!</DialogTitle>
-            <DialogDescription className="text-base text-slate-300">
+            <DialogTitle className={`text-2xl font-bold `}>Success!</DialogTitle>
+            <DialogDescription className={`text-base text-center ${LIGHT_ACCENT_TEXT}`}>
               {successMessage}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="sm:justify-center">
             <DialogClose asChild>
-              <Button onClick={() => navigate('/cart')} className="bg-primary hover:bg-primary/90">
+              <Button onClick={() => navigate('/cart')} className={`${PRIMARY}`}>
                 <ShoppingCart className="h-4 w-4 mr-2" />
-               View Cart
+                View Cart
               </Button>
             </DialogClose>
             <DialogClose asChild>
-              <Button onClick={() => setIsSuccessDialogOpen(false)} variant="outline">
+              <Button onClick={() => navigate('/hire')} className={`hover:bg-transparent hover:${PRIMARY_TEXT} hover:${BORDER_COLOR}`} variant="outline">
                 Continue Shopping
               </Button>
             </DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <section className="relative pt-32 pb-24 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100">
-        {/* Decorative elements */}
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-1/4 w-72 h-72 bg-primary/8 rounded-full blur-3xl"></div>
-          <div className="absolute top-40 right-1/3 w-96 h-96 bg-accent/6 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-primary/5 rounded-full blur-3xl"></div>
+
+      {/* --- HERO SECTION: Full-bleed image background (Updated) --- */}
+      <section className="relative w-full min-h-[85vh] flex items-center justify-center p-4">
+
+        {/* --- Background Image Container (Now filling the entire section) --- */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <img
+            src="https://images.pexels.com/photos/3082764/pexels-photo-3082764.jpeg?_gl=1*l78s6e*_ga*MTIyMTc0MTQyNy4xNzYxMjE4NjY0*_ga_8JE65Q40S6*czE3NjM3MjQ4MDQkbzEyJGcxJHQxNzYzNzI0ODEyJGo1MiRsMCRoMA.." // Using a high-quality interior image
+            alt="Modern luxurious interior with furniture"
+            className="w-full h-full object-cover"
+          />
+          {/* Dark overlay to enhance text readability */}
+          <div className="absolute inset-0 bg-[#3A332C]/70"></div> {/* Increased opacity for contrast */}
         </div>
 
-        <div className="relative max-w-6xl mx-auto px-6 text-center">
-          <div className="mb-8">
-            <span className="inline-block px-4 py-2 bg-accent/10 text-accent text-sm font-medium rounded-full mb-6">
-              Premium Rentals
-            </span>
-          </div>
-          <h1 className="text-5xl md:text-7xl font-light tracking-tight mb-8 leading-tight">
-            <span className="text-slate-800">Hire Our</span>
-            <br />
-            <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent font-medium">
-              Premium Products
-            </span>
-          </h1>
-          <p className="text-xl md:text-2xl text-slate-600 max-w-4xl mx-auto leading-relaxed font-light mb-12">
-            Transform your event with our carefully curated collection of premium rental items.
-            From elegant decor to professional equipment, we have everything you need.
-          </p>
+        {/* --- Content Grid Overlay (Now centered on the screen, over the full-bleed image) --- */}
+        <div className="relative z-10 w-full max-w-[1400px] mx-auto p-8 py-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
 
-          {/* Floating category preview */}
-          <div className="flex justify-center items-center gap-3 opacity-70 flex-wrap">
-            {floatingCategoryData?.map((floatingData) => (
-              <div key={floatingData.id} className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
-                <div className="w-2 h-2 bg-primary rounded-full"></div>
-                <span className="text-sm text-slate-600">{floatingData?.floatingCategory}</span>
+            {/* Left Content Column: Main Headline & Description */}
+            <div className="flex flex-col justify-center text-left min-h-[300px]">
+              <div className="mb-4">
+                <span className="text-sm font-medium text-[#F5F2ED] uppercase tracking-widest bg-[#BB9D77] px-3 py-1 rounded-full">
+                  Premium Rentals
+                </span>
               </div>
-            ))}
+
+              {/* Original Headline */}
+              <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-tight text-white">
+                Hire Our
+                <br />
+                <span className="text-[#BB9D77]">Premium Products</span>
+              </h1>
+
+              {/* Original Subtext */}
+              <p className="text-lg text-[#F5F2ED] leading-relaxed font-light opacity-90 max-w-lg">
+                Transform your event with our carefully curated collection of premium rental items.
+                From elegant decor to professional equipment, we have everything you need to succeed.
+              </p>
+            </div>
+
+            {/* Right Content Column: Secondary Text & Button */}
 
           </div>
-        </div>
-
-        {/* Bottom wave */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1200 120" className="w-full h-16 text-slate-100">
-            <path d="M0,60 C300,120 900,0 1200,60 L1200,120 L0,120 Z" fill="currentColor" />
-          </svg>
         </div>
       </section>
 
       {/* Main Content */}
-      <div className="bg-slate-100 pb-16">
+      <div className="bg-[#F5F2ED] pb-16"> {/* Applied primary theme background */}
         <div className="max-w-7xl mx-auto px-6">
           {/* Modern Search and Filter Bar */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
+          <div className="bg-white rounded-2xl shadow-lg border border-[#E5E0DA] p-6 mb-8 mt-[-30px] relative z-20"> {/* Elevated and themed */}
             <div className="flex flex-col lg:flex-row gap-4 items-center">
               {/* Search Bar */}
-              <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <Input
+              <div className="relative flex-1 max-w-md ">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#55514e] h-4 w-4" /> {/* Themed color */}
+                <input
                   placeholder="Search products..."
-                  className="pl-10 pr-4 py-2 border-gray-200 focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="pl-10 pr-4 py-2 bg-[#e9ddd3] w-full  text-[#3A332C] rounded-lg focus:border-[#be9c70] focus:ring-1 focus:ring-[#BB9D77]"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -442,9 +353,9 @@ const Hire = () => {
                   <button
                     key={category.id}
                     onClick={() => setActiveCategory(category.productCategory)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${activeCategory === category.productCategory
-                      ? 'bg-primary text-white shadow-md'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${activeCategory === category.productCategory
+                      ? 'bg-[#BB9D77] text-white shadow-md' // Themed primary
+                      : 'bg-[#F5F2ED] text-[#3A332C] hover:bg-[#E5E0DA]' // Themed secondary
                       }`}
                   >
                     {category.productCategory}
@@ -453,19 +364,19 @@ const Hire = () => {
 
                 {/* More Categories Dropdown */}
                 <div className="relative group">
-                  <button className="px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all duration-200 flex items-center gap-1">
-                    <Filter className="h-4 w-4" />
+                  <button className="px-4 py-2 rounded-lg text-sm font-medium bg-[#F5F2ED] text-[#3A332C] hover:bg-[#E5E0DA] transition-all duration-200 flex items-center gap-1">
+                    <Filter className="h-4 w-4 text-[#3A332C]" />
                     More
                   </button>
-                  <div className="absolute right-0 top-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 min-w-48">
+                  <div className="absolute right-0 top-full mt-2 bg-white border border-[#E5E0DA] rounded-xl shadow-lg p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 min-w-48">
                     <div className="grid grid-cols-1 gap-1">
                       {productCategoryData?.map((category) => (
                         <button
                           key={category.id}
                           onClick={() => setActiveCategory(category.productCategory)}
                           className={`px-3 py-2 rounded-lg text-sm text-left transition-all duration-200 ${activeCategory === category.productCategory
-                            ? 'bg-primary text-white'
-                            : 'text-gray-700 hover:bg-gray-100'
+                            ? 'bg-[#BB9D77] text-white'
+                            : 'text-[#3A332C] hover:bg-[#F5F2ED]'
                             }`}
                         >
                           {category.productCategory}
@@ -482,24 +393,24 @@ const Hire = () => {
           {(activeCategory !== "All" || searchTerm) && (
             <div className="mb-6">
               <div className="flex flex-wrap gap-2 items-center">
-                <span className="text-sm text-gray-600">Filters:</span>
+                <span className="text-sm text-[#8C8681]">Filters:</span>
                 {activeCategory !== "All" && (
-                  <Badge variant="secondary" className="flex items-center gap-1">
+                  <Badge variant="secondary" className="flex items-center gap-1 bg-[#E5E0DA] text-[#3A332C] border-none rounded-lg">
                     {activeCategory}
                     <button
                       onClick={() => setActiveCategory("All")}
-                      className="ml-1 hover:text-red-500"
+                      className="ml-1 hover:text-[#BB9D77]"
                     >
                       ×
                     </button>
                   </Badge>
                 )}
                 {searchTerm && (
-                  <Badge variant="secondary" className="flex items-center gap-1">
+                  <Badge variant="secondary" className="flex items-center gap-1 bg-[#E5E0DA] text-[#3A332C] border-none rounded-lg">
                     Search: "{searchTerm}"
                     <button
                       onClick={() => setSearchTerm("")}
-                      className="ml-1 hover:text-red-500"
+                      className="ml-1 hover:text-[#BB9D77]"
                     >
                       ×
                     </button>
@@ -509,78 +420,85 @@ const Hire = () => {
             </div>
           )}
 
+          {/* Products Grid - Refactored to match Screenshot 2 card style */}
           {/* Products Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {productData?.length > 0 ? (
               filteredProducts()?.map((product) => (
-                <Card key={product.id} className="group hover:shadow-lg transition-all duration-300 bg-white border-gray-200">
-                  <div className="relative overflow-hidden rounded-t-lg">
+                <Card
+                  key={product.id}
+                  className="group rounded-xl shadow-lg  bg-white border-2 border-[#E5E0DA] hover:border-[#BB9D77] overflow-hidden"
+                >
+                  <div className="relative overflow-hidden rounded-t-xl">
                     <img
                       src={`https://stapi.abhilashca.site${product.image.url}`}
                       alt={product.title}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <Badge
-                      className={`absolute top-3 right-3 ${product.availability === 'Available'
-                        ? 'bg-green-500 hover:bg-green-600'
-                        : 'bg-orange-500 hover:bg-orange-600'
+                      className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-semibold ${product.availability === 'Available'
+                        ? 'bg-green-600 text-white'
+                        : 'bg-red-600 text-white'
                         }`}
                     >
                       {product.availability}
                     </Badge>
                   </div>
 
-                  <CardHeader className="pb-3">
+                  <CardHeader className="pb-3 pt-5 px-5">
                     <div className="flex justify-between items-start">
                       <div>
-                        <Badge variant="outline" className="text-xs mb-2 border-primary text-primary">
+                        <Badge
+                          variant="outline"
+                          className="text-xs mb-2 border-[#BB9D77] text-[#BB9D77] bg-white rounded-md font-semibold"
+                        >
                           {product.category}
                         </Badge>
-                        <CardTitle className="text-xl font-semibold text-gray-900 group-hover:text-primary transition-colors">
+                        <CardTitle className="text-xl font-semibold text-[#3A332C] transition-colors leading-snug">
                           <Link
                             to={`/hire/${product.id}`}
-                            className="hover:text-primary transition-colors cursor-pointer"
+                            className="hover:text-[#BB9D77] transition-colors cursor-pointer"
                           >
                             {product.title}
                           </Link>
                         </CardTitle>
                       </div>
-                      <div className="text-right">
-                        <div className="text-2xl font-bold text-primary">${product.price}</div>
-                        <div className="text-sm text-gray-500">per day</div>
+                      <div className="text-right pl-4">
+                        <div className="text-2xl font-bold text-[#BB9D77]">${product.price}</div>
+                        <div className="text-sm text-[#8C8681]">per day</div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1 mt-2">
-                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      <span className="text-sm font-medium text-gray-700">{product.rating}</span>
-                      <span className="text-sm text-gray-500">{product.review}</span>
+                      <Star className="h-4 w-4 fill-[#BB9D77] text-[#BB9D77]" />
+                      <span className="text-sm font-medium text-[#3A332C]">{product.rating}</span>
+                      <span className="text-sm text-[#6a6460]">{product.review}</span>
                     </div>
                   </CardHeader>
 
-                  <CardContent className="pt-0">
-                    <p className="text-gray-600 text-sm mb-4 leading-relaxed">
+                  <CardContent className="pt-0 px-5 pb-5">
+                    <p className="text-[#6a6460] text-sm mb-4 leading-relaxed">
                       {product.description}
                     </p>
 
+                    {/* Features List Refined */}
                     <div className="space-y-2 mb-4">
-
                       {product.descriptionFeatures.split('\n').slice(0, 3).map((feature, index) => (
-                        <div key={index} className="flex items-center gap-2 text-sm text-gray-600">
-                          <div className="w-1.5 h-1.5 bg-primary rounded-full"></div>
-                          <span className='whitespace-pre-line'>{feature}</span>
+                        <div key={index} className="flex items-start gap-2 text-sm text-[#3A332C]">
+                          {/* Using a checkmark icon instead of a dot for better visual communication */}
+                          <CheckCircle className="h-4 w-4 text-[#BB9D77] flex-shrink-0 mt-0.5" />
+                          <span className='whitespace-pre-line leading-tight'>{feature}</span>
                         </div>
                       ))}
-
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 pt-2">
                       <Button
                         onClick={() => {
                           handleBookNow(product?.id)
                           console.log(`Added ${product.title} to cart`);
                         }}
-                        className="flex-1 bg-primary hover:bg-primary/90 text-slate-900"
+                        className="flex-1 bg-[#BB9D77] hover:bg-[#A38B6B] text-white rounded-lg font-semibold"
                         size="sm"
                       >
                         <Calendar className="h-4 w-4 mr-2" />
@@ -589,7 +507,7 @@ const Hire = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="px-3 border-gray-300 hover:bg-gray-50"
+                        className="px-3 border-[#E5E0DA]  hover:bg-transparent bg-[#655d51] hover:text-[#655d51]   rounded-lg"
                         onClick={() => {
                           handleAddToCart(product?.id)
                           console.log(`Quick add ${product.title} to cart`);
@@ -603,28 +521,44 @@ const Hire = () => {
               ))
             ) : (
               <div className="col-span-full text-center py-16">
-                <div className="text-gray-400 mb-4">
+                <div className="text-[#8C8681] mb-4">
                   <Search className="h-16 w-16 mx-auto mb-4" />
-                  <h3 className="text-xl font-medium text-gray-600">No products found</h3>
-                  <p className="text-gray-500 mt-2">Try adjusting your search or filter criteria</p>
+                  <h3 className="text-xl font-medium text-[#3A332C]">No products found</h3>
+                  <p className="text-[#8C8681] mt-2">Try adjusting your search or filter criteria</p>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Call to Action */}
-          <div className="mt-16 text-center bg-white rounded-2xl p-12 shadow-sm">
-            <h2 className="text-3xl font-light mb-4 text-gray-900">
-              Need Something <span className="text-primary font-normal">Custom?</span>
-            </h2>
-            <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
-              Can't find exactly what you're looking for? Our team can source or create custom pieces for your special event.
-            </p>
-            <Button onClick={() => navigate('/contact')} size="lg" className="bg-primary hover:bg-primary/90 text-slate-900 px-8">
-              <Users className="h-5 w-5 mr-2" />
-             Contact Our Team
-            </Button>
+          {/* Call to Action - Redesigned Layout */}
+          <div className="mt-16 bg-white rounded-2xl p-10 md:p-12 shadow-xl border border-[#E5E0DA]">
+            <div className="flex flex-col md:flex-row items-center justify-between">
+              {/* Text Column (Left-aligned) */}
+              <div className="text-center md:text-left md:w-3/5 mb-6 md:mb-0">
+                <h2 className="text-4xl font-light mb-2 text-[#3A332C]">
+                  Need Something <span className="font-medium text-[#BB9D77]">Custom?</span>
+                </h2>
+                <p className="text-md text-[#8C8681] max-w-xl my-4 mx-auto md:mx-0">
+                  Can't find exactly what you're looking for? Our team can source or create custom pieces for your special event.
+                </p>
+              </div>
+              {/* Button Column (Right-aligned) */}
+              <div className="md:w-auto flex justify-center md:justify-end">
+                <Button
+                  onClick={() => navigate('/contact')}
+                  size="lg"
+                  className="px-10 py-3 text-lg font-semibold rounded-full text-white bg-[#BB9D77] hover:bg-[#A38B6B] transition duration-300 shadow-md"
+                  style={{ height: 'auto' }} // Ensure button height is correct
+                >
+                  <Users className="h-5 w-5 mr-3" />
+                  Contact Our Team
+                </Button>
+              </div>
+            </div>
           </div>
+
+
+
         </div>
       </div>
     </div>

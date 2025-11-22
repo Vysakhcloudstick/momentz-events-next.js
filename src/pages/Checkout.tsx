@@ -20,7 +20,6 @@ import { fetchCartItems, removeAllCartItems } from "@/redux/slice/CartSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { addCheckoutData } from "@/redux/slice/checkoutSlice";
 import {
-  AlertDialog, // Keep import for now, although the component is removed below
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
@@ -31,6 +30,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { fetchBookNowData, removeAllBookedItems, removeBookedItem, updateBookedItemDays, updateBookedItemQuantity } from "@/redux/slice/bookNowSlice";
 
+
+// 🎨 Compattō Theme Colors
+const primaryColor = '#BB9D77'; // Highlight/Button Color (Earthy Gold/Taupe)
+const darkTextColor = '#3A332C'; // Main Text/Title (Dark Brown/Charcoal)
+const lightAccentColor = '#8C8681'; // Secondary Text (Muted Gray/Stone)
+const canvasColor = '#F5F2ED'; // Light Canvas/Background (Creamy Off-White)
+const cardBgColor = '#FFFFFF'; // Card Background
+const borderColor = '#E5E0DA'; // Subtle Border Color
 
 const checkoutSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -83,8 +90,6 @@ const Checkout = () => {
   const { cartData } = useAppSelector((state) => state.cart)
   const { bookedItemData } = useAppSelector((state) => state.book) as { bookedItemData: BookedItem[] };
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // const [isDialogOpen, setIsDialogOpen] = useState(false); // REMOVED
-  // const [formData, setFormData] = useState<CheckoutFormData | null>(null); // REMOVED
   const [orderReferenceId, setOrderReferenceId] = useState<string | null>(null);
 
   const [editableBookedItems, setEditableBookedItems] = useState<BookedItem[] | null>(null);
@@ -300,16 +305,24 @@ const Checkout = () => {
   
   if (Array.isArray(cartData) && cartData.length == 0 && Array.isArray(bookedItemData) && bookedItemData.length == 0){
     return (
-      <div className="min-h-screen bg-slate-50 pt-20">
+      <div className="min-h-screen pt-20" style={{ backgroundColor: canvasColor }}>
         <div className="max-w-4xl mx-auto px-6 py-12">
           <div className="text-center">
-            <ShoppingBag className="h-24 w-24 mx-auto text-slate-300 mb-6" />
-            <h1 className="text-3xl font-bold text-slate-800 mb-4">No Items to Checkout</h1>
-            <p className="text-slate-600 mb-8">
+            {/* Icon color changed to lightAccentColor */}
+            <ShoppingBag className="h-24 w-24 mx-auto mb-6" style={{ color: lightAccentColor }} />
+            {/* Text color changed to darkTextColor */}
+            <h1 className="text-3xl font-bold mb-4" style={{ color: darkTextColor }}>No Items to Checkout</h1>
+            {/* Text color changed to lightAccentColor */}
+            <p className="mb-8" style={{ color: lightAccentColor }}>
               Your cart is empty. Please add items to your cart before proceeding to checkout.
             </p>
             
-              <Button onClick={()=> navigate('/hire')} size="lg" className="bg-primary hover:bg-primary/90 text-white">
+              <Button 
+                onClick={()=> navigate('/hire')} 
+                size="lg" 
+                className="text-white hover:opacity-90"
+                style={{ backgroundColor: primaryColor }}
+              >
                 Browse Products
               </Button>
            
@@ -320,15 +333,26 @@ const Checkout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-20">
+    <div className="min-h-screen pt-20" style={{ backgroundColor: canvasColor }}>
       <div className="max-w-7xl mx-auto px-6 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 mb-2">Checkout</h1>
-            <p className="text-slate-600">Complete your order details</p>
+            {/* Text color changed to darkTextColor */}
+            <h1 className="text-3xl font-bold mb-2" style={{ color: darkTextColor }}>Checkout</h1>
+            {/* Text color changed to lightAccentColor */}
+            <p style={{ color: lightAccentColor }}>Complete your order details</p>
           </div>
           
-            <Button onClick={() => navigate(backButtonPath)} variant="outline" className="border-gray-300 hover:bg-gray-50">
+            <Button 
+              onClick={() => navigate(backButtonPath)} 
+              variant="outline" 
+              className="hover:bg-opacity-5"
+              style={{ 
+                borderColor: borderColor, 
+                color: darkTextColor, 
+                backgroundColor: cardBgColor 
+              }}
+            >
               <ArrowLeft className="h-4 w-4 mr-2" />
               {backButtonText}
             </Button>
@@ -336,13 +360,19 @@ const Checkout = () => {
         </div>
 
         <Form {...form}>
-          {/* Change handler to the new simplified function */}
           <form onSubmit={form.handleSubmit(handleFormSubmit)} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-8">
-              <Card className="bg-white shadow-sm border border-slate-200">
+              {/* Customer Information Card */}
+              <Card 
+                className="shadow-md" 
+                style={{ 
+                  backgroundColor: cardBgColor, 
+                  border: `1px solid ${borderColor}` 
+                }}
+              >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold text-slate-900 flex items-center gap-2">
-                    <MapPin className="h-5 w-5 text-primary" />
+                  <CardTitle className="text-xl font-semibold flex items-center gap-2" style={{ color: darkTextColor }}>
+                    <MapPin className="h-5 w-5" style={{ color: primaryColor }} />
                     Customer Information
                   </CardTitle>
                 </CardHeader>
@@ -353,9 +383,9 @@ const Checkout = () => {
                       name="firstName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-900 font-medium">First Name *</FormLabel>
+                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>First Name *</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter your first name" className="bg-white text-slate-900" {...field} />
+                            <Input placeholder="Enter your first name" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -366,9 +396,9 @@ const Checkout = () => {
                       name="lastName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-900 font-medium">Last Name *</FormLabel>
+                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Last Name *</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter your last name" className="bg-white text-slate-900" {...field} />
+                            <Input placeholder="Enter your last name" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -381,9 +411,9 @@ const Checkout = () => {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-900 font-medium">Email Address *</FormLabel>
+                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Email Address *</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="Enter your email" className="bg-white text-slate-900" {...field} />
+                            <Input type="email" placeholder="Enter your email" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -394,9 +424,9 @@ const Checkout = () => {
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-slate-900 font-medium">Phone Number *</FormLabel>
+                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Phone Number *</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter your phone number" className="bg-white text-slate-900" {...field} />
+                            <Input placeholder="Enter your phone number" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -406,10 +436,17 @@ const Checkout = () => {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white shadow-sm border border-slate-200">
+              {/* Event Information Card */}
+              <Card 
+                className="shadow-md" 
+                style={{ 
+                  backgroundColor: cardBgColor, 
+                  border: `1px solid ${borderColor}` 
+                }}
+              >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold text-slate-900 flex items-center gap-2">
-                    <CalendarIconLucide className="h-5 w-5 text-primary" />
+                  <CardTitle className="text-xl font-semibold flex items-center gap-2" style={{ color: darkTextColor }}>
+                    <CalendarIconLucide className="h-5 w-5" style={{ color: primaryColor }} />
                     Event Information
                   </CardTitle>
                 </CardHeader>
@@ -420,34 +457,39 @@ const Checkout = () => {
                       name="eventDate"
                       render={({ field }) => (
                         <FormItem className="flex flex-col space-y-2">
-                          <FormLabel className="text-slate-900 font-medium">Event Date *</FormLabel>
+                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Event Date *</FormLabel>
                           <Popover>
                             <PopoverTrigger asChild>
                               <FormControl>
                                 <Button
                                   variant="outline"
                                   className={cn(
-                                    "w-full pl-3 text-left font-normal bg-white text-slate-900 hover:bg-slate-50",
+                                    "w-full pl-3 text-left font-normal hover:bg-opacity-5",
                                     !field.value && "text-muted-foreground"
                                   )}
+                                  style={{ 
+                                    backgroundColor: cardBgColor, 
+                                    color: field.value ? darkTextColor : lightAccentColor,
+                                    borderColor: borderColor
+                                  }}
                                 >
                                   {field.value ? (
                                     format(field.value, "PPP")
                                   ) : (
                                     <span>Pick event date</span>
                                   )}
-                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                  <CalendarIcon className="ml-auto h-4 w-4" style={{ color: lightAccentColor }} />
                                 </Button>
                               </FormControl>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto bg-white p-0" align="start">
+                            <PopoverContent className="w-auto p-0" align="start" style={{ backgroundColor: cardBgColor }}>
                               <Calendar
                                 mode="single"
                                 selected={field.value}
                                 onSelect={field.onChange}
                                 disabled={(date) => date < new Date()}
                                 initialFocus
-                                className={cn("p-3 pointer-events-auto text-slate-900")}
+                                className={cn("p-3 pointer-events-auto text-black")}
                               />
                             </PopoverContent>
                           </Popover>
@@ -460,9 +502,9 @@ const Checkout = () => {
                       name="eventType"
                       render={({ field }) => (
                         <FormItem className="flex flex-col space-y-2">
-                          <FormLabel className="text-slate-900 font-medium">Event Type *</FormLabel>
+                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Event Type *</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g., Wedding, Birthday, Corporate" className="bg-white text-slate-900" {...field} />
+                            <Input placeholder="e.g., Wedding, Birthday, Corporate" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -472,13 +514,20 @@ const Checkout = () => {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white shadow-sm border border-slate-200">
+              {/* Delivery Options Card */}
+              <Card 
+                className="shadow-md" 
+                style={{ 
+                  backgroundColor: cardBgColor, 
+                  border: `1px solid ${borderColor}` 
+                }}
+              >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold text-slate-900 flex items-center gap-2">
-                    <Clock className="h-5 w-5 text-primary" />
+                  <CardTitle className="text-xl font-semibold flex items-center gap-2" style={{ color: darkTextColor }}>
+                    <Clock className="h-5 w-5" style={{ color: primaryColor }} />
                     Delivery Options
                   </CardTitle>
-                  <p className="text-sm text-orange-600 font-medium">
+                  <p className="text-sm font-medium" style={{ color: lightAccentColor }}>
                     * Delivery charges extra.
                   </p>
                 </CardHeader>
@@ -487,18 +536,26 @@ const Checkout = () => {
                     control={form.control}
                     name="deliveryRequired"
                     render={({ field }) => (
-                      <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-4 bg-slate-50 rounded-lg">
+                      <FormItem 
+                        className="flex flex-row items-start space-x-3 space-y-0 p-4 rounded-lg"
+                        style={{ backgroundColor: canvasColor }}
+                      >
                         <FormControl>
                           <Checkbox
                             checked={field.value}
                             onCheckedChange={field.onChange}
+                            // Custom color for checked state (might need global CSS setup, but trying inline)
+                            style={{ 
+                              borderColor: primaryColor, 
+                              backgroundColor: field.value ? primaryColor : cardBgColor 
+                            }}
                           />
                         </FormControl>
                         <div className="space-y-1 leading-none">
-                          <FormLabel className="text-slate-900 font-medium">
+                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>
                             Delivery Required
                           </FormLabel>
-                          <FormDescription className="text-slate-600">
+                          <FormDescription style={{ color: lightAccentColor }}>
                             Check this if you need delivery service for your rental items
                           </FormDescription>
                         </div>
@@ -507,41 +564,49 @@ const Checkout = () => {
                   />
 
                   {watchDeliveryRequired && (
-                    <div className="space-y-4 pl-6 border-l-2 border-primary/20">
+                    <div 
+                      className="space-y-4 pl-6 border-l-2"
+                      style={{ borderLeftColor: primaryColor }} // Apply primary color to the left border
+                    >
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <FormField
                           control={form.control}
                           name="deliveryDate"
                           render={({ field }) => (
                             <FormItem className="flex flex-col space-y-2">
-                              <FormLabel className="text-slate-900 font-medium">Delivery Date *</FormLabel>
+                              <FormLabel className="font-medium" style={{ color: darkTextColor }}>Delivery Date *</FormLabel>
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <FormControl>
                                     <Button
                                       variant="outline"
                                       className={cn(
-                                        "w-full pl-3 text-left font-normal bg-white text-slate-900 hover:bg-slate-50",
+                                        "w-full pl-3 text-left font-normal hover:bg-opacity-5",
                                         !field.value && "text-muted-foreground"
                                       )}
+                                      style={{ 
+                                        backgroundColor: cardBgColor, 
+                                        color: field.value ? darkTextColor : lightAccentColor,
+                                        borderColor: borderColor
+                                      }}
                                     >
                                       {field.value ? (
                                         format(field.value, "PPP")
                                       ) : (
                                         <span>Pick delivery date</span>
                                       )}
-                                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                      <CalendarIcon className="ml-auto h-4 w-4" style={{ color: lightAccentColor }} />
                                     </Button>
                                   </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-auto bg-white p-0" align="start">
+                                <PopoverContent className="w-auto p-0" align="start" style={{ backgroundColor: cardBgColor }}>
                                   <Calendar
                                     mode="single"
                                     selected={field.value}
                                     onSelect={field.onChange}
                                     disabled={(date) => date < new Date()}
                                     initialFocus
-                                    className={cn("p-3 pointer-events-auto text-slate-900")}
+                                    className={cn("p-3 pointer-events-auto text-black")}
                                   />
                                 </PopoverContent>
                               </Popover>
@@ -554,9 +619,9 @@ const Checkout = () => {
                           name="deliveryTime"
                           render={({ field }) => (
                             <FormItem className="flex flex-col space-y-2">
-                              <FormLabel className="text-slate-900 font-medium">Delivery Time *</FormLabel>
+                              <FormLabel className="font-medium" style={{ color: darkTextColor }}>Delivery Time *</FormLabel>
                               <FormControl>
-                                <Input type="time" className="bg-white text-slate-900" {...field} />
+                                <Input type="time" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -568,11 +633,12 @@ const Checkout = () => {
                         name="deliveryAddress"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-slate-900 font-medium">Delivery Address *</FormLabel>
+                            <FormLabel className="font-medium" style={{ color: darkTextColor }}>Delivery Address *</FormLabel>
                             <FormControl>
                               <Textarea
                                 placeholder="Enter complete delivery address including city, state, and postal code"
-                                className="resize-none bg-white text-slate-900"
+                                className="resize-none bg-white"
+                                style={{ color: darkTextColor, borderColor: borderColor }}
                                 {...field}
                               />
                             </FormControl>
@@ -585,15 +651,16 @@ const Checkout = () => {
                         name="deliveryConditions"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-slate-900 font-medium">Delivery Conditions (Optional)</FormLabel>
+                            <FormLabel className="font-medium" style={{ color: darkTextColor }}>Delivery Conditions (Optional)</FormLabel>
                             <FormControl>
                               <Textarea
                                 placeholder="Any special delivery instructions or conditions"
-                                className="resize-none bg-white text-slate-900"
+                                className="resize-none bg-white"
+                                style={{ color: darkTextColor, borderColor: borderColor }}
                                 {...field}
                               />
                             </FormControl>
-                            <FormDescription>
+                            <FormDescription style={{ color: lightAccentColor }}>
                               Please specify any special requirements for delivery
                             </FormDescription>
                           </FormItem>
@@ -604,9 +671,16 @@ const Checkout = () => {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white shadow-sm border border-slate-200">
+              {/* Additional Information Card */}
+              <Card 
+                className="shadow-md" 
+                style={{ 
+                  backgroundColor: cardBgColor, 
+                  border: `1px solid ${borderColor}` 
+                }}
+              >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold text-slate-900">
+                  <CardTitle className="text-xl font-semibold" style={{ color: darkTextColor }}>
                     Additional Information
                   </CardTitle>
                 </CardHeader>
@@ -616,16 +690,17 @@ const Checkout = () => {
                     name="specialRequests"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-slate-900 font-medium">Special Requests (Optional)</FormLabel>
+                        <FormLabel className="font-medium" style={{ color: darkTextColor }}>Special Requests (Optional)</FormLabel>
                         <FormControl>
                           <Textarea
                             placeholder="Any special requests or additional information about your event"
-                            className="resize-none bg-white text-slate-900"
+                            className="resize-none bg-white"
                             rows={4}
+                            style={{ color: darkTextColor, borderColor: borderColor }}
                             {...field}
                           />
                         </FormControl>
-                        <FormDescription>
+                        <FormDescription style={{ color: lightAccentColor }}>
                           Let us know if you have any specific requirements or questions
                         </FormDescription>
                       </FormItem>
@@ -635,15 +710,22 @@ const Checkout = () => {
               </Card>
             </div>
 
+            {/* Order Summary */}
             <div className="space-y-6 h-full ">
-              <Card className="bg-white shadow-sm border border-slate-200 sticky top-24">
+              <Card 
+                className="shadow-md sticky top-24" 
+                style={{ 
+                  backgroundColor: cardBgColor, 
+                  border: `1px solid ${borderColor}` 
+                }}
+              >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold text-slate-900">Order Summary</CardTitle>
+                  <CardTitle className="text-xl font-semibold" style={{ color: darkTextColor }}>Order Summary</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-3 max-h-[500px] overflow-y-auto">
                     {dataToUse?.map((item) => (
-                      <div key={item.id} className="flex gap-3 p-3 bg-slate-50 rounded-lg">
+                      <div key={item.id} className="flex gap-3 p-3 rounded-lg" style={{ backgroundColor: canvasColor }}>
                         <img
                           src={`https://stapi.abhilashca.site${item?.image?.url}`}
                           alt={item.title}
@@ -651,37 +733,48 @@ const Checkout = () => {
                         />
                         <div className="flex-1">
                           <div className='flex justify-between gap-2'>
-                            <h4 className="font-medium text-slate-900 text-sm">{item.title}</h4>
+                            <h4 className="font-medium text-sm" style={{ color: darkTextColor }}>{item.title}</h4>
                             {dataToUse === editableBookedItems && (
                                 <Button
                                   type="button" 
                                   variant="ghost"
                                   size="icon"
                                   className="h-6 w-6 p-0 cursor-pointer hover:bg-red-100 "
+                                  // Keeping the strong red for deletion confirmation
                                   onClick={() => handleRemoveItem(item?.id)}
                                 >
                                   <Trash className="h-3 w-3 text-red-700 hover:text-red-700 " />
                                 </Button>
                             )}
                           </div>
-                          <Badge variant="outline" className="text-xs mb-1 text-primary border-primary">
+                          {/* Badge styled with primaryColor */}
+                          <Badge 
+                            variant="outline" 
+                            className="text-xs mb-1"
+                            style={{ 
+                              borderColor: primaryColor, 
+                              color: primaryColor,
+                              backgroundColor: canvasColor // Matching the container bg
+                            }}
+                          >
                             {item.category}
                           </Badge>
 
                           {dataToUse === editableBookedItems ? (
-                            <div className="flex flex-col gap-2 text-xs text-slate-600 mt-1">
+                            <div className="flex flex-col gap-2 text-xs mt-1">
                               
                               <div className="flex items-center gap-2">
-                                <span className="font-medium w-8 text-slate-900">Qty:</span>
+                                <span className="font-medium w-8" style={{ color: darkTextColor }}>Qty:</span>
                                 <Button
                                   type="button" 
                                   variant="ghost"
                                   size="icon"
-                                  className="h-6 w-6 p-0 border border-slate-300 hover:bg-slate-100"
+                                  className="h-6 w-6 p-0 hover:bg-opacity-5"
                                   onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
                                   disabled={item.quantity <= 1}
+                                  style={{ borderColor: borderColor, color: darkTextColor, border: `1px solid ${borderColor}` }}
                                 >
-                                  <Minus className="h-3 w-3 text-black" />
+                                  <Minus className="h-3 w-3" />
                                 </Button>
                                 <Input
                                   type="number"
@@ -689,29 +782,32 @@ const Checkout = () => {
                                   value={item.quantity}
                                   onChange={(e) => handleItemChange(item.id, 'quantity', e.target.value)}
                                   className="w-12 h-6 p-0 text-center text-xs"
+                                  style={{ color: darkTextColor, backgroundColor: cardBgColor, border: `1px solid ${borderColor}` }}
                                 />
                                 <Button
                                   type="button" 
                                   variant="ghost"
                                   size="icon"
-                                  className="h-6 w-6 p-0 border border-slate-300 hover:bg-slate-100"
+                                  className="h-6 w-6 p-0 hover:bg-opacity-5"
                                   onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
+                                  style={{ borderColor: borderColor, color: darkTextColor, border: `1px solid ${borderColor}` }}
                                 >
-                                  <Plus className="h-3 w-3 text-black" />
+                                  <Plus className="h-3 w-3" />
                                 </Button>
                               </div>
                               
                               <div className="flex items-center gap-2">
-                                <span className="font-medium w-8 text-slate-900">Days:</span>
+                                <span className="font-medium w-8" style={{ color: darkTextColor }}>Days:</span>
                                 <Button
                                   type="button" 
                                   variant="ghost"
                                   size="icon"
-                                  className="h-6 w-6 p-0 border border-slate-300 hover:bg-slate-100"
+                                  className="h-6 w-6 p-0 hover:bg-opacity-5"
                                   onClick={() => handleRentalDaysChange(item.id, item.rentalDays - 1)}
                                   disabled={item.rentalDays <= 1}
+                                  style={{ borderColor: borderColor, color: darkTextColor, border: `1px solid ${borderColor}` }}
                                 >
-                                  <Minus className="h-3 w-3 text-black" />
+                                  <Minus className="h-3 w-3" />
                                 </Button>
                                 <Input
                                   type="number"
@@ -719,26 +815,28 @@ const Checkout = () => {
                                   value={item.rentalDays}
                                   onChange={(e) => handleItemChange(item.id, 'rentalDays', e.target.value)}
                                   className="w-12 h-6 p-0 text-center text-xs"
+                                  style={{ color: darkTextColor, backgroundColor: cardBgColor, border: `1px solid ${borderColor}` }}
                                 />
                                 <Button
                                   type="button" 
                                   variant="ghost"
                                   size="icon"
-                                  className="h-6 w-6 p-0 border border-slate-300 hover:bg-slate-100"
+                                  className="h-6 w-6 p-0 hover:bg-opacity-5"
                                   onClick={() => handleRentalDaysChange(item.id, item.rentalDays + 1)}
+                                  style={{ borderColor: borderColor, color: darkTextColor, border: `1px solid ${borderColor}` }}
                                 >
-                                  <Plus className="h-3 w-3 text-black" />
+                                  <Plus className="h-3 w-3" />
                                 </Button>
                               </div>
                               
                             </div>
                           ) : (
-                            <p className="text-xs text-slate-600">
+                            <p className="text-xs" style={{ color: lightAccentColor }}>
                               Qty: {item.quantity} × {item.rentalDays} days
                             </p>
                           )}
 
-                          <p className="text-sm font-semibold text-primary mt-1">
+                          <p className="text-sm font-semibold mt-1" style={{ color: primaryColor }}>
                             ${(item.price * item.quantity * item.rentalDays).toFixed(2)}
                           </p>
                         </div>
@@ -746,11 +844,11 @@ const Checkout = () => {
                     ))}
                   </div>
 
-                  <div className="space-y-2 pt-4 border-t border-slate-200">
+                  <div className="space-y-2 pt-4" style={{ borderTop: `1px solid ${borderColor}` }}>
                     {
                       (dataToUse && dataToUse.length > 0) ? (
                         <>
-                          <div className="flex justify-between text-slate-600">
+                          <div className="flex justify-between" style={{ color: lightAccentColor }}>
                             <span>
                               Subtotal ({totalItemCount} items)
                             </span>
@@ -759,18 +857,18 @@ const Checkout = () => {
                             </span>
                           </div>
 
-                          <div className="flex justify-between text-slate-600">
+                          <div className="flex justify-between" style={{ color: lightAccentColor }}>
                             <span>Delivery</span>
                             <span>{watchDeliveryRequired ? "To be calculated" : "Not required"}</span>
                           </div>
 
-                          <div className="flex justify-between text-lg font-bold text-slate-900 pt-2 border-t">
+                          <div className="flex justify-between text-lg font-bold pt-2" style={{ color: darkTextColor, borderTop: `1px solid ${borderColor}` }}>
                             <span>Total</span>
                             <span>${calculatedTotal.toFixed(2)}+</span>
                           </div>
 
                           {watchDeliveryRequired && (
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-center" style={{ color: lightAccentColor }}>
                               + Delivery charges will be calculated based on location
                             </p>
                           )}
@@ -784,7 +882,8 @@ const Checkout = () => {
                     <Button
                       type="submit" 
                       disabled={isSubmitting}
-                      className="w-full bg-primary hover:bg-primary/90 text-white h-12 text-lg"
+                      className="w-full text-white h-12 text-lg hover:opacity-90"
+                      style={{ backgroundColor: primaryColor }}
                     >
                       {isSubmitting ? (
                         "Processing Order..."
@@ -797,7 +896,7 @@ const Checkout = () => {
                     </Button>
                   ) : null}
 
-                  <p className="text-xs text-slate-500 text-center">
+                  <p className="text-xs text-center" style={{ color: lightAccentColor }}>
                     By completing your order, you agree to our terms and conditions.
                   </p>
                 </CardContent>
@@ -806,8 +905,6 @@ const Checkout = () => {
           </form>
         </Form>
       </div>
-
-      {/* REMOVED: AlertDialog component is completely removed */}
     </div>
   );
 };

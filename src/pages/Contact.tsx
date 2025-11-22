@@ -27,12 +27,12 @@ const {contactInfoData}=useAppSelector((state)=>state.contactForm)
           <div className="grid lg:grid-cols-3 gap-8 mb-16">
             {/* Contact Cards */}
             <ContactCard icon={MapPin} title="Visit Us" colorScheme="primary">
-              <p className="font-medium text-slate-800 whitespace-pre-line">{contactInfoData?.AddressCard}</p>
+              <p className="font-medium text-[#3A332C] whitespace-pre-line">{contactInfoData?.AddressCard}</p>
              
             </ContactCard>
 
             <ContactCard icon={Phone} title="Call Us" colorScheme="accent">
-              <a href="tel:+61411392930" className="block text-slate-600 hover:text-accent transition-colors font-medium">
+              <a href="tel:+61411392930" className="block text-[#3A332C] hover:text-accent transition-colors font-medium">
                {contactInfoData?.CallUs}
               </a>
             
@@ -41,7 +41,7 @@ const {contactInfoData}=useAppSelector((state)=>state.contactForm)
             <ContactCard icon={Mail} title="Email Us" colorScheme="primary">
               <a 
                 href="mailto:momentzeve@gmail.com" 
-                className="text-slate-600 hover:text-primary transition-colors font-medium"
+                className="text-[#3A332C] hover:text-primary transition-colors font-medium"
               >
                 {contactInfoData?.Email}
               </a>

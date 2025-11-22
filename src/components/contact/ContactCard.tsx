@@ -5,22 +5,68 @@ interface ContactCardProps {
   icon: LucideIcon;
   title: string;
   children: React.ReactNode;
-  colorScheme?: 'primary' | 'accent';
+  // Kept colorScheme prop but hardcoded colors inside for theme consistency
+  colorScheme?: 'primary' | 'accent'; 
 }
 
 const ContactCard = ({ icon: Icon, title, children, colorScheme = 'primary' }: ContactCardProps) => {
-  const iconColor = colorScheme === 'primary' ? 'text-primary' : 'text-accent';
-  const bgColor = colorScheme === 'primary' ? 'bg-primary/10 group-hover:bg-primary/20' : 'bg-accent/10 group-hover:bg-accent/20';
+  // Compattō Theme Colors
+  const primaryColor = '#BB9D77'; // Highlight/Icon Color
+  const darkTextColor = '#3A332C'; // Title Text
+  const secondaryTextColor = '#8C8681'; // Body Text/Children
+  const borderColor = '#E5E0DA'; // Subtle Border Color
+
+  // Since we only have one theme, we centralize the colors.
+  // We use inline styles for the background/icon colors for robust theming.
+  
+  const iconStyle = { color: primaryColor };
+  const bgStyle = { 
+    backgroundColor: `${primaryColor}1A`, // Primary color with 10% opacity
+    transition: 'background-color 300ms',
+  };
+  const hoverBgStyle = { 
+    backgroundColor: `${primaryColor}33`, // Primary color with 20% opacity on hover
+  };
+
 
   return (
-    <Card className="group relative overflow-hidden border-slate-200 bg-white/80 backdrop-blur-sm hover:bg-white/90 transition-all duration-500 shadow-lg hover:shadow-xl">
-      <div className={`absolute inset-0 bg-gradient-to-br from-${colorScheme}/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
+    <Card 
+      className={`
+        group relative overflow-hidden 
+        border-[${borderColor}] 
+        bg-white/80 backdrop-blur-sm 
+        transition-all duration-500 
+        shadow-md hover:shadow-xl rounded-xl
+      `}
+      style={{ borderColor: borderColor }}
+    >
+      {/* Subtle Background Gradient on Hover */}
+      <div 
+        className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
+        style={{ 
+          background: `radial-gradient(circle at top right, ${primaryColor}0D, transparent 70%)` 
+        }}
+      ></div>
+      
       <CardContent className="relative p-8 text-center">
-        <div className={`w-16 h-16 mx-auto mb-6 rounded-2xl ${bgColor} flex items-center justify-center transition-colors duration-300`}>
-          <Icon className={`w-8 h-8 ${iconColor}`} />
+        {/* Icon Container */}
+        <div 
+          className={`w-16 h-16 mx-auto mb-6 rounded-2xl flex items-center justify-center`}
+          style={bgStyle}
+          onMouseOver={(e) => Object.assign(e.currentTarget.style, hoverBgStyle)}
+          onMouseOut={(e) => Object.assign(e.currentTarget.style, bgStyle)}
+        >
+          <Icon className={`w-8 h-8`} style={iconStyle} />
         </div>
-        <h3 className="text-xl font-semibold text-slate-800 mb-4">{title}</h3>
-        <div className="space-y-2 text-slate-600">
+        
+        {/* Title */}
+        <h3 className={`text-xl font-semibold mb-4`} style={{ color: darkTextColor }}>{title}</h3>
+        
+        {/* Children Content */}
+        <div 
+          className="space-y-2"
+          style={{ color: secondaryTextColor }} // Apply secondary text color to the content
+        >
           {children}
         </div>
       </CardContent>

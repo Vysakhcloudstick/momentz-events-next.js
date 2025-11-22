@@ -108,7 +108,7 @@ export const fetchHeroVideo=createAsyncThunk(
     "fetch/hero-video",
     async(_,{rejectWithValue})=>{
         try{
-            const response = await axios.get(`https://localhost:1334/api/service-hero-vedios?populate[heroVedioServicePage]=true&populate[thumbnail]=true`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/service-hero-vedios?populate[heroVedioServicePage]=true&populate[thumbnail]=true`)
             console.log("heroVideo",response.data.data)
             return response.data;
         }
@@ -124,7 +124,7 @@ export const fetchupperContent=createAsyncThunk(
     "fetch/upper-content",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/services-upper-content-blocks`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/services-upper-content-blocks`)
             return response.data;
         }
         catch(error:any){
@@ -140,7 +140,7 @@ export const fetchfeaturedEvent=createAsyncThunk(
     "fetch/featuredEvent",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/featured-events?populate[image]=true`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/featured-events?populate[image]=true`)
             return response.data;
         }
         catch(error:any){
@@ -154,7 +154,7 @@ export const fetchlowerContent=createAsyncThunk(
     "fetch/lowerContent",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/service-lower-content-blocks`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/service-lower-content-blocks`)
             return response.data;
         }
         catch(error:any){
@@ -172,7 +172,7 @@ export const fetchlowerContentCards=createAsyncThunk(
     "fetch/lowerContent-cards",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/service-lower-content-block-cards`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/service-lower-content-block-cards`)
             return response.data;
         }
         catch(error:any){
@@ -187,7 +187,7 @@ export const fetchAppointmentSection=createAsyncThunk(
     "fetch/appointmentSection",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/service-page-appointment-sections?populate[images]=true`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/service-page-appointment-sections?populate[images]=true`)
             return response.data;
         }
         catch(error:any){
@@ -201,7 +201,7 @@ export const fetchServiceVideo=createAsyncThunk(
     "fetch/serviceVideo",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/service-page-videos?populate[video]=true&populate[thumbnail]=true`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/service-page-videos?populate[video]=true&populate[thumbnail]=true`)
             return response.data;
         }
         catch(error:any){
@@ -216,7 +216,7 @@ export const fetchBottomContent=createAsyncThunk(
     "fetch/BottomContent",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/service-page-bottom-contents`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/service-page-bottom-contents`)
             return response.data;
         }
         catch(error:any){
@@ -231,7 +231,7 @@ export const fetchBottomContentCards=createAsyncThunk(
     "fetch/BottomContent-card",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/service-page-bottom-cards?populate[image]=true`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/service-page-bottom-cards?populate[image]=true`)
             return response.data;
         }
         catch(error:any){
@@ -245,7 +245,7 @@ export const fetchAboutUs=createAsyncThunk(
     "fetch/aboutUs",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/about-uses`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/about-uses`)
             return response.data;
         }
         catch(error:any){
@@ -259,7 +259,7 @@ export const fetchBottomBanner=createAsyncThunk(
     "fetch/bottombanner",
     async(_,{rejectWithValue})=>{
        try{
-            const response = await axios.get(`https://localhost:1334/api/bottom-banners?populate[image]=true`)
+            const response = await axios.get(`https://stapi.abhilashca.site/api/bottom-banners?populate[image]=true`)
             return response.data;
         }
         catch(error:any){
