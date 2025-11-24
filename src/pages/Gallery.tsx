@@ -36,7 +36,7 @@ const Gallery = () => {
 
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const filteredEventPictures = useMemo(() => 
+  const filteredEventPictures = useMemo(() =>
     selectedCategory === 'All'
       ? eventPictureData
       : eventPictureData.filter(photo => photo.category === selectedCategory),
@@ -57,7 +57,7 @@ const Gallery = () => {
     if (realIndex !== -1) {
       setSelectedMedia({ type, item, index: realIndex });
       setIsModalOpen(true);
-      setIsVideoPlaying(false); 
+      setIsVideoPlaying(false);
     }
   };
 
@@ -71,7 +71,7 @@ const Gallery = () => {
     if (!selectedMedia) return;
 
     const currentItems = selectedMedia.type === 'photo' ? filteredEventPictures : filtertedEventVideo;
-      
+
     const currentIndex = selectedMedia.index;
     let newIndex;
 
@@ -92,7 +92,7 @@ const Gallery = () => {
 
   // Helper function for elegant badges
   const ThemedBadge = ({ children, className }: { children: React.ReactNode, className?: string }) => (
-    <Badge 
+    <Badge
       className={cn(
         "bg-white/90 text-xs font-medium border shadow-sm transition-colors backdrop-blur-sm",
         className
@@ -106,11 +106,11 @@ const Gallery = () => {
   // --- Component Structure ---
   return (
     <div className="min-h-screen" style={{ backgroundColor: canvasColor }}>
-      
+
       {/* --- START OF HEADER/HERO SECTION --- */}
-      <header 
+      <header
         className="pt-24 md:pt-32 pb-16 md:pb-24 border-b"
-        style={{ borderColor: borderColor, backgroundColor: 'white' }} 
+        style={{ borderColor: borderColor, backgroundColor: 'white' }}
       >
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center">
@@ -123,7 +123,7 @@ const Gallery = () => {
           </div>
 
           {/* Category Filter Box - Clean and Simple */}
-          <div 
+          <div
             className="flex flex-wrap justify-center gap-2 p-3 rounded-xl shadow-lg mx-auto max-w-4xl"
             style={{ backgroundColor: canvasColor, border: `1px solid ${borderColor}` }}
           >
@@ -149,7 +149,6 @@ const Gallery = () => {
           </div>
         </div>
       </header>
-      {/* --- END OF HEADER/HERO SECTION --- */}
 
       {/* Content Section */}
       <section className="py-16 md:py-20">
@@ -161,7 +160,7 @@ const Gallery = () => {
                 onClick={() => setActiveTab('photos')}
                 className={cn(
                   `flex items-center gap-2 px-8 py-3 text-lg font-medium transition-all duration-200 border-b-2`,
-                  activeTab === 'photos' 
+                  activeTab === 'photos'
                     ? 'border-transparent' // Will be overridden by style
                     : 'border-transparent'
                 )}
@@ -176,11 +175,11 @@ const Gallery = () => {
                 onClick={() => setActiveTab('videos')}
                 className={cn(
                   `flex items-center gap-2 px-8 py-3 text-lg font-medium transition-all duration-200 border-b-2`,
-                   activeTab === 'videos' 
+                  activeTab === 'videos'
                     ? 'border-transparent' // Will be overridden by style
                     : 'border-transparent'
                 )}
-                 style={{
+                style={{
                   color: activeTab === 'videos' ? primaryColor : lightAccentColor,
                   borderColor: activeTab === 'videos' ? primaryColor : 'transparent',
                 }}
@@ -192,43 +191,37 @@ const Gallery = () => {
 
           {/* Photos Grid - High-Impact Masonry/Pinterest-style layout */}
           {activeTab === 'photos' && (
-            <div className="columns-2 md:columns-3 lg:columns-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
               {filteredEventPictures?.map((photo) => (
                 <div
                   key={photo.id}
-                  className="mb-6 break-inside-avoid-column relative group cursor-pointer"
-                  onClick={() => openMedia('photo', photo)}
+                  className="relative group cursor-pointer"
+                  onClick={() => openMedia("photo", photo)}
                 >
                   <Card
                     className="overflow-hidden p-0 border rounded-xl hover:shadow-xl transition-all duration-300"
-                    style={{ borderColor: borderColor, backgroundColor: 'white' }}
+                    style={{ borderColor: borderColor, backgroundColor: "white" }}
                   >
-                    <div className="relative overflow-hidden">
+                    {/* fixed-height image box so all cards align */}
+                    <div className="w-full h-56 sm:h-64 md:h-72 lg:h-60 relative overflow-hidden">
                       <img
                         src={`https://stapi.abhilashca.site${photo.image.url}`}
                         alt={photo.title}
-                        className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-700"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 block"
+                        loading="lazy"
+                        decoding="async"
                       />
-                      
-                      {/* Hover Overlay */}
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-                        <div className="w-full">
-                          <ThemedBadge className="mb-2 bg-white text-black">
-                            {photo.category}
-                          </ThemedBadge>
-                          
-                          {/* Minimalist interaction buttons */}
-                          <div className="flex gap-2 mt-2">
-                            <h3 className="text-white text-lg font-semibold line-clamp-2 truncate">
+                        <div className="w-full flex items-center justify-between gap-2">
+                          <h3 className="text-white text-sm font-semibold line-clamp-2 truncate">
                             {photo.title}
                           </h3>
-                            <Button size="icon" className="h-8 w-8 bg-white/30 backdrop-blur-sm hover:bg-white/50 text-white rounded-full">
-                              <Heart className="h-4 w-4" style={{ color: primaryColor }} />
-                            </Button>
-                            {/* <Button size="icon" className="h-8 w-8 bg-white/30 backdrop-blur-sm hover:bg-white/50 text-white rounded-full">
-                              <Download className="h-4 w-4" style={{ color: darkTextColor }} />
-                            </Button> */}
-                          </div>
+                          <Button
+                            size="icon"
+                            className="h-8 w-8 bg-white/30 backdrop-blur-sm hover:bg-white/50 text-white rounded-full"
+                          >
+                            <Heart className="h-4 w-4" style={{ color: primaryColor }} />
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -236,6 +229,8 @@ const Gallery = () => {
                 </div>
               ))}
             </div>
+
+
           )}
 
           {/* Videos Grid - Traditional layout with cleaner cards */}
@@ -254,7 +249,7 @@ const Gallery = () => {
                       alt={video.title}
                       className="w-full h-56 object-cover group-hover:scale-[1.02] transition-transform duration-500"
                     />
-                    
+
                     {/* Play Button Overlay */}
                     <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition-all duration-300">
                       <div className="bg-white/90 rounded-full p-3 transition-transform duration-300 group-hover:scale-110">
@@ -291,7 +286,7 @@ const Gallery = () => {
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-7xl w-full h-[95vh] p-0 bg-black/95 border-none object-contain">
           <div className="relative w-full h-full flex items-center justify-center">
-            
+
             {/* Navigation & Close Buttons - Themed Primary Color */}
             <Button
               variant="ghost"
@@ -327,7 +322,7 @@ const Gallery = () => {
             {/* Media Content Area */}
             {selectedMedia && (
               <div className="w-full h-full flex flex-col items-center justify-center p-4 md:p-12 max-h-[95vh]">
-                
+
                 {/* Image Viewer */}
                 {selectedMedia.type === 'photo' ? (
                   <div className="relative max-w-full max-h-full flex items-center justify-center">
@@ -336,7 +331,7 @@ const Gallery = () => {
                       alt={selectedMedia.item.title}
                       className="max-h-[85vh] max-w-full object-contain shadow-2xl rounded-lg"
                     />
-                    
+
                     {/* Image Info Bar - Minimalist Bottom */}
                     <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/60 backdrop-blur-sm">
                       <div className="flex items-center justify-between text-white">
@@ -361,9 +356,9 @@ const Gallery = () => {
                     </div>
                   </div>
                 ) : (
-                  
+
                   // Video Player
-                  <div 
+                  <div
                     className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-lg shadow-2xl"
                   >
                     <video
@@ -381,13 +376,13 @@ const Gallery = () => {
 
                     {/* Play Button Overlay (Less intrusive, visible only when paused/stopped) */}
                     {!isVideoPlaying && (
-                        <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/20 transition-opacity duration-500">
-                            <div className="bg-white/90 rounded-full p-6 transition-colors duration-300 hover:bg-white/100">
-                                <Play className="h-10 w-10 fill-white" style={{ color: primaryColor }} />
-                            </div>
+                      <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/20 transition-opacity duration-500">
+                        <div className="bg-white/90 rounded-full p-6 transition-colors duration-300 hover:bg-white/100">
+                          <Play className="h-10 w-10 fill-white" style={{ color: primaryColor }} />
                         </div>
+                      </div>
                     )}
-                    
+
                     {/* Video Info Bar */}
                     <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/60 backdrop-blur-sm z-20">
                       <div className="flex items-center justify-between text-white">
@@ -431,9 +426,9 @@ const Gallery = () => {
           <p className="text-lg mb-8 max-w-2xl mx-auto" style={{ color: lightAccentColor }}>
             Our passion is turning moments into lasting, vivid memories. Contact us to discuss your photography and videography vision.
           </p>
-          <Button 
-            onClick={() => navigate('/contact')} 
-            size="lg" 
+          <Button
+            onClick={() => navigate('/contact')}
+            size="lg"
             className="text-white px-10 h-14 text-base font-semibold transition-all duration-300 rounded-lg shadow-lg"
             style={{ backgroundColor: primaryColor, boxShadow: `0 8px 15px -3px ${primaryColor}40` }}
           >

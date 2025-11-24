@@ -158,14 +158,14 @@ export const useContactForm = () => {
 
       const userConfirmationTemplateId = import.meta.env.VITE_EMAILJS_USER_CONFIRMATION_TEMPLATE_ID;
 
-      if (userConfirmationTemplateId) {
-        await emailjs.send(
-          import.meta.env.VITE_EMAILJS_SERVICE_ID!,
-          userConfirmationTemplateId,
-          emailParams,
-          import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-        ) as EmailJSResponseStatus;
-      }
+      // if (userConfirmationTemplateId) {
+      //   await emailjs.send(
+      //     import.meta.env.VITE_EMAILJS_SERVICE_ID!,
+      //     userConfirmationTemplateId,
+      //     emailParams,
+      //     import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      //   ) as EmailJSResponseStatus;
+      // }
       
       toast({
         title: "Contact Request Sent",

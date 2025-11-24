@@ -1,14 +1,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { ShoppingCart, Star, Users, Calendar, Search, Filter, CheckCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { fetchFloatingCategories, fetchProductCategories, fetchProductData } from "../redux/slice/productSlice"
+import {
+  fetchFloatingCategories,
+  fetchProductCategories,
+  fetchProductData,
+} from "../redux/slice/productSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { addToCart } from "@/redux/slice/CartSlice";
-import { fetchCartItems, updateCartItemQuantity } from "@/redux/slice/CartSlice";
+import { addToCart, fetchCartItems, updateCartItemQuantity } from "@/redux/slice/CartSlice";
+
 import {
   Dialog,
   DialogContent,
@@ -18,25 +21,30 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
-import { addToCheckout, fetchBookNowData, updateBookedItemQuantity } from "@/redux/slice/bookNowSlice";
+import {
+  addToCheckout,
+  fetchBookNowData,
+  updateBookedItemQuantity,
+} from "@/redux/slice/bookNowSlice";
 import { useToast } from "@/components/ui/use-toast";
 
-// --- Theme Colors ---
-// Primary Background/Canvas: #F5F2ED
-// Main Text/Dark Accent: #3A332C
-// Highlight/Button Color: #BB9D77
-// Secondary Text/Light Accent: #8C8681
-// Border Color: #E5E0DA
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 
-const PRIMARY = 'bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white'; // Primary/Button Color
-const PRIMARY_TEXT = 'text-[#BB9D77]'; // Text color for primary
-const PRIMARY_BORDER = 'border-[#BB9D77]'; // Border color for primary
-const PRIMARY_BG_LIGHT = 'bg-[#BB9D77]/10'; // Light background tint for primary
-const DARK_TEXT = 'text-[#3A332C]'; // Main Text/Title Color (was text-slate-900/700/800)
-const LIGHT_ACCENT_TEXT = 'text-[#8C8681]'; // Secondary Text/Subtle Text (was text-slate-500/600)
-const CANVAS_BG = 'bg-[#F5F2ED]'; // Light Canvas/Background (was bg-slate-50)
-const CARD_BG = 'bg-[#FFFFFF]'; // Card Background
-const BORDER_COLOR = 'border-[#E5E0DA]'; // Subtle Border Color (was border-slate-100/200)
+// --- Theme Colors ---
+const PRIMARY = "bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white";
+const PRIMARY_TEXT = "text-[#BB9D77]";
+const PRIMARY_BG_LIGHT = "bg-[#BB9D77]/10";
+const DARK_TEXT = "text-[#3A332C]";
+const LIGHT_ACCENT_TEXT = "text-[#8C8681]";
+const CANVAS_BG = "bg-[#F5F2ED]";
+const BORDER_COLOR = "border-[#E5E0DA]";
 
 const Hire = () => {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -44,79 +52,75 @@ const Hire = () => {
   const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
 
-  const dispatch = useAppDispatch()
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 9;
+
+  // Ref is created here
+  const productsGridRef = useRef(null);
+
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const { productData, floatingCategoryData, productCategoryData, } = useAppSelector((state) => state.product)
-  const { cartData } = useAppSelector((state) => state.cart)
-  const { bookedItemData } = useAppSelector((state) => state.book)
-  console.log(productData, "'product Data")
-  const cartId = localStorage.getItem("cartId")
-
+  const { productData, productCategoryData } = useAppSelector(
+    (state) => state.product
+  );
+  const { cartData } = useAppSelector((state) => state.cart);
+  const { bookedItemData } = useAppSelector((state) => state.book);
+  const cartId = localStorage.getItem("cartId");
 
   const getProducts = async () => {
-    await dispatch(fetchProductData())
-  }
+    await dispatch(fetchProductData());
+  };
 
   const getFloatingCategory = async () => {
-    await dispatch(fetchFloatingCategories())
-  }
+    await dispatch(fetchFloatingCategories());
+  };
 
   const getProductCategory = async () => {
-    await dispatch(fetchProductCategories())
-  }
+    await dispatch(fetchProductCategories());
+  };
 
   const getCartItems = async () => {
-    await dispatch(fetchCartItems({ cartId }))
-  }
+    await dispatch(fetchCartItems({ cartId }));
+  };
 
   const handleBookNow = async (id) => {
+    const product = productData?.find((p) => p.id === Number(id));
 
-    // You MUST ensure productData is available in the component's scope
-    const product = productData?.find(p => p.id === Number(id))
-
-    if (!product || product.availability === 'Unavailable') {
-
+    if (!product || product.availability === "Unavailable") {
       toast({
         title: "Product Unavailable",
-        description: `Sorry, ${product?.title || 'this item'} is currently out of stock for immediate booking.`,
+        description: `Sorry, ${product?.title || "this item"
+          } is currently out of stock for immediate booking.`,
         variant: "destructive",
       });
-
       return;
     }
 
-    // 1. Check if the item already exists in the booked items (from Redux)
-    // NOTE: 'bookedItemData' must be correctly loaded from your Redux store.
-    const existingProduct = bookedItemData?.find(p => p.title === product?.title)
+    const existingProduct = bookedItemData?.find(
+      (p) => p.title === product?.title
+    );
 
     if (existingProduct) {
-      // 2. If it exists, calculate the new quantity
       const newTotalQuantity = existingProduct.quantity + product?.quantity;
-      console.log("newTOtalQuantity for Book Now", newTotalQuantity)
 
-      // 3. Dispatch the update action instead of adding a new item
-      await dispatch(updateBookedItemQuantity({
-        id: existingProduct.id,
-        item: newTotalQuantity
-      }));
+      await dispatch(
+        updateBookedItemQuantity({
+          id: existingProduct.id,
+          item: newTotalQuantity,
+        })
+      );
 
-      // Optional: Show a success message
       toast({
         title: "Quantity Updated!",
         description: `${product.title} quantity updated to ${newTotalQuantity} in your booking.`,
-        variant: "default",
       });
 
-      // Refresh booked data after update
       dispatch(fetchBookNowData());
-
-      // If the item was updated, we stop here and navigate
-      return navigate('/checkout', { state: { fromPage: 'hire.tsx' } });
+      return navigate("/checkout", { state: { fromPage: "hire.tsx" } });
     }
 
-    // --- EXECUTE ADDITION (if item does NOT exist) ---
     const itemData = {
       data: {
         title: product?.title,
@@ -130,98 +134,115 @@ const Hire = () => {
         features: product?.descriptionFeatures,
         availability: product?.availability,
         rentalDays: 1,
-      }
+      },
     };
 
     try {
-
-      // Ensure 'addToCheckout' is the correct action to add a single item to the Book Now collection
       await dispatch(addToCheckout(itemData));
-
-      // Refresh booked data after addition
       dispatch(fetchBookNowData());
 
-      // Optional: Add a success toast for confirmation
       toast({
         title: "Success!",
         description: "Item added to checkout.",
       });
 
-      navigate('/checkout', { state: { fromPage: 'hire.tsx' } });
-
-    }
-    catch (error) {
+      navigate("/checkout", { state: { fromPage: "hire.tsx" } });
+    } catch (error) {
       console.error("Error in checkout:", error);
-      // Show an error toast for API/Redux failure
       toast({
         title: "Order Failed",
         description: "There was an error processing your request. Please try again.",
         variant: "destructive",
       });
     }
-  }
+  };
 
   useEffect(() => {
-    getProducts()
-    getFloatingCategory()
-    getProductCategory()
-    getCartItems()
-  }, [dispatch])
-
+    getProducts();
+    getFloatingCategory();
+    getProductCategory();
+    getCartItems();
+  }, [dispatch]);
 
   const filteredProducts = () => {
     let filtered = productData;
 
     if (activeCategory !== "All") {
-      filtered = filtered.filter(product => product.category === activeCategory);
-    }
-
-    if (searchTerm) {
-      filtered = filtered.filter(product =>
-        product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(
+        (product) => product.category === activeCategory
       );
     }
 
-    return filtered;
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (product) =>
+          product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product.description.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    return filtered || [];
+  };
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeCategory, searchTerm]);
+
+  const filtered = filteredProducts();
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+
+  const paginatedProducts = filtered.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+      
+      // Scroll to the Search/Filter Bar container
+      productsGridRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start', // Scrolls the element to the top of the viewport
+        inline: 'nearest',
+      });
+    }
   };
 
 
   const handleAddToCart = async (id) => {
+    const product = productData?.find((p) => p.id === Number(id));
 
-    const product = productData?.find(p => p.id === Number(id))
-
-    if (!product || product.availability === 'Unavailable') {
-
+    if (!product || product.availability === "Unavailable") {
       toast({
         title: "Product Unavailable",
-        description: `Sorry, ${product?.title || 'this item'} is currently out of stock for immediate booking.`,
+        description: `Sorry, ${product?.title || "this item"
+          } is currently out of stock.`,
         variant: "destructive",
       });
-
       return;
     }
 
-
-
-    const exisitingCartItem = cartData?.find(p => p.title === product?.title);
+    const exisitingCartItem = cartData?.find(
+      (p) => p.title === product?.title
+    );
 
     try {
       if (exisitingCartItem) {
-
         const newTotalQuantity = exisitingCartItem.quantity + product?.quantity;
-        console.log("newTOtalQuantity", newTotalQuantity)
 
+        await dispatch(
+          updateCartItemQuantity({
+            id: exisitingCartItem.id,
+            item: newTotalQuantity,
+          })
+        );
 
-
-
-        await dispatch(updateCartItemQuantity({ id: exisitingCartItem.id, item: newTotalQuantity }));
-
-        // Use Dialog instead of alert
-        setSuccessMessage(`Updated quantity to ${newTotalQuantity} for ${product.title} in your cart!`);
+        setSuccessMessage(
+          `Updated quantity to ${newTotalQuantity} for ${product.title} in your cart!`
+        );
         setIsSuccessDialogOpen(true);
-
       } else {
         const payload = {
           data: {
@@ -231,52 +252,54 @@ const Hire = () => {
             image: product?.image?.id,
             category: product?.category,
             rentalDays: 1,
-            quantity: product?.quantity
-          }
-        }
+            quantity: product?.quantity,
+          },
+        };
 
-
-        await dispatch(addToCart(payload))
-        console.log("payload before aaddting to cart", payload)
-        setSuccessMessage(`Added ${product?.quantity} ${product?.title} to your cart successfully!`);
+        await dispatch(addToCart(payload));
+        setSuccessMessage(
+          `Added ${product?.quantity} ${product?.title} to your cart successfully!`
+        );
         setIsSuccessDialogOpen(true);
-
-
       }
-      getCartItems()
 
-
-
-
-
-
-      // Show success message or redirect to cart
-
-    } catch (error: any) {
-      console.log("errorInaddToCart", error)
+      getCartItems();
+    } catch (error) {
+      console.log("errorInaddToCart", error);
     }
-  }
+  };
 
   return (
-    <div className="min-h-screen bg-[#F5F2ED]"> {/* Applied primary theme background */}
+    <div className="min-h-screen bg-[#F5F2ED]">
       <Dialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className={`sm:max-w-[425px] ${CANVAS_BG}`}>
           <DialogHeader className="flex items-center text-center pt-4">
-            <CheckCircle className="h-10 w-10 text-green-500 mb-2" />
-            <DialogTitle className={`text-2xl font-bold `}>Success!</DialogTitle>
-            <DialogDescription className={`text-base text-center ${LIGHT_ACCENT_TEXT}`}>
+            <CheckCircle className="h-8 w-8 text-green-500 mb-2" />
+            <DialogTitle className={`text-2xl font-bold ${PRIMARY_TEXT}`}>
+              Success!
+            </DialogTitle>
+            <DialogDescription
+              className={`text-base text-center ${LIGHT_ACCENT_TEXT}`}
+            >
               {successMessage}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="sm:justify-center">
             <DialogClose asChild>
-              <Button onClick={() => navigate('/cart')} className={`${PRIMARY}`}>
+              <Button
+                onClick={() => navigate("/cart")}
+                className={`${PRIMARY}`}
+              >
                 <ShoppingCart className="h-4 w-4 mr-2" />
                 View Cart
               </Button>
             </DialogClose>
             <DialogClose asChild>
-              <Button onClick={() => navigate('/hire')} className={`hover:bg-transparent hover:${PRIMARY_TEXT} hover:${BORDER_COLOR}`} variant="outline">
+              <Button
+                onClick={() => navigate("/hire")}
+                variant="outline"
+                className={`hover:bg-transparent hover:${PRIMARY_TEXT} hover:${BORDER_COLOR}`}
+              >
                 Continue Shopping
               </Button>
             </DialogClose>
@@ -284,25 +307,20 @@ const Hire = () => {
         </DialogContent>
       </Dialog>
 
-      {/* --- HERO SECTION: Full-bleed image background (Updated) --- */}
       <section className="relative w-full min-h-[85vh] flex items-center justify-center p-4">
 
-        {/* --- Background Image Container (Now filling the entire section) --- */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           <img
-            src="https://images.pexels.com/photos/3082764/pexels-photo-3082764.jpeg?_gl=1*l78s6e*_ga*MTIyMTc0MTQyNy4xNzYxMjE4NjY0*_ga_8JE65Q40S6*czE3NjM3MjQ4MDQkbzEyJGcxJHQxNzYzNzI0ODEyJGo1MiRsMCRoMA.." // Using a high-quality interior image
+            src="https://images.pexels.com/photos/3082764/pexels-photo-3082764.jpeg?_gl=1*l78s6e*_ga*MTIyMTc0MTQyNy4xNzYxMjE4NjY0*_ga_8JE65Q40S6*czE3NjM3MjQ4MDQkbzEyJGcxJHQxNzYzNzI0ODEyJGo1MiRsMCRoMA.."
             alt="Modern luxurious interior with furniture"
             className="w-full h-full object-cover"
           />
-          {/* Dark overlay to enhance text readability */}
-          <div className="absolute inset-0 bg-[#3A332C]/70"></div> {/* Increased opacity for contrast */}
+          <div className="absolute inset-0 bg-[#3A332C]/70"></div>
         </div>
 
-        {/* --- Content Grid Overlay (Now centered on the screen, over the full-bleed image) --- */}
         <div className="relative z-10 w-full max-w-[1400px] mx-auto p-8 py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
 
-            {/* Left Content Column: Main Headline & Description */}
             <div className="flex flex-col justify-center text-left min-h-[300px]">
               <div className="mb-4">
                 <span className="text-sm font-medium text-[#F5F2ED] uppercase tracking-widest bg-[#BB9D77] px-3 py-1 rounded-full">
@@ -310,35 +328,29 @@ const Hire = () => {
                 </span>
               </div>
 
-              {/* Original Headline */}
               <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-tight text-white">
                 Hire Our
                 <br />
                 <span className="text-[#BB9D77]">Premium Products</span>
               </h1>
 
-              {/* Original Subtext */}
               <p className="text-lg text-[#F5F2ED] leading-relaxed font-light opacity-90 max-w-lg">
                 Transform your event with our carefully curated collection of premium rental items.
                 From elegant decor to professional equipment, we have everything you need to succeed.
               </p>
             </div>
 
-            {/* Right Content Column: Secondary Text & Button */}
-
           </div>
         </div>
       </section>
 
-      {/* Main Content */}
-      <div className="bg-[#F5F2ED] pb-16"> {/* Applied primary theme background */}
+      <div className="bg-[#F5F2ED] pb-16">
         <div className="max-w-7xl mx-auto px-6">
-          {/* Modern Search and Filter Bar */}
-          <div className="bg-white rounded-2xl shadow-lg border border-[#E5E0DA] p-6 mb-8 mt-[-30px] relative z-20"> {/* Elevated and themed */}
+          {/* Ref is now attached to the Search and Filter Bar container */}
+          <div ref={productsGridRef} className="bg-white rounded-2xl shadow-lg border border-[#E5E0DA] p-6 mb-8 mt-[-30px] relative z-20">
             <div className="flex flex-col lg:flex-row gap-4 items-center">
-              {/* Search Bar */}
               <div className="relative flex-1 max-w-md ">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#55514e] h-4 w-4" /> {/* Themed color */}
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#55514e] h-4 w-4" />
                 <input
                   placeholder="Search products..."
                   className="pl-10 pr-4 py-2 bg-[#e9ddd3] w-full  text-[#3A332C] rounded-lg focus:border-[#be9c70] focus:ring-1 focus:ring-[#BB9D77]"
@@ -347,22 +359,20 @@ const Hire = () => {
                 />
               </div>
 
-              {/* Category Pills */}
               <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
                 {productCategoryData?.slice(0, 6)?.map((category) => (
                   <button
                     key={category.id}
                     onClick={() => setActiveCategory(category.productCategory)}
                     className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${activeCategory === category.productCategory
-                      ? 'bg-[#BB9D77] text-white shadow-md' // Themed primary
-                      : 'bg-[#F5F2ED] text-[#3A332C] hover:bg-[#E5E0DA]' // Themed secondary
+                      ? 'bg-[#BB9D77] text-white shadow-md'
+                      : 'bg-[#F5F2ED] text-[#3A332C] hover:bg-[#E5E0DA]'
                       }`}
                   >
                     {category.productCategory}
                   </button>
                 ))}
 
-                {/* More Categories Dropdown */}
                 <div className="relative group">
                   <button className="px-4 py-2 rounded-lg text-sm font-medium bg-[#F5F2ED] text-[#3A332C] hover:bg-[#E5E0DA] transition-all duration-200 flex items-center gap-1">
                     <Filter className="h-4 w-4 text-[#3A332C]" />
@@ -389,7 +399,6 @@ const Hire = () => {
             </div>
           </div>
 
-          {/* Active Filter Display */}
           {(activeCategory !== "All" || searchTerm) && (
             <div className="mb-6">
               <div className="flex flex-wrap gap-2 items-center">
@@ -420,120 +429,166 @@ const Hire = () => {
             </div>
           )}
 
-          {/* Products Grid - Refactored to match Screenshot 2 card style */}
-          {/* Products Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {productData?.length > 0 ? (
-              filteredProducts()?.map((product) => (
-                <Card
-                  key={product.id}
-                  className="group rounded-xl shadow-lg  bg-white border-2 border-[#E5E0DA] hover:border-[#BB9D77] overflow-hidden"
-                >
-                  <div className="relative overflow-hidden rounded-t-xl">
-                    <img
-                      src={`https://stapi.abhilashca.site${product.image.url}`}
-                      alt={product.title}
-                      className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <Badge
-                      className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-semibold ${product.availability === 'Available'
-                        ? 'bg-green-600 text-white'
-                        : 'bg-red-600 text-white'
-                        }`}
-                    >
-                      {product.availability}
-                    </Badge>
-                  </div>
+          {/* Products Grid Section */}
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {paginatedProducts?.length > 0 ? (
+                paginatedProducts.map((product) => (
+                  <Card
+                    key={product.id}
+                    className="group rounded-xl shadow-lg bg-white border-2 border-[#E5E0DA] hover:border-[#BB9D77] overflow-hidden"
+                  >
+                    <div className="relative overflow-hidden rounded-t-xl">
+                      <img
+                        src={`https://stapi.abhilashca.site${product.image.url}`}
+                        alt={product.title}
+                        className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <Badge
+                        className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-semibold ${product.availability === "Available"
+                          ? "bg-green-600 text-white"
+                          : "bg-red-600 text-white"
+                          }`}
+                      >
+                        {product.availability}
+                      </Badge>
+                    </div>
 
-                  <CardHeader className="pb-3 pt-5 px-5">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <Badge
-                          variant="outline"
-                          className="text-xs mb-2 border-[#BB9D77] text-[#BB9D77] bg-white rounded-md font-semibold"
-                        >
-                          {product.category}
-                        </Badge>
-                        <CardTitle className="text-xl font-semibold text-[#3A332C] transition-colors leading-snug">
-                          <Link
-                            to={`/hire/${product.id}`}
-                            className="hover:text-[#BB9D77] transition-colors cursor-pointer"
+                    <CardHeader className="pb-3 pt-5 px-5">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <Badge
+                            variant="outline"
+                            className="text-xs mb-2 border-[#BB9D77] text-[#BB9D77] bg-white rounded-md font-semibold"
                           >
-                            {product.title}
-                          </Link>
-                        </CardTitle>
-                      </div>
-                      <div className="text-right pl-4">
-                        <div className="text-2xl font-bold text-[#BB9D77]">${product.price}</div>
-                        <div className="text-sm text-[#8C8681]">per day</div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1 mt-2">
-                      <Star className="h-4 w-4 fill-[#BB9D77] text-[#BB9D77]" />
-                      <span className="text-sm font-medium text-[#3A332C]">{product.rating}</span>
-                      <span className="text-sm text-[#6a6460]">{product.review}</span>
-                    </div>
-                  </CardHeader>
-
-                  <CardContent className="pt-0 px-5 pb-5">
-                    <p className="text-[#6a6460] text-sm mb-4 leading-relaxed">
-                      {product.description}
-                    </p>
-
-                    {/* Features List Refined */}
-                    <div className="space-y-2 mb-4">
-                      {product.descriptionFeatures.split('\n').slice(0, 3).map((feature, index) => (
-                        <div key={index} className="flex items-start gap-2 text-sm text-[#3A332C]">
-                          {/* Using a checkmark icon instead of a dot for better visual communication */}
-                          <CheckCircle className="h-4 w-4 text-[#BB9D77] flex-shrink-0 mt-0.5" />
-                          <span className='whitespace-pre-line leading-tight'>{feature}</span>
+                            {product.category}
+                          </Badge>
+                          <CardTitle className="text-xl font-semibold text-[#3A332C] leading-snug">
+                            <Link
+                              to={`/hire/${product.id}`}
+                              className="hover:text-[#BB9D77] transition-colors cursor-pointer"
+                            >
+                              {product.title}
+                            </Link>
+                          </CardTitle>
                         </div>
-                      ))}
-                    </div>
+                        <div className="text-right pl-4">
+                          <div className="text-2xl font-bold text-[#BB9D77]">
+                            ${product.price}
+                          </div>
+                          <div className="text-sm text-[#8C8681]">per day</div>
+                        </div>
+                      </div>
 
-                    <div className="flex gap-2 pt-2">
-                      <Button
-                        onClick={() => {
-                          handleBookNow(product?.id)
-                          console.log(`Added ${product.title} to cart`);
-                        }}
-                        className="flex-1 bg-[#BB9D77] hover:bg-[#A38B6B] text-white rounded-lg font-semibold"
-                        size="sm"
-                      >
-                        <Calendar className="h-4 w-4 mr-2" />
-                        Book Now
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="px-3 border-[#E5E0DA]  hover:bg-transparent bg-[#655d51] hover:text-[#655d51]   rounded-lg"
-                        onClick={() => {
-                          handleAddToCart(product?.id)
-                          console.log(`Quick add ${product.title} to cart`);
-                        }}
-                      >
-                        <ShoppingCart className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            ) : (
-              <div className="col-span-full text-center py-16">
-                <div className="text-[#8C8681] mb-4">
-                  <Search className="h-16 w-16 mx-auto mb-4" />
-                  <h3 className="text-xl font-medium text-[#3A332C]">No products found</h3>
-                  <p className="text-[#8C8681] mt-2">Try adjusting your search or filter criteria</p>
+                      <div className="flex items-center gap-1 mt-2">
+                        <Star className="h-4 w-4 fill-[#BB9D77] text-[#BB9D77]" />
+                        <span className="text-sm font-medium text-[#3A332C]">
+                          {product.rating}
+                        </span>
+                        <span className="text-sm text-[#6a6460]">
+                          {product.review}
+                        </span>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="pt-0 px-5 pb-5">
+                      <p className="text-[#6a6460] text-sm mb-4 leading-relaxed">
+                        {product.description}
+                      </p>
+                      <div className="space-y-2 mb-4">
+                        {product.descriptionFeatures.split('\n').slice(0, 3).map((feature, index) => (
+                          <div key={index} className="flex items-start gap-2 text-sm text-[#3A332C]">
+                            <CheckCircle className="h-4 w-4 text-[#BB9D77] flex-shrink-0 mt-0.5" />
+                            <span className='whitespace-pre-line leading-tight'>{feature}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex gap-2 pt-2">
+                        <Button
+                          onClick={() => handleBookNow(product?.id)}
+                          className="flex-1 bg-[#BB9D77] hover:bg-[#A38B6B] text-white rounded-lg font-semibold"
+                          size="sm"
+                        >
+                          <Calendar className="h-4 w-4 mr-2" />
+                          Book Now
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="px-3 border-[#E5E0DA] hover:bg-transparent bg-[#655d51] hover:text-[#655d51] rounded-lg"
+                          onClick={() => handleAddToCart(product?.id)}
+                        >
+                          <ShoppingCart className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              ) : (
+                <div className="col-span-full text-center py-16">
+                  <div className="text-[#8C8681] mb-4">
+                    <Search className="h-16 w-16 mx-auto mb-4" />
+                    <h3 className="text-xl font-medium text-[#3A332C]">
+                      No products found
+                    </h3>
+                    <p className="text-[#8C8681] mt-2">
+                      Try adjusting your search or filter criteria
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
+            </div>
+            {totalPages > 1 && (
+              <Pagination className="mt-10 flex justify-center">
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      onClick={() =>
+                        handlePageChange(currentPage - 1)
+                      }
+                      className={
+                        currentPage === 1
+                          ? " hover:bg-transparent text-black cursor-pointer "
+                          : " hover:bg-transparent text-black cursor-pointer"
+                      }
+                    />
+                  </PaginationItem>
+
+                  {[...Array(totalPages)].map((_, index) => (
+                    <PaginationItem key={index} className='text-black hover:bg-transparent'>
+                      <PaginationLink
+                        isActive={currentPage === index + 1}
+                        onClick={() => handlePageChange(index + 1)}
+                        className='text-black bg-transparent hover:bg-transparent'
+                      >
+                        {index + 1}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+
+                  <PaginationItem>
+                    <PaginationNext
+                      onClick={() =>
+                        handlePageChange(currentPage + 1)
+                      }
+                      className={
+                        currentPage === totalPages
+                          ? "hover:bg-transparent text-black cursor-pointer"
+                          : " hover:bg-transparent text-black cursor-pointer"
+                      }
+                      
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
             )}
           </div>
 
-          {/* Call to Action - Redesigned Layout */}
+
+
           <div className="mt-16 bg-white rounded-2xl p-10 md:p-12 shadow-xl border border-[#E5E0DA]">
             <div className="flex flex-col md:flex-row items-center justify-between">
-              {/* Text Column (Left-aligned) */}
               <div className="text-center md:text-left md:w-3/5 mb-6 md:mb-0">
                 <h2 className="text-4xl font-light mb-2 text-[#3A332C]">
                   Need Something <span className="font-medium text-[#BB9D77]">Custom?</span>
@@ -542,13 +597,12 @@ const Hire = () => {
                   Can't find exactly what you're looking for? Our team can source or create custom pieces for your special event.
                 </p>
               </div>
-              {/* Button Column (Right-aligned) */}
               <div className="md:w-auto flex justify-center md:justify-end">
                 <Button
                   onClick={() => navigate('/contact')}
                   size="lg"
                   className="px-10 py-3 text-lg font-semibold rounded-full text-white bg-[#BB9D77] hover:bg-[#A38B6B] transition duration-300 shadow-md"
-                  style={{ height: 'auto' }} // Ensure button height is correct
+                  style={{ height: 'auto' }}
                 >
                   <Users className="h-5 w-5 mr-3" />
                   Contact Our Team

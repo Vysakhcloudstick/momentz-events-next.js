@@ -53,10 +53,7 @@ const OrderSuccess = () => {
         {/* Thank You Message - Retains Green Success Theme */}
         <div className="text-center mb-12">
           <div className="mb-8">
-            <CheckCircle 
-              className="h-32 w-32 mx-auto mb-8 animate-pulse" 
-              style={{ color: successIconColor }} 
-            />
+           
             <div 
               className="rounded-2xl p-8 mb-8 shadow-lg"
               style={{ 
@@ -67,10 +64,16 @@ const OrderSuccess = () => {
               <h1 className="text-4xl md:text-5xl font-bold mb-6" style={{ color: darkTextColor }}>
                 Thank You!
               </h1>
-              <h2 className="text-2xl md:text-3xl font-semibold mb-4" style={{ color: successTextColor }}>
-                Your Order Has Been Successfully Placed!
+              <div className="flex items-center justify-center gap-2 my-4">
+                <h2 className="text-xl font-semibold" style={{ color: successTextColor }}>
+                Your Order Has Been Successfully Placed
               </h2>
-              <p className="text-xl max-w-3xl mx-auto leading-relaxed" style={{ color: lightAccentColor }}>
+              <CheckCircle 
+              className="h-5 w-5 animate-pulse" 
+              style={{ color: successIconColor }} 
+            />
+              </div>
+              <p className="text-lg max-w-3xl mx-auto leading-relaxed" style={{ color: lightAccentColor }}>
                 We're thrilled to be part of your special event! Your rental request has been successfully submitted, 
                 and our team is already working to make your celebration unforgettable.
               </p>
@@ -189,13 +192,8 @@ const OrderSuccess = () => {
            
               <Button 
                 variant="outline" 
-                className="w-full flex items-center gap-2 transition-colors"
-                style={{ 
-                  borderColor: primaryColor, 
-                  color: primaryColor,
-                  backgroundColor: cardBgColor,
-                 
-                }}
+                className="w-full flex items-center gap-2 transition-colors hover:bg-transparent hover:text-[#BB9D77]"
+               
               >
                 <Phone className="h-4 w-4" />
                 {orderAssitanceCardData?.call || 'Call us now'}
@@ -249,14 +247,10 @@ const OrderSuccess = () => {
               onClick={()=>navigate('/hire')} 
               size="lg" 
               variant="outline" 
-              className="px-8 hover:bg-opacity-5"
-              style={{ 
-                borderColor: primaryColor,
-                color: darkTextColor,
-                backgroundColor: cardBgColor
-              }}
+              className="px-8 hover:bg-opacity-5 hover:bg-transparent hover:text-[#BB9D77]"
+             
             >
-              <Truck className="h-5 w-5 mr-2" style={{ color: lightAccentColor }} />
+              <Truck className="h-5 w-5 mr-2"  />
               Browse More Products
             </Button>
           </div>

@@ -175,10 +175,10 @@ const ProductDetail = () => {
   return (
     <div className={`min-h-screen pt-20 ${CANVAS_BG}`}>
       <Dialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className={`sm:max-w-[425px] ${CANVAS_BG}`}>
           <DialogHeader className="flex items-center text-center pt-4">
-            <CheckCircle className="h-10 w-10 text-green-500 mb-2" />
-            <DialogTitle className={`text-2xl font-bold `}>Success!</DialogTitle>
+            <CheckCircle className="h-8 w-8 text-green-500 mb-2" />
+            <DialogTitle className={`text-2xl font-bold ${PRIMARY_TEXT}`}>Success!</DialogTitle>
             <DialogDescription className={`text-base text-center ${LIGHT_ACCENT_TEXT}`}>
               {successMessage}
             </DialogDescription>

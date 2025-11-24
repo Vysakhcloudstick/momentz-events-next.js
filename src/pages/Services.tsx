@@ -95,7 +95,7 @@ const Services = () => {
     <div className="font-sans overflow-x-hidden" style={{ backgroundColor: canvasColor }}>
 
       {/* --- 1. Hero Section --- */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#F5F2ED]">
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#ede2d1]">
         <div className="absolute inset-0 z-0">
           <video
             autoPlay
@@ -230,17 +230,15 @@ const Services = () => {
                   style={{ backgroundColor: cardBgColor, border: `1px solid ${borderColor}` }}
                 >
                   <div className="flex justify-center mb-3">
-                    {/* Icon Placeholder (If icons were used, they'd be styled here) */}
                   </div>
                   <h3 className={`font-bold text-2xl text-center mb-3 bg-clip-text text-transparent`}
                       style={{ 
-                          // Compattō Theme Gradient for Card Titles
                           backgroundImage: `linear-gradient(to right, ${darkTextColor}, ${primaryColor})` 
                       }}
                   >
                     {content.title}
                   </h3>
-                  <p className='text-center leading-relaxed' style={{ color: lightAccentColor }}>{content.subtitle}</p>
+                  <p className='text-center leading-relaxed ' style={{ color: lightAccentColor }}>{content.subtitle}</p>
                 </div>
               ))}
             </div>
