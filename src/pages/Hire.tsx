@@ -200,7 +200,7 @@ const Hire = () => {
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= totalPages) {
       setCurrentPage(newPage);
-      
+
       // Scroll to the Search/Filter Bar container
       productsGridRef.current?.scrollIntoView({
         behavior: 'smooth',
@@ -298,7 +298,7 @@ const Hire = () => {
               <Button
                 onClick={() => navigate("/hire")}
                 variant="outline"
-                className={`hover:bg-transparent hover:${PRIMARY_TEXT} hover:${BORDER_COLOR}`}
+                className={`hover:bg-transparent my-2 sm:my-0 hover:${PRIMARY_TEXT} hover:${BORDER_COLOR}`}
               >
                 Continue Shopping
               </Button>
@@ -318,23 +318,23 @@ const Hire = () => {
           <div className="absolute inset-0 bg-[#3A332C]/70"></div>
         </div>
 
-        <div className="relative z-10 w-full max-w-[1400px] mx-auto p-8 py-16">
+        <div className="relative z-10 w-full max-w-[1400px] mx-auto p-8 py-16 ">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
 
             <div className="flex flex-col justify-center text-left min-h-[300px]">
-              <div className="mb-4">
-                <span className="text-sm font-medium text-[#F5F2ED] uppercase tracking-widest bg-[#BB9D77] px-3 py-1 rounded-full">
+              <div className="mb-4 sm:mt-4">
+                <span className="text-xs lg:text-xs  md:text-sm font-medium text-[#F5F2ED] uppercase tracking-widest bg-[#BB9D77] px-3 py-1 rounded-full">
                   Premium Rentals
                 </span>
               </div>
 
-              <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-tight text-white">
+              <h1 className="text-2xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-tight text-white">
                 Hire Our
                 <br />
                 <span className="text-[#BB9D77]">Premium Products</span>
               </h1>
 
-              <p className="text-lg text-[#F5F2ED] leading-relaxed font-light opacity-90 max-w-lg">
+              <p className="text-sm sm:text-lg text-[#F5F2ED] leading-relaxed font-light opacity-90 max-w-lg">
                 Transform your event with our carefully curated collection of premium rental items.
                 From elegant decor to professional equipment, we have everything you need to succeed.
               </p>
@@ -359,7 +359,8 @@ const Hire = () => {
                 />
               </div>
 
-              <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
+              <div className='hidden sm:block'>
+                <div className="flex flex-wrap gap-2 justify-center lg:justify-end  ">
                 {productCategoryData?.slice(0, 6)?.map((category) => (
                   <button
                     key={category.id}
@@ -396,6 +397,7 @@ const Hire = () => {
                   </div>
                 </div>
               </div>
+              </div>
             </div>
           </div>
 
@@ -404,11 +406,11 @@ const Hire = () => {
               <div className="flex flex-wrap gap-2 items-center">
                 <span className="text-sm text-[#8C8681]">Filters:</span>
                 {activeCategory !== "All" && (
-                  <Badge variant="secondary" className="flex items-center gap-1 bg-[#E5E0DA] text-[#3A332C] border-none rounded-lg">
+                  <Badge variant="secondary" className="flex items-center gap-1 bg-[#E5E0DA] text-[#3A332C] border-none rounded-lg  hover:bg-transparent cursor-pointer">
                     {activeCategory}
                     <button
                       onClick={() => setActiveCategory("All")}
-                      className="ml-1 hover:text-[#BB9D77]"
+                      className="ml-1"
                     >
                       ×
                     </button>
@@ -540,49 +542,75 @@ const Hire = () => {
               )}
             </div>
             {totalPages > 1 && (
-              <Pagination className="mt-10 flex justify-center">
-                <PaginationContent>
+              <Pagination className="mt-10 flex justify-center text-black text-nowrap">
+                <PaginationContent className="flex items-center gap-3">
+
+
                   <PaginationItem>
                     <PaginationPrevious
-                      onClick={() =>
-                        handlePageChange(currentPage - 1)
-                      }
-                      className={
-                        currentPage === 1
-                          ? " hover:bg-transparent text-black cursor-pointer "
-                          : " hover:bg-transparent text-black cursor-pointer"
-                      }
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      className="cursor-pointer hover:bg-transparent text-black"
                     />
                   </PaginationItem>
 
-                  {[...Array(totalPages)].map((_, index) => (
-                    <PaginationItem key={index} className='text-black hover:bg-transparent'>
+
+                  <PaginationItem>
+                    <PaginationLink
+                      onClick={() => handlePageChange(1)}
+                      className={`cursor-pointer ${currentPage === 1 ? "font-bold" : ""
+                        }`}
+                    >
+                      1
+                    </PaginationLink>
+                  </PaginationItem>
+
+
+                  {currentPage > 3 && <span className="text-gray-500">…</span>}
+
+
+                  {currentPage !== 1 && currentPage !== totalPages && (
+                    <PaginationItem>
                       <PaginationLink
-                        isActive={currentPage === index + 1}
-                        onClick={() => handlePageChange(index + 1)}
-                        className='text-black bg-transparent hover:bg-transparent'
+                        isActive
+                        className="font-bold cursor-pointer bg-transparent text-black"
+                        onClick={() => { }}
                       >
-                        {index + 1}
+                        {currentPage}
                       </PaginationLink>
                     </PaginationItem>
-                  ))}
+                  )}
+
+
+                  {currentPage < totalPages - 2 && (
+                    <span className="text-gray-500">…</span>
+                  )}
+
+
+                  {totalPages > 1 && (
+                    <PaginationItem>
+                      <PaginationLink
+                        onClick={() => handlePageChange(totalPages)}
+                        className={`cursor-pointer ${currentPage === totalPages ? "font-bold" : ""
+                          }`}
+                      >
+                        {totalPages}
+                      </PaginationLink>
+                    </PaginationItem>
+                  )}
+
 
                   <PaginationItem>
                     <PaginationNext
-                      onClick={() =>
-                        handlePageChange(currentPage + 1)
-                      }
-                      className={
-                        currentPage === totalPages
-                          ? "hover:bg-transparent text-black cursor-pointer"
-                          : " hover:bg-transparent text-black cursor-pointer"
-                      }
-                      
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      className="cursor-pointer hover:bg-transparent text-black"
                     />
                   </PaginationItem>
+
                 </PaginationContent>
               </Pagination>
             )}
+
+
           </div>
 
 

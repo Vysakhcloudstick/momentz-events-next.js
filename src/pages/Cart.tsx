@@ -124,9 +124,9 @@ const handleCheckout = async () => {
         <div className="flex items-center justify-between mb-8">
           <div>
             {/* Text color changed to darkTextColor */}
-            <h1 className="text-3xl font-bold mb-2" style={{ color: darkTextColor }}>Shopping Cart</h1>
+            <h1 className="text-lg sm:text-3xl font-bold mb-2" style={{ color: darkTextColor }}>Shopping Cart</h1>
             {/* Text color changed to lightAccentColor */}
-            <p style={{ color: lightAccentColor }}>
+            <p className="text-xs sm:text-md" style={{ color: lightAccentColor }}>
               {cartData?.length} {cartData?.length === 1 ? 'item' : 'items'} in your cart
             </p>
           </div>

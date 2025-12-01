@@ -77,7 +77,7 @@ const Footer = () => {
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm flex items-center group"
                 >
                   <Calendar className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
-                  Rental Products
+                  Hire
                 </Link>
               </li>
               <li>
@@ -122,7 +122,7 @@ const Footer = () => {
             <h3 className="text-lg font-semibold text-white">Our Services</h3>
             <ul className="space-y-2">
               {serviceLinks?.map((service) => (
-                <li key={service.id}  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm cursor-pointer">      
+                <li key={service.id}  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm ">      
                    <Link to={'/gallery'}> {service.ourServices}</Link>
                 </li>
               ))}

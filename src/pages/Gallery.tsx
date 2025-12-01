@@ -159,7 +159,7 @@ const Gallery = () => {
               <button
                 onClick={() => setActiveTab('photos')}
                 className={cn(
-                  `flex items-center gap-2 px-8 py-3 text-lg font-medium transition-all duration-200 border-b-2`,
+                  `flex items-center gap-2 px-8 py-3 text-lg font-medium transition-all duration-200 border-b-2 text-nowrap`,
                   activeTab === 'photos'
                     ? 'border-transparent' // Will be overridden by style
                     : 'border-transparent'
@@ -174,7 +174,7 @@ const Gallery = () => {
               <button
                 onClick={() => setActiveTab('videos')}
                 className={cn(
-                  `flex items-center gap-2 px-8 py-3 text-lg font-medium transition-all duration-200 border-b-2`,
+                  `flex items-center gap-2 px-8 py-3 text-lg font-medium transition-all duration-200 border-b-2 text-nowrap`,
                   activeTab === 'videos'
                     ? 'border-transparent' // Will be overridden by style
                     : 'border-transparent'
