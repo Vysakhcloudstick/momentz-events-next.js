@@ -32,6 +32,14 @@ import axios from 'axios'
   }
 }
 
+interface hireHero{
+  title:string,
+   subtitle:string,
+   heroImg:{
+    url:string
+   }
+}
+
 interface productFloatingCategories{
   id?:string,
   floatingCategory:string
@@ -49,6 +57,7 @@ interface productState{
     productData:product[],
     floatingCategoryData:productFloatingCategories[],
     productCategoryData:productCategories[],
+    hireHero:hireHero |null,
     status: "idle" | "loading" | "succeeded" | "failed"
     error:string|null
 }
@@ -57,6 +66,7 @@ const initialState : productState={
   productData:[],
   floatingCategoryData:[],
   productCategoryData:[],
+  hireHero:null,
   status:"idle",
   error:null
 }
@@ -65,7 +75,7 @@ export const fetchProductData= createAsyncThunk(
     "fetchProducts",
     async(_,{rejectWithValue})=>{
         try{
-              const response = await axios.get('https://stapi.abhilashca.site/api/product-details?populate[image]=true&populate[imageThumbnail]=true&populate[specifications]=true&pagination[limit]=1000')
+              const response = await axios.get('https://strapi.momentzevents.com.au/api/product-details?populate[image]=true&populate[imageThumbnail]=true&pagination[limit]=1000')
               return response.data.data
         }
         catch(error:any){
@@ -80,7 +90,7 @@ export const fetchFloatingCategories= createAsyncThunk(
     "fetchFloatingcategory",
     async(_,{rejectWithValue})=>{
         try{
-              const response = await axios.get('https://stapi.abhilashca.site/api/floating-categories')
+              const response = await axios.get('https://strapi.momentzevents.com.au/api/floating-categories')
               return response.data.data
         }
         catch(error:any){
@@ -95,13 +105,27 @@ export const fetchProductCategories = createAsyncThunk(
   "fetchProductCategory",
   async(_,{rejectWithValue})=>{
     try{
-      const response = await axios.get('https://stapi.abhilashca.site/api/product-catgeories')
+      const response = await axios.get('https://strapi.momentzevents.com.au/api/product-catgeories')
       return response.data.data
     }
     catch(error:any){
       return rejectWithValue('error in fetching product categories')
     }
   }
+)
+
+export const fetchHireData= createAsyncThunk(
+    "fetch/hireHero",
+    async(_,{rejectWithValue})=>{
+        try{
+              const response = await axios.get('https://strapi.momentzevents.com.au/api/hire-videos?populate[heroImg]=true')
+              return response.data.data
+        }
+        catch(error:any){
+            return  rejectWithValue("error in fetching hire data")
+
+        }
+    }
 )
 
 
@@ -148,6 +172,18 @@ extraReducers:(builder)=>{
    .addCase(fetchProductCategories.rejected,(state)=>{
     state.status="failed",
     state.error="error in api calling"
+   })
+   .addCase(fetchHireData.pending,(state)=>{
+    state.status='loading',
+    state.error=null
+   })
+   .addCase(fetchHireData.fulfilled,(state,action)=>{
+    state.hireHero= action.payload[0],
+    state.error=null
+   })
+    .addCase(fetchHireData.rejected,(state)=>{
+    state.status= "failed",
+    state.error="error in api call"
    })
  
    

@@ -7,25 +7,22 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useEffect } from "react";
 import { fetchOrderAssitanceData, fetchOrderReferenceCard, fetchwhatHappensNextCard } from "@/redux/slice/orderSuccessSlice";
 
-// 🎨 Compattō Theme Colors
-const primaryColor = '#BB9D77'; // Highlight/Button Color (Earthy Gold/Taupe)
-const darkTextColor = '#3A332C'; // Main Text/Title (Dark Brown/Charcoal)
-const lightAccentColor = '#8C8681'; // Secondary Text (Muted Gray/Stone)
-const canvasColor = '#F5F2ED'; // Light Canvas/Background (Creamy Off-White)
-const cardBgColor = '#FFFFFF'; // Card Background
-const borderColor = '#E5E0DA'; // Subtle Border Color
+const primaryColor = '#BB9D77'; 
+const darkTextColor = '#3A332C'; 
+const lightAccentColor = '#8C8681'; 
+const canvasColor = '#F5F2ED'; 
+const cardBgColor = '#FFFFFF'; 
+const borderColor = '#E5E0DA'; 
 
-// 🟢 Success Colors (for main confirmation banner)
-const successIconColor = '#10B981'; // Emerald-500 for the icon/border
-const successTextColor = '#059669'; // Emerald-600 for the subtitle text
+const successIconColor = '#10B981'; 
+const successTextColor = '#059669'; 
 
-// 🌈 Distinct Step Colors (Reverting to original Blue, Orange, Green for clarity)
-const step1MainColor = '#3B82F6'; // Blue-500
-const step1BgColor = '#EFF6FF'; // Blue-50
-const step2MainColor = '#F97316'; // Orange-500
-const step2BgColor = '#FFF7ED'; // Orange-50
-const step3MainColor = '#10B981'; // Green-500 (Same as successIconColor)
-const step3BgColor = '#ECFDF5'; // Green-50
+const step1MainColor = '#3B82F6'; 
+const step1BgColor = '#EFF6FF'; 
+const step2MainColor = '#F97316'; 
+const step2BgColor = '#FFF7ED'; 
+const step3MainColor = '#10B981'; 
+const step3BgColor = '#ECFDF5'; 
 
 const OrderSuccess = () => {
 
@@ -33,7 +30,6 @@ const OrderSuccess = () => {
   const location: any = useLocation()
   const navigate= useNavigate()
   
-  // Use a default reference ID if state is missing (for safety)
   const orderReferenceId = location.state?.refid || 'N/A-0000'; 
 
   const {footerbusinessHourData}=useAppSelector((state)=>state.footer)
@@ -50,7 +46,6 @@ const OrderSuccess = () => {
     <div className="min-h-screen pt-20" style={{ backgroundColor: canvasColor }}>
       <div className="max-w-4xl mx-auto px-6 py-12">
         
-        {/* Thank You Message - Retains Green Success Theme */}
         <div className="text-center mb-12">
           <div className="mb-8">
            
@@ -61,11 +56,11 @@ const OrderSuccess = () => {
                 border: `2px solid ${successIconColor}`,
               }}
             >
-              <h1 className="text-4xl md:text-5xl font-bold mb-6" style={{ color: darkTextColor }}>
+              <h1 className="text-4xl md:text-5xl font-sans mb-6" style={{ color: darkTextColor }}>
                 Thank You!
               </h1>
               <div className="flex items-center justify-center gap-2 my-4">
-                <h2 className="text-xl font-semibold" style={{ color: successTextColor }}>
+                <h2 className="text-xl font-sans" style={{ color: successTextColor }}>
                 Your Order Has Been Successfully Placed
               </h2>
               <CheckCircle 
@@ -73,7 +68,7 @@ const OrderSuccess = () => {
               style={{ color: successIconColor }} 
             />
               </div>
-              <p className="text-lg max-w-3xl mx-auto leading-relaxed" style={{ color: lightAccentColor }}>
+              <p className="text-lg max-w-3xl mx-auto leading-relaxed font-sans" style={{ color: lightAccentColor }}>
                 We're thrilled to be part of your special event! Your rental request has been successfully submitted, 
                 and our team is already working to make your celebration unforgettable.
               </p>
@@ -96,11 +91,11 @@ const OrderSuccess = () => {
               borderBottom: `1px solid ${borderColor}`
             }}
           >
-            <CardTitle className="text-2xl font-semibold flex items-center gap-3" style={{ color: darkTextColor }}>
+            <CardTitle className="text-2xl font-sans flex items-center gap-3" style={{ color: darkTextColor }}>
               <CalendarIcon className="h-6 w-6" style={{ color: primaryColor }} />
               What Happens Next?
             </CardTitle>
-            <p className="mt-2" style={{ color: lightAccentColor }}>
+            <p className="mt-2 font-sans" style={{ color: lightAccentColor }}>
               Here's what you can expect from our team in the coming days
             </p>
           </CardHeader>
@@ -115,7 +110,7 @@ const OrderSuccess = () => {
                 1
               </div>
               <div>
-                <h3 className="font-semibold mb-2 text-lg" style={{ color: darkTextColor }}>{whatHappensNextSectionData?.EmailConfirmation?.title || 'Email Confirmation'}</h3>
+                <h3 className="font-sans mb-2 text-lg" style={{ color: darkTextColor }}>{whatHappensNextSectionData?.EmailConfirmation?.title || 'Email Confirmation'}</h3>
                 <p style={{ color: lightAccentColor }}>
                   {whatHappensNextSectionData?.EmailConfirmation?.description || 'We will send you a detailed confirmation email shortly with all your order details and next steps.'}
                 </p>
@@ -131,7 +126,7 @@ const OrderSuccess = () => {
                 2
               </div>
               <div>
-                <h3 className="font-semibold mb-2 text-lg" style={{ color: darkTextColor }}>{whatHappensNextSectionData?.PersonalConsultation?.title || 'Personal Consultation'}</h3>
+                <h3 className="font-sans mb-2 text-lg" style={{ color: darkTextColor }}>{whatHappensNextSectionData?.PersonalConsultation?.title || 'Personal Consultation'}</h3>
                 <p style={{ color: lightAccentColor }}>
                   {whatHappensNextSectionData?.PersonalConsultation?.description || 'Our dedicated events team will contact you within 24 hours to discuss delivery, setup logistics, and confirm your event details.'}
                 </p>
@@ -147,7 +142,7 @@ const OrderSuccess = () => {
                 3
               </div>
               <div>
-                <h3 className="font-semibold mb-2 text-lg" style={{ color: darkTextColor }}>{whatHappensNextSectionData?.DeliverySetup?.title || 'Delivery & Setup'}</h3>
+                <h3 className="font-sans mb-2 text-lg" style={{ color: darkTextColor }}>{whatHappensNextSectionData?.DeliverySetup?.title || 'Delivery & Setup'}</h3>
                 <p style={{ color: lightAccentColor }}>
                   {whatHappensNextSectionData?.DeliverySetup?.description || 'Your beautiful items will be delivered and set up on your specified date, ensuring everything is perfect for your celebration.'}
                 </p>
@@ -165,16 +160,16 @@ const OrderSuccess = () => {
           }}
         >
           <CardHeader>
-            <CardTitle className="text-xl font-semibold flex items-center gap-2" style={{ color: darkTextColor }}>
+            <CardTitle className="text-xl font-sans flex items-center gap-2" style={{ color: darkTextColor }}>
               <Phone className="h-5 w-5" style={{ color: primaryColor }} />
               Need Immediate Assistance?
             </CardTitle>
-            <p style={{ color: lightAccentColor }}>
+            <p  className='font-sans' style={{ color: lightAccentColor }}>
               Our customer service team is here to help with any questions or changes to your order.
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-sans">
               <Button 
                 onClick={()=>navigate('/contact')} 
                 variant="outline" 
@@ -200,7 +195,7 @@ const OrderSuccess = () => {
               </Button>
             </div>
             
-            <div className="text-center pt-4" style={{ borderTop: `1px dashed ${borderColor}` }}>
+            <div className="text-center pt-4 font-sans" style={{ borderTop: `1px dashed ${borderColor}` }}>
               <p className="text-sm mb-2" style={{ color: darkTextColor }}>
                 <strong>Customer Service Hours:</strong>
               </p>
@@ -220,11 +215,11 @@ const OrderSuccess = () => {
           }}
         >
           <CardContent className="p-6 text-center">
-            <h3 className="font-semibold mb-2" style={{ color: darkTextColor }}>Order Reference</h3>
-            <p className="text-3xl font-mono font-bold mb-2" style={{ color: primaryColor }}>
+            <h3 className="font-sans mb-2" style={{ color: darkTextColor }}>Order Reference</h3>
+            <p className="text-3xl  font-sans mb-2" style={{ color: primaryColor }}>
               #{orderReferenceId}
             </p>
-            <p className="text-sm" style={{ color: lightAccentColor }}>
+            <p className="text-sm font-sans" style={{ color: lightAccentColor }}>
               Please save this reference number for your records
             </p>
           </CardContent>
@@ -232,7 +227,7 @@ const OrderSuccess = () => {
 
         {/* Action Buttons - Uses primaryColor Accents */}
         <div className="text-center space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center font-sans">
             <Button 
               onClick={()=>navigate('/')} 
               size="lg" 
@@ -254,7 +249,7 @@ const OrderSuccess = () => {
               Browse More Products
             </Button>
           </div>
-          <p className="text-sm max-w-md mx-auto" style={{ color: lightAccentColor }}>
+          <p className="text-sm max-w-md mx-auto font-sans " style={{ color: lightAccentColor }}>
             Thank you for choosing Momentz Events. We look forward to making your event extraordinary!
           </p>
         </div>

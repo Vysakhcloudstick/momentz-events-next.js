@@ -43,11 +43,11 @@ const ContactForm = () => {
           </div>
           
           {/* Title - Themed Dark Text */}
-          <CardTitle className="text-3xl font-light mb-4" style={{ color: darkTextColor }}>
+          <CardTitle className="text-3xl font-sans mb-4" style={{ color: darkTextColor }}>
             Book Your Consultation
           </CardTitle>
           {/* Subtitle - Themed Light Accent Text */}
-          <p className="text-lg" style={{ color: lightAccentColor }}>
+          <p className="text-lg font-sans" style={{ color: lightAccentColor }}>
             Let's discuss your event and make it extraordinary
           </p>
         </CardHeader>
@@ -55,7 +55,7 @@ const ContactForm = () => {
           <form onSubmit={handleSubmit} className="space-y-8">
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <label className="text-sm font-medium uppercase tracking-wide" style={{ color: darkTextColor }}>
+                <label className="text-sm font-sans uppercase tracking-wide" style={{ color: darkTextColor }}>
                   Full Name *
                 </label>
                 <Input
@@ -75,7 +75,7 @@ const ContactForm = () => {
                 />
               </div>
               <div className="space-y-3">
-                <label className="text-sm font-medium uppercase tracking-wide" style={{ color: darkTextColor }}>
+                <label className="text-sm font-sans uppercase tracking-wide" style={{ color: darkTextColor }}>
                   Email Address *
                 </label>
                 <Input
@@ -99,7 +99,7 @@ const ContactForm = () => {
 
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <label className="text-sm font-medium uppercase tracking-wide" style={{ color: darkTextColor }}>
+                <label className="text-sm font-sans uppercase tracking-wide" style={{ color: darkTextColor }}>
                   Phone Number *
                 </label>
                 <Input
@@ -120,7 +120,7 @@ const ContactForm = () => {
                 />
               </div>
               <div className="space-y-3">
-                <label className="text-sm font-medium uppercase tracking-wide" style={{ color: darkTextColor }}>
+                <label className="text-sm font-sans uppercase tracking-wide" style={{ color: darkTextColor }}>
                   Event Type
                 </label>
                 <Input
@@ -142,7 +142,7 @@ const ContactForm = () => {
 
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <label className="text-sm font-medium uppercase tracking-wide" style={{ color: darkTextColor }}>
+                <label className="text-sm font-sans uppercase tracking-wide" style={{ color: darkTextColor }}>
                   Preferred Date *
                 </label>
                 <Popover>
@@ -177,7 +177,7 @@ const ContactForm = () => {
                 </Popover>
               </div>
               <div className="space-y-3">
-                <label className="text-sm font-medium uppercase tracking-wide" style={{ color: darkTextColor }}>
+                <label className="text-sm font-sans uppercase tracking-wide" style={{ color: darkTextColor }}>
                   Preferred Time
                 </label>
                 <div className="relative">
@@ -201,7 +201,7 @@ const ContactForm = () => {
             </div>
 
             <div className="space-y-3">
-              <label className="text-sm font-medium uppercase tracking-wide" style={{ color: darkTextColor }}>
+              <label className="text-sm font-sans uppercase tracking-wide" style={{ color: darkTextColor }}>
                 Tell Us About Your Vision
               </label>
               <Textarea
@@ -224,7 +224,7 @@ const ContactForm = () => {
             <div className="pt-4">
               <Button 
                 type="submit" 
-                className="w-full h-14 font-semibold text-white bg-[#BB9D77] text-lg transition-all duration-300 hover:shadow-xl rounded-lg"
+                className="w-full h-14 font-sans hover:bg-transparent hover:border border-[#BB9D77] hover:text-[#BB9D77] text-white bg-[#BB9D77] text-lg transition-all duration-300 hover:shadow-xl rounded-lg"
                
                
                 disabled={loading}

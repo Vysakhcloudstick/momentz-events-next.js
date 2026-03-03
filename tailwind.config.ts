@@ -99,7 +99,12 @@ export default {
                 // --- MARQUEE ANIMATION ---
                 marquee: 'marquee 30s linear infinite',
                 // -------------------------
-            }
+            },
+            fontFamily: {
+        premium: ['"Caveat"', 'cursive'],
+        playfair:['"Playfair Display"', 'serif'],
+        dancing:["Dancing Script", 'cursive']
+      },
         }
     },
     plugins: [

@@ -9,7 +9,6 @@ import { fetchcategories, fetchEventPictures, fetchEventVideos } from "@/redux/s
 import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
-// --- Theme Definition ---
 const Gallery = () => {
   const [activeTab, setActiveTab] = useState<'photos' | 'videos'>('photos');
   const [selectedMedia, setSelectedMedia] = useState<{ type: 'photo' | 'video', item: any, index: number } | null>(null);
@@ -20,12 +19,12 @@ const Gallery = () => {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
 
-  // 🎨 Compattō Theme Colors (RESTORED)
-  const primaryColor = '#BB9D77'; // Highlight/Button Color (Earthy Gold/Taupe)
-  const darkTextColor = '#3A332C'; // Main Text/Title (Dark Brown/Charcoal)
-  const lightAccentColor = '#8C8681'; // Secondary Text (Muted Gray/Stone)
-  const canvasColor = '#F5F2ED'; // Light Canvas/Background (Creamy Off-White)
-  const borderColor = '#E5E0DA'; // Subtle Border Color (Very Light Gray)
+  
+  const primaryColor = '#BB9D77'; 
+  const darkTextColor = '#3A332C'; 
+  const lightAccentColor = '#8C8681'; 
+  const canvasColor = '#F5F2ED'; 
+  const borderColor = '#E5E0DA'; 
 
 
   useEffect(() => {
@@ -86,11 +85,11 @@ const Gallery = () => {
       item: currentItems[newIndex],
       index: newIndex
     });
-    // Reset playing state when navigating
+ 
     setIsVideoPlaying(false);
   };
 
-  // Helper function for elegant badges
+
   const ThemedBadge = ({ children, className }: { children: React.ReactNode, className?: string }) => (
     <Badge
       className={cn(
@@ -103,26 +102,25 @@ const Gallery = () => {
     </Badge>
   );
 
-  // --- Component Structure ---
+
   return (
     <div className="min-h-screen" style={{ backgroundColor: canvasColor }}>
 
-      {/* --- START OF HEADER/HERO SECTION --- */}
+      
       <header
         className="pt-24 md:pt-32 pb-16 md:pb-24 border-b"
         style={{ borderColor: borderColor, backgroundColor: 'white' }}
       >
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center">
-            <h1 className="text-6xl md:text-8xl font-extralight tracking-tight leading-tight mb-4" style={{ color: darkTextColor }}>
-              <span className="font-medium" style={{ color: primaryColor }}>Visual</span> Portfolio
+            <h1 className="text-6xl md:text-8xl font-dancing tracking-tight leading-tight mb-4" style={{ color: darkTextColor }}>
+              <span className="font-sans" style={{ color: primaryColor }}>Visual</span> Portfolio
             </h1>
-            <p className="text-lg md:text-xl max-w-3xl mx-auto leading-relaxed font-light mb-12" style={{ color: lightAccentColor }}>
+            <p className="text-lg md:text-xl max-w-3xl mx-auto leading-relaxed font-sans mb-12" style={{ color: lightAccentColor }}>
               A curated collection of impactful moments, captured across our most prestigious events.
             </p>
           </div>
 
-          {/* Category Filter Box - Clean and Simple */}
           <div
             className="flex flex-wrap justify-center gap-2 p-3 rounded-xl shadow-lg mx-auto max-w-4xl"
             style={{ backgroundColor: canvasColor, border: `1px solid ${borderColor}` }}
@@ -150,10 +148,10 @@ const Gallery = () => {
         </div>
       </header>
 
-      {/* Content Section */}
+     
       <section className="py-16 md:py-20">
         <div className="max-w-7xl mx-auto px-6">
-          {/* Tab Navigation - Minimalist */}
+         
           <div className="flex justify-center mb-16">
             <div className={`flex border-b`} style={{ borderColor: borderColor }}>
               <button
@@ -161,7 +159,7 @@ const Gallery = () => {
                 className={cn(
                   `flex items-center gap-2 px-8 py-3 text-lg font-medium transition-all duration-200 border-b-2 text-nowrap`,
                   activeTab === 'photos'
-                    ? 'border-transparent' // Will be overridden by style
+                    ? 'border-transparent' 
                     : 'border-transparent'
                 )}
                 style={{
@@ -176,7 +174,7 @@ const Gallery = () => {
                 className={cn(
                   `flex items-center gap-2 px-8 py-3 text-lg font-medium transition-all duration-200 border-b-2 text-nowrap`,
                   activeTab === 'videos'
-                    ? 'border-transparent' // Will be overridden by style
+                    ? 'border-transparent'
                     : 'border-transparent'
                 )}
                 style={{
@@ -189,7 +187,6 @@ const Gallery = () => {
             </div>
           </div>
 
-          {/* Photos Grid - High-Impact Masonry/Pinterest-style layout */}
           {activeTab === 'photos' && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
               {filteredEventPictures?.map((photo) => (
@@ -202,10 +199,9 @@ const Gallery = () => {
                     className="overflow-hidden p-0 border rounded-xl hover:shadow-xl transition-all duration-300"
                     style={{ borderColor: borderColor, backgroundColor: "white" }}
                   >
-                    {/* fixed-height image box so all cards align */}
                     <div className="w-full h-56 sm:h-64 md:h-72 lg:h-60 relative overflow-hidden">
                       <img
-                        src={`https://stapi.abhilashca.site${photo.image.url}`}
+                        src={`https://strapi.momentzevents.com.au${photo.image.url}`}
                         alt={photo.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 block"
                         loading="lazy"
@@ -213,15 +209,15 @@ const Gallery = () => {
                       />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                         <div className="w-full flex items-center justify-between gap-2">
-                          <h3 className="text-white text-sm font-semibold line-clamp-2 truncate">
+                          <h3 className="text-white text-sm font-sans line-clamp-2 truncate">
                             {photo.title}
                           </h3>
-                          <Button
+                          {/* <Button
                             size="icon"
                             className="h-8 w-8 bg-white/30 backdrop-blur-sm hover:bg-white/50 text-white rounded-full"
                           >
                             <Heart className="h-4 w-4" style={{ color: primaryColor }} />
-                          </Button>
+                          </Button> */}
                         </div>
                       </div>
                     </div>
@@ -233,7 +229,6 @@ const Gallery = () => {
 
           )}
 
-          {/* Videos Grid - Traditional layout with cleaner cards */}
           {activeTab === 'videos' && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filtertedEventVideo?.map((video) => (
@@ -245,12 +240,11 @@ const Gallery = () => {
                 >
                   <div className="relative overflow-hidden">
                     <img
-                      src={`https://stapi.abhilashca.site${video.thumbnail.url}`}
+                      src={`https://strapi.momentzevents.com.au${video.thumbnail.url}`}
                       alt={video.title}
                       className="w-full h-56 object-cover group-hover:scale-[1.02] transition-transform duration-500"
                     />
 
-                    {/* Play Button Overlay */}
                     <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition-all duration-300">
                       <div className="bg-white/90 rounded-full p-3 transition-transform duration-300 group-hover:scale-110">
                         <Play className="h-6 w-6 fill-white" style={{ color: primaryColor }} />
@@ -263,12 +257,11 @@ const Gallery = () => {
                       </Badge>
                     </div>
                   </div>
-                  {/* Card Body - Under the image */}
                   <div className="p-4">
                     <ThemedBadge className="mb-2 bg-white/90">
                       {video.category}
                     </ThemedBadge>
-                    <h3 className="font-semibold text-lg line-clamp-2" style={{ color: darkTextColor }}>
+                    <h3 className="font-sans text-lg line-clamp-2" style={{ color: darkTextColor }}>
                       {video.title}
                     </h3>
                     <p className="text-sm mt-1" style={{ color: lightAccentColor }}>
@@ -282,12 +275,10 @@ const Gallery = () => {
         </div>
       </section>
 
-      {/* Media Modal - Cinematic Dark View (Kept dark for media focus) */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-7xl w-full h-[95vh] p-0 bg-black/95 border-none object-contain">
           <div className="relative w-full h-full flex items-center justify-center">
 
-            {/* Navigation & Close Buttons - Themed Primary Color */}
             <Button
               variant="ghost"
               size="icon"
@@ -327,27 +318,26 @@ const Gallery = () => {
                 {selectedMedia.type === 'photo' ? (
                   <div className="relative max-w-full max-h-full flex items-center justify-center">
                     <img
-                      src={`https://stapi.abhilashca.site${selectedMedia.item.image.url}`}
+                      src={`https://strapi.momentzevents.com.au${selectedMedia.item.image.url}`}
                       alt={selectedMedia.item.title}
                       className="max-h-[85vh] max-w-full object-contain shadow-2xl rounded-lg"
                     />
 
-                    {/* Image Info Bar - Minimalist Bottom */}
                     <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/60 backdrop-blur-sm">
                       <div className="flex items-center justify-between text-white">
                         <div>
                           <Badge className="mb-1 bg-white/20 text-white border-none text-xs">
                             {selectedMedia.item.category}
                           </Badge>
-                          <h3 className="text-xl font-semibold">{selectedMedia.item.title}</h3>
+                          <h3 className="text-xl font-sans">{selectedMedia.item.title}</h3>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
+                          {/* <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
                             <Heart className="h-5 w-5" style={{ color: primaryColor }} />
                           </Button>
                           <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
                             <Share2 className="h-5 w-5" style={{ color: primaryColor }} />
-                          </Button>
+                          </Button> */}
                           {/* <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
                             <Download className="h-5 w-5" style={{ color: primaryColor }} />
                           </Button> */}
@@ -357,7 +347,6 @@ const Gallery = () => {
                   </div>
                 ) : (
 
-                  // Video Player
                   <div
                     className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-lg shadow-2xl"
                   >
@@ -365,8 +354,8 @@ const Gallery = () => {
                       controls
                       autoPlay
                       className="w-auto max-h-[90vh] object-fit rounded-lg"
-                      poster={`https://stapi.abhilashca.site${selectedMedia.item.thumbnail.url}`}
-                      src={`https://stapi.abhilashca.site${selectedMedia.item.video.url}`}
+                      // poster={`https://strapi.momentzevents.com.au${selectedMedia.item.thumbnail.url}`}
+                      src={`https://strapi.momentzevents.com.au${selectedMedia.item.video.url}`}
                       onPlay={() => setIsVideoPlaying(true)}
                       onPause={() => setIsVideoPlaying(false)}
                       onEnded={() => setIsVideoPlaying(false)}
@@ -374,7 +363,6 @@ const Gallery = () => {
                       Your browser does not support the video tag.
                     </video>
 
-                    {/* Play Button Overlay (Less intrusive, visible only when paused/stopped) */}
                     {!isVideoPlaying && (
                       <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/20 transition-opacity duration-500">
                         <div className="bg-white/90 rounded-full p-6 transition-colors duration-300 hover:bg-white/100">
@@ -383,21 +371,20 @@ const Gallery = () => {
                       </div>
                     )}
 
-                    {/* Video Info Bar */}
                     <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/60 backdrop-blur-sm z-20">
                       <div className="flex items-center justify-between text-white">
                         <div>
                           <Badge className="mb-1 bg-white/20 text-white border-none text-xs">
                             {selectedMedia.item.category}
                           </Badge>
-                          <h3 className="text-xl font-semibold">{selectedMedia.item.title}</h3>
+                          <h3 className="text-xl font-sans">{selectedMedia.item.title}</h3>
                           <div className="flex items-center gap-4 text-white/80 text-sm">
                             <span>{selectedMedia.item.duration}</span>
                             <span>{selectedMedia.item.views.toLocaleString()} views</span>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
+                          {/* <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
                             <Heart className="h-5 w-5" style={{ color: primaryColor }} />
                           </Button>
                           <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
@@ -405,7 +392,7 @@ const Gallery = () => {
                           </Button>
                           <Button size="icon" variant="ghost" className="text-white hover:bg-white/20">
                             <Download className="h-5 w-5" style={{ color: primaryColor }} />
-                          </Button>
+                          </Button> */}
                         </div>
                       </div>
                     </div>
@@ -417,19 +404,18 @@ const Gallery = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Call to Action - Clean Footer */}
       <section className="py-20 border-t" style={{ backgroundColor: 'white', borderColor: borderColor }}>
         <div className="max-w-4xl mx-auto text-center px-6">
-          <h2 className="text-3xl md:text-4xl font-light mb-6" style={{ color: darkTextColor }}>
-            Ready to <span className="font-medium" style={{ color: primaryColor }}>Capture Your Story?</span>
+          <h2 className="text-3xl md:text-4xl font-dancing mb-6" style={{ color: darkTextColor }}>
+            Ready to <span className="font-dancing" style={{ color: darkTextColor }}>Capture Your Story?</span>
           </h2>
-          <p className="text-lg mb-8 max-w-2xl mx-auto" style={{ color: lightAccentColor }}>
+          <p className="text-lg mb-8 max-w-2xl mx-auto font-sans" style={{ color: lightAccentColor }}>
             Our passion is turning moments into lasting, vivid memories. Contact us to discuss your photography and videography vision.
           </p>
           <Button
             onClick={() => navigate('/contact')}
             size="lg"
-            className="text-white px-10 h-14 text-base font-semibold transition-all duration-300 rounded-lg shadow-lg"
+            className="text-white px-10 h-14 text-base font-sans transition-all duration-300 rounded-lg shadow-lg"
             style={{ backgroundColor: primaryColor, boxShadow: `0 8px 15px -3px ${primaryColor}40` }}
           >
             Inquire Now

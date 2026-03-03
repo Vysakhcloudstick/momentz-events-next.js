@@ -94,9 +94,9 @@ const handleCheckout = async () => {
             {/* Icon color changed to lightAccentColor */}
             <ShoppingBag className="h-24 w-24 mx-auto mb-6" style={{ color: lightAccentColor }} />
             {/* Text color changed to darkTextColor */}
-            <h1 className="text-3xl font-bold mb-4" style={{ color: darkTextColor }}>Your Cart is Empty</h1>
+            <h1 className="text-3xl font-sans mb-4" style={{ color: darkTextColor }}>Your Cart is Empty</h1>
             {/* Text color changed to lightAccentColor */}
-            <p className="mb-8 max-w-md mx-auto" style={{ color: lightAccentColor }}>
+            <p className="mb-8 max-w-lg mx-auto font-sans" style={{ color: lightAccentColor }}>
               Looks like you haven't added any items to your cart yet. Browse our products and find something perfect for your event.
             </p>
            
@@ -124,7 +124,7 @@ const handleCheckout = async () => {
         <div className="flex items-center justify-between mb-8">
           <div>
             {/* Text color changed to darkTextColor */}
-            <h1 className="text-lg sm:text-3xl font-bold mb-2" style={{ color: darkTextColor }}>Shopping Cart</h1>
+            <h1 className="text-lg sm:text-3xl font-sans mb-2" style={{ color: darkTextColor }}>Shopping Cart</h1>
             {/* Text color changed to lightAccentColor */}
             <p className="text-xs sm:text-md" style={{ color: lightAccentColor }}>
               {cartData?.length} {cartData?.length === 1 ? 'item' : 'items'} in your cart
@@ -166,7 +166,7 @@ const handleCheckout = async () => {
                     {/* Product Image */}
                     <div className="w-24 h-24 rounded-lg overflow-hidden flex-shrink-0" style={{ backgroundColor: canvasColor }}>
                       <img
-                        src={`https://stapi.abhilashca.site${item?.image?.url}`}
+                        src={`https://strapi.momentzevents.com.au${item?.image?.url}`}
                         alt={item.title}
                         className="w-full h-full object-cover"
                       />
@@ -189,7 +189,7 @@ const handleCheckout = async () => {
                             {item.category}
                           </Badge>
                           {/* Text color changed to darkTextColor */}
-                          <h3 className="text-lg font-semibold" style={{ color: darkTextColor }}>{item.title}</h3>
+                          <h3 className="text-lg font-sans" style={{ color: darkTextColor }}>{item.title}</h3>
                           {/* Text color changed to lightAccentColor */}
                           <p style={{ color: lightAccentColor }}>${item.price}/day</p>
                         </div>
@@ -277,7 +277,7 @@ const handleCheckout = async () => {
                         {/* Item Total */}
                         <div className="ml-auto">
                           {/* Total price styled with primaryColor */}
-                          <p className="text-lg font-bold" style={{ color: primaryColor }}>
+                          <p className="text-lg font-sans" style={{ color: primaryColor }}>
                             ${(item.price * item.quantity * item.rentalDays).toFixed(2)}
                           </p>
                           <p className="text-xs" style={{ color: lightAccentColor }}>
@@ -321,7 +321,7 @@ const handleCheckout = async () => {
             >
               <CardHeader>
                 {/* Title color changed to darkTextColor */}
-                <CardTitle className="text-xl font-semibold" style={{ color: darkTextColor }}>Order Summary</CardTitle>
+                <CardTitle className="text-xl font-sans" style={{ color: darkTextColor }}>Order Summary</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
@@ -331,10 +331,10 @@ const handleCheckout = async () => {
                     <span>${subtotal.toFixed(2)}</span>
                   </div>
                   {/* Text color changed to lightAccentColor */}
-                  <div className="flex justify-between" style={{ color: lightAccentColor }}>
+                  {/* <div className="flex justify-between" style={{ color: lightAccentColor }}>
                     <span>Delivery</span>
-                    <span style={{ color: primaryColor }}>Free</span> {/* Free highlight */}
-                  </div>
+                    <span style={{ color: primaryColor }}>Free</span> 
+                  </div> */}
                   {/* Text color changed to lightAccentColor */}
                   <div className="flex justify-between" style={{ color: lightAccentColor }}>
                     <span>Insurance</span>
@@ -342,7 +342,7 @@ const handleCheckout = async () => {
                   </div>
                   <div className="pt-2" style={{ borderTop: `1px solid ${borderColor}` }}>
                     {/* Total styled with darkTextColor */}
-                    <div className="flex justify-between text-lg font-bold" style={{ color: darkTextColor }}>
+                    <div className="flex justify-between text-lg font-sans" style={{ color: darkTextColor }}>
                       <span>Total</span>
                       <span>${subtotal.toFixed(2)}</span>
                     </div>
@@ -353,7 +353,7 @@ const handleCheckout = async () => {
                 <Button
                   onClick={handleCheckout}
                   disabled={isCheckingOut}
-                  className="w-full text-white h-12 text-lg hover:opacity-90"
+                  className="w-full text-white h-12 text-lg hover:opacity-90 font-sans"
                   style={{ backgroundColor: primaryColor }}
                 >
                   {isCheckingOut ? (
@@ -367,23 +367,23 @@ const handleCheckout = async () => {
                 </Button>
 
                 {/* Service Features */}
-                <div className="grid grid-cols-3 gap-2 pt-4" style={{ borderTop: `1px solid ${borderColor}` }}>
+                {/* <div className="grid grid-cols-3 gap-2 pt-4" style={{ borderTop: `1px solid ${borderColor}` }}>
                   <div className="text-center">
-                    {/* Icons styled with primaryColor */}
+               
                     <Truck className="h-5 w-5 mx-auto mb-1" style={{ color: primaryColor }} />
                     <p className="text-xs" style={{ color: lightAccentColor }}>Free Delivery</p>
                   </div>
                   <div className="text-center">
-                    {/* Icons styled with primaryColor */}
+                  
                     <Shield className="h-5 w-5 mx-auto mb-1" style={{ color: primaryColor }} />
                     <p className="text-xs" style={{ color: lightAccentColor }}>Insured</p>
                   </div>
                   <div className="text-center">
-                    {/* Icons styled with primaryColor */}
+                   
                     <Calendar className="h-5 w-5 mx-auto mb-1" style={{ color: primaryColor }} />
                     <p className="text-xs" style={{ color: lightAccentColor }}>Flexible</p>
                   </div>
-                </div>
+                </div> */}
 
                 {/* Contact Info */}
                 <div className="rounded-lg p-4 text-center" style={{ backgroundColor: canvasColor }}>

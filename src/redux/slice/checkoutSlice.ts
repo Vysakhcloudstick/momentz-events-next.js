@@ -65,7 +65,7 @@ export const addCheckoutData = createAsyncThunk(
     "addCheckoutData",
     async (payload, { rejectWithValue }) => {
         try {
-            const resposne = await axios.post('https://stapi.abhilashca.site/api/checkouts', payload)
+            const resposne = await axios.post('https://strapi.momentzevents.com.au/api/checkouts', payload)
             return resposne.data.data
         }
         catch (error: any) {
@@ -73,6 +73,22 @@ export const addCheckoutData = createAsyncThunk(
         }
     }
 
+)
+
+
+
+export const generateCheckoutMail = createAsyncThunk(
+    "generate/checkout-mail",
+    async(payload,{rejectWithValue})=>{
+        try{
+    const response = await axios.post('https://strapi.momentzevents.com.au/api/checkout-email/send',payload)
+    return response.data.data
+        }
+        catch(error:any){
+            return rejectWithValue("error in generating checkout mail")
+
+        }
+    }
 )
 
 
@@ -93,6 +109,18 @@ const checkoutSlice = createSlice({
             .addCase(addCheckoutData.rejected, (state) => {
                 state.status = 'failed',
                     state.error = 'error in api call'
+            })
+            .addCase(generateCheckoutMail.pending,(state) =>{
+                state.status='loading',
+                state.error=null
+            })
+            .addCase(generateCheckoutMail.fulfilled,(state)=>{
+                state.status='succeeded',
+                state.error=null
+            })
+            .addCase(generateCheckoutMail.rejected,(state)=>{
+                state.status='failed',
+                state.error='error in api call'
             })
     }
 

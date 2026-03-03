@@ -11,6 +11,19 @@ interface formPayload {
     preferredTime: string,
     message: string,
 }
+export interface MailPayload {
+  name: string;
+  email: string;
+  phone: string;
+  eventType: string;
+  preferredDate: string;
+  preferredTime: string;
+  message: string;
+  image: string;
+  companyEmail: string;
+  companyPhone: string;
+  companyAddress: string;
+}
 
 interface contactInfo {
     id?: number
@@ -20,16 +33,16 @@ interface contactInfo {
 
 }
 
-interface contactFloatingLabels{
-    id?:number,
-    visitUs:string,
-    CallUs:string,
-    EmailUs:string
+interface contactFloatingLabels {
+    id?: number,
+    visitUs: string,
+    CallUs: string,
+    EmailUs: string
 }
 
 interface formState {
     contactData: formPayload[],
-    contactFloatingLabelsData:contactFloatingLabels |null,
+    contactFloatingLabelsData: contactFloatingLabels | null,
     contactInfoData: contactInfo | null,
     status: "idle" | "loading" | "succeeded" | "failed"
     error: string | null
@@ -37,7 +50,7 @@ interface formState {
 
 const initialState: formState = {
     contactData: [],
-    contactFloatingLabelsData:null,
+    contactFloatingLabelsData: null,
     contactInfoData: null,
     status: "idle",
     error: null,
@@ -48,7 +61,7 @@ export const addContactForm = createAsyncThunk(
     "contactForm",
     async (payload, { rejectWithValue }) => {
         try {
-            const response = await axios.post('https://stapi.abhilashca.site/api/contactforms', payload)
+            const response = await axios.post('https://strapi.momentzevents.com.au/api/contactforms', payload)
             return response.data.data
         }
         catch (error: any) {
@@ -64,8 +77,8 @@ export const fetchContactInfo = createAsyncThunk(
     "fetchContactInfo",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://stapi.abhilashca.site/api/contact-cards`)
-            console.log("repsonse",response.data.data)
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/contact-cards`)
+            console.log("repsonse", response.data.data)
             return response.data.data
         }
         catch (error: any) {
@@ -81,8 +94,8 @@ export const fetchContactFloatingLabels = createAsyncThunk(
     "fetchContactlabels",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://stapi.abhilashca.site/api/conatct-floating-labels`)
-            console.log("repsonse",response.data.data)
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/conatct-floating-labels`)
+            console.log("repsonse", response.data.data)
             return response.data.data
         }
         catch (error: any) {
@@ -92,6 +105,20 @@ export const fetchContactFloatingLabels = createAsyncThunk(
     }
 
 )
+
+
+
+export const generateMail = createAsyncThunk(
+    "send-Mails",
+    async (payload:MailPayload, { rejectWithValue }) => {
+        try {
+            const response = await axios.post('https://strapi.momentzevents.com.au/api/email',payload)
+            return response.data.data
+        } catch (error: any) {
+
+            return rejectWithValue("error in sending mail")
+        }
+    })
 
 
 const contactFormSlice = createSlice({
@@ -111,7 +138,7 @@ const contactFormSlice = createSlice({
             state.status = "failed",
                 state.error = "error in api calling"
         })
-         builder.addCase(fetchContactInfo.pending, (state) => {
+        builder.addCase(fetchContactInfo.pending, (state) => {
             state.status = 'loading',
                 state.error = null
         })
@@ -123,7 +150,7 @@ const contactFormSlice = createSlice({
             state.status = "failed",
                 state.error = "error in api calling"
         })
-         builder.addCase(fetchContactFloatingLabels.pending, (state) => {
+        builder.addCase(fetchContactFloatingLabels.pending, (state) => {
             state.status = 'loading',
                 state.error = null
         })
@@ -134,6 +161,18 @@ const contactFormSlice = createSlice({
         builder.addCase(fetchContactFloatingLabels.rejected, (state) => {
             state.status = "failed",
                 state.error = "error in api calling"
+        })
+        builder.addCase(generateMail.pending,(state)=>{
+            state.status='loading'
+            state.error=null
+        })
+        builder.addCase(generateMail.fulfilled, (state,action)=>{
+            state.status='succeeded'
+            state.error=null
+        })
+        builder.addCase(generateMail.rejected,(state)=>{
+            state.status='failed',
+            state.error='error in api calling'
         })
     }
 })

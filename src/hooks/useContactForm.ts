@@ -1,11 +1,10 @@
-import { fetchContactInfo } from './../redux/slice/contactSlice';
+import { fetchContactInfo, generateMail } from './../redux/slice/contactSlice';
 import { useState, useCallback, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { addContactForm } from "@/redux/slice/contactSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks"; 
-import emailjs from '@emailjs/browser';
-import type { EmailJSResponseStatus } from '@emailjs/browser';
 import { fetchLogo } from '@/redux/slice/logoSlice';
+
 
 interface ContactInfoData {
     companyEmail: string;
@@ -129,55 +128,42 @@ export const useContactForm = () => {
     }
 
     try {
-      const logoUrl = `https://stapi.abhilashca.site${logoImage?.logo?.url}`;
-      const base64Logo: any = await convertImageUrlToBase64(logoUrl);
 
-      const emailParams = {
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        eventType: formData.eventType,
-        preferredDate: finalPreferredDate, 
-        preferredTime: formData.preferredTime, 
-        message: formData.message,
-        image: base64Logo,
-        companyEmail: contactInfoData?.Email || 'N/A',
-        companyPhone: contactInfoData?.CallUs || 'N/A',
-        companyAddress: contactInfoData?.AddressCard || 'N/A'
-      };
+  const logoUrl = `https://strapi.momentzevents.com.au${logoImage?.logo?.url}`;
+  const base64Logo: any = await convertImageUrlToBase64(logoUrl);
 
+  const emailPayload = {
+    name: formData.name,
+    email: formData.email,
+    phone: formData.phone,
+    eventType: formData.eventType,
+    preferredDate: finalPreferredDate,
+    preferredTime: formData.preferredTime,
+    message: formData.message,
+    image: base64Logo,
+    companyEmail: contactInfoData?.Email || "N/A",
+    companyPhone: String(contactInfoData?.CallUs || "N/A"),
+    companyAddress: contactInfoData?.AddressCard || "N/A",
+  };
 
-      console.log("emailParams",emailParams)
+  const emailAction = await dispatch(generateMail(emailPayload));
 
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID!,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID!,
-        emailParams,
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      ) as EmailJSResponseStatus;
+  if (!generateMail.fulfilled.match(emailAction)) {
+    throw new Error("Email dispatch to backend failed");
+  }
 
-      const userConfirmationTemplateId = import.meta.env.VITE_EMAILJS_USER_CONFIRMATION_TEMPLATE_ID;
+  toast({
+    title: "Contact Request Sent",
+    description: "We'll contact you within 24 hours.",
+  });
+} catch (err) {
+  toast({
+    title: "Email Sending Failed",
+    description: "Your request was saved, but email failed.",
+    variant: "destructive",
+  });
+}
 
-      // if (userConfirmationTemplateId) {
-      //   await emailjs.send(
-      //     import.meta.env.VITE_EMAILJS_SERVICE_ID!,
-      //     userConfirmationTemplateId,
-      //     emailParams,
-      //     import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      //   ) as EmailJSResponseStatus;
-      // }
-      
-      toast({
-        title: "Contact Request Sent",
-        description: "We'll contact you within 24 hours to confirm your booking."
-      });
-    } catch (emailError) {
-      toast({
-        title: "Email Notification Failed",
-        description: "Your request was saved, but the email notification failed to send.",
-        variant: "destructive"
-      });
-    }
 
     setFormData({
       name: "",

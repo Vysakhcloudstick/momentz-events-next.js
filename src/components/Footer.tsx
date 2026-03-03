@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin, Facebook, Instagram, Twitter, Calendar, Heart } from "lucide-react";
-import momentzLogo from "@/assets/momentz-logo.png";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useEffect } from "react";
 import { fetchCopyRightUrl, fetchFooterAddressDetails, fetchFooterBusinessHour, fetchFooterContent, fetchServiceLinks } from "@/redux/slice/footerSlice";
@@ -22,19 +21,17 @@ const Footer = () => {
   }, [dispatch])
 
   const { footerData, serviceLinks, footerAddressData, footerbusinessHourData, footercopyRightUrlData } = useAppSelector((state) => state.footer)
-  const{logoImage}=useAppSelector((state)=>state.logo)
+  const { logoImage } = useAppSelector((state) => state.logo)
 
   console.log("footerData", footerAddressData)
   return (
     <footer className="bg-slate-900 text-white">
-      {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Company Info */}
           <div className="space-y-4">
             <Link to="/" className="inline-block">
               <img
-                src={`https://stapi.abhilashca.site${logoImage?.logo?.url}`}
+                src={`https://strapi.momentzevents.com.au${logoImage?.logo?.url}`}
                 alt="Momentz Events"
                 className="h-8 w-auto brightness-0 invert"
               />
@@ -67,9 +64,8 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Quick Links */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-white">Quick Links</h3>
+            <h3 className="text-lg font-sans text-white">Quick Links</h3>
             <ul className="space-y-2">
               <li>
                 <Link
@@ -98,46 +94,44 @@ const Footer = () => {
                   Contact Us
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <a
                   href="#"
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
                 >
                   About Us
                 </a>
-              </li>
-              <li>
+              </li> */}
+              {/* <li>
                 <a
                   href="#"
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
                 >
                   Testimonials
                 </a>
-              </li>
+              </li> */}
             </ul>
           </div>
 
-          {/* Services */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-white">Our Services</h3>
+            <h3 className="text-lg font-sans text-white">Our Services</h3>
             <ul className="space-y-2">
               {serviceLinks?.map((service) => (
-                <li key={service.id}  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm ">      
-                   <Link to={'/gallery'}> {service.ourServices}</Link>
+                <li key={service.id} className="text-slate-300 hover:text-white transition-colors duration-200 text-sm ">
+                  <Link to={'/gallery'}> {service.ourServices}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Contact Info */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-white">Get in Touch</h3>
+            <h3 className="text-lg font-sans text-white">Get in Touch</h3>
             <div className="space-y-3">
               <div className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                 <div className="text-slate-300">
                   <p className="text-sm whitespace-pre-line">{footerAddressData?.address}</p>
-                 
+
                 </div>
               </div>
               <div className="flex items-center space-x-3">
@@ -152,7 +146,7 @@ const Footer = () => {
               <div className="flex items-center space-x-3">
                 <Mail className="h-5 w-5 text-primary flex-shrink-0" />
                 <a
-                  href="mailto:info@momentzevents.com"
+                  href="mailto:info@momentzevents.com.au"
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
                 >
                   {footerAddressData?.Email}
@@ -160,25 +154,24 @@ const Footer = () => {
               </div>
             </div>
             <div className="pt-2">
-              <p className="text-slate-400 text-xs">
+              <p className="text-slate-400 text-xs font-sans">
                 Business Hours:
               </p>
               <p className="text-slate-300 text-sm whitespace-pre-line">
-               {footerbusinessHourData?.businessHour}
+                {footerbusinessHourData?.businessHour}
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div className="border-t border-slate-800">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <div className="text-slate-400 text-sm text-center md:text-left">
-              <p>&copy;{footercopyRightUrlData?.copyRightUrl}</p>
-            </div>
-            <div className="flex flex-wrap justify-center md:justify-end space-x-6 text-sm">
+      <div className="border-t border-slate-800 text-center">
+        <div className="max-w-7xl mx-auto px-6 py-6 ">
+
+          <div className="text-slate-400 text-sm text-center  ">
+            <p>&copy;{footercopyRightUrlData?.copyRightUrl}</p>
+          </div>
+          {/* <div className="flex flex-wrap justify-center md:justify-end space-x-6 text-sm">
               <a
                 href="#"
                 className="text-slate-400 hover:text-white transition-colors duration-200"
@@ -197,10 +190,12 @@ const Footer = () => {
               >
                 Cookie Policy
               </a>
-            </div>
-          </div>
+            </div> */}
         </div>
+
       </div>
+
+
     </footer>
   );
 };

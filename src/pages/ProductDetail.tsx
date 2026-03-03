@@ -27,8 +27,10 @@ import {
   ChevronRight,
   Home,
   CheckCircle,
-  Maximize, // Added Maximize icon for the "View in Inches" button
-  RotateCw, // Added Rotate icon
+  Users,
+  Sparkles,
+  ShieldCheck,
+
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCart } from "@/contexts/CartContext";
@@ -37,16 +39,15 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { addToCart, fetchCartItems, updateCartItemQuantity } from "@/redux/slice/CartSlice";
 import { useToast } from "@/components/ui/use-toast";
 
-// 🎨 COMPATTÒ THEME MAPPING
-const PRIMARY = 'bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white'; // Primary/Button Color
-const PRIMARY_TEXT = 'text-[#BB9D77]'; // Text color for primary
-const PRIMARY_BORDER = 'border-[#BB9D77]'; // Border color for primary
-const PRIMARY_BG_LIGHT = 'bg-[#BB9D77]/10'; // Light background tint for primary
-const DARK_TEXT = 'text-[#3A332C]'; // Main Text/Title Color (was text-slate-900/700/800)
-const LIGHT_ACCENT_TEXT = 'text-[#8C8681]'; // Secondary Text/Subtle Text (was text-slate-500/600)
-const CANVAS_BG = 'bg-[#F5F2ED]'; // Light Canvas/Background (was bg-slate-50)
-const CARD_BG = 'bg-[#FFFFFF]'; // Card Background
-const BORDER_COLOR = 'border-[#E5E0DA]'; // Subtle Border Color (was border-slate-100/200)
+const PRIMARY = 'bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white';
+const PRIMARY_TEXT = 'text-[#BB9D77]';
+const PRIMARY_BORDER = 'border-[#BB9D77]';
+const PRIMARY_BG_LIGHT = 'bg-[#BB9D77]/10';
+const DARK_TEXT = 'text-[#3A332C]';
+const LIGHT_ACCENT_TEXT = 'text-[#8C8681]';
+const CANVAS_BG = 'bg-[#F5F2ED]';
+const CARD_BG = 'bg-[#FFFFFF]';
+const BORDER_COLOR = 'border-[#E5E0DA]';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -76,7 +77,6 @@ const ProductDetail = () => {
     getCartItems()
   }, [dispatch])
 
-  // Find the product by ID
   const product = productData?.find(p => p.id === Number(id))
 
 
@@ -123,7 +123,6 @@ const ProductDetail = () => {
         await dispatch(updateCartItemQuantity({ id: exisitingCartItem.id, item: newTotalQuantity }));
         getCartItems()
 
-        // Use Dialog instead of alert
         setSuccessMessage(`Updated quantity to ${newTotalQuantity} for ${product.title} in your cart!`);
         setIsSuccessDialogOpen(true);
 
@@ -139,7 +138,6 @@ const ProductDetail = () => {
         await dispatch(addToCart(createPayload));
 
 
-        // Use Dialog instead of alert
         setSuccessMessage(`Added ${quantity} ${product.title} to your cart successfully!`);
         setIsSuccessDialogOpen(true);
       }
@@ -168,7 +166,6 @@ const ProductDetail = () => {
 
   const totalPrice = product?.price * quantity;
 
-  // New handler for rotation simulation
 
 
   return (
@@ -177,8 +174,8 @@ const ProductDetail = () => {
         <DialogContent className={`sm:max-w-[425px] ${CANVAS_BG}`}>
           <DialogHeader className="flex items-center text-center pt-4">
             <CheckCircle className="h-8 w-8 text-green-500 mb-2" />
-            <DialogTitle className={`text-2xl font-bold ${PRIMARY_TEXT}`}>Success!</DialogTitle>
-            <DialogDescription className={`text-base text-center ${LIGHT_ACCENT_TEXT}`}>
+            <DialogTitle className={`text-2xl font-sans ${PRIMARY_TEXT}`}>Success!</DialogTitle>
+            <DialogDescription className={`text-base text-center font-sans ${LIGHT_ACCENT_TEXT}`}>
               {successMessage}
             </DialogDescription>
           </DialogHeader>
@@ -206,12 +203,12 @@ const ProductDetail = () => {
               className={`flex items-center ${LIGHT_ACCENT_TEXT} hover:${PRIMARY_TEXT} transition-colors duration-200 group`}
             >
               <Home className="h-4 w-4 mr-1 group-hover:scale-110 transition-transform duration-200" />
-              <span className="font-medium">Home</span>
+              <span className="font-sans">Home</span>
             </Link>
             <ChevronRight className={`h-4 w-4 ${LIGHT_ACCENT_TEXT}`} />
             <Link
               to="/hire"
-              className={`${LIGHT_ACCENT_TEXT} hover:${PRIMARY_TEXT} transition-colors duration-200 font-medium hover:underline decoration-primary decoration-2 underline-offset-4`}
+              className={`${LIGHT_ACCENT_TEXT} hover:${PRIMARY_TEXT} transition-colors duration-200 font-sans hover:underline decoration-primary decoration-2 underline-offset-4`}
             >
               Hire
             </Link>
@@ -220,53 +217,53 @@ const ProductDetail = () => {
                 {product?.category}
             </span> */}
             <ChevronRight className={`h-4 w-4 ${LIGHT_ACCENT_TEXT}`} />
-            <span className={`${DARK_TEXT} font-semibold max-w-xs truncate`}>
+            <span className={`${DARK_TEXT} font-sans max-w-xs truncate`}>
               {product?.title}
             </span>
           </nav>
         </div>
       </div>
       <div className="max-w-7xl mx-auto px-6 py-10">
-        {/* Back button - Removed as per new design style, focusing on a cleaner look */}
 
-        {/* Main Product Section - Two columns */}
+
+
         <div className="grid grid-cols-1 lg:grid-cols-5 bg-white rounded-2xl overflow-hidden shadow-2xl shadow-gray-200">
 
-          {/* LEFT COLUMN: Product Images & Gallery (Takes 3/5 width on large screens) */}
+
           <div className={`lg:col-span-3 p-10 space-y-6`}>
             <div className="flex flex-col items-center space-y-6">
-              {/* Main Image View */}
+
               <div className={`aspect-square w-full rounded-xl overflow-hidden relative border ${BORDER_COLOR}`}>
                 <img
-                  src={selectedImageIndex ? `https://stapi.abhilashca.site${selectedImageIndex}` : `https://stapi.abhilashca.site${product?.image?.url}`}
+                  src={selectedImageIndex ? `https://strapi.momentzevents.com.au${selectedImageIndex}` : `https://strapi.momentzevents.com.au${product?.image?.url}`}
                   alt={product?.title}
-                  // Apply rotation style for simulation
+
                   className="w-full h-full object-contain transition-transform duration-500 ease-in-out"
 
                 />
               </div>
 
-              {/* Rotation Control and Thumbnails (Restored for functionality) */}
+
               <div className="flex flex-col items-center w-full">
 
 
 
-                {/* Image thumbnails */}
+
                 <div className="flex gap-4 overflow-x-auto pb-2 justify-center">
-                  {/* Show main image as the first thumbnail */}
+
                   <button
                     onClick={() => setSelectedImageIndex(0)}
                     className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${!selectedImageIndex ? PRIMARY_BORDER : BORDER_COLOR
                       }`}
                   >
                     <img
-                      src={`https://stapi.abhilashca.site${product?.image?.url}`}
+                      src={`https://strapi.momentzevents.com.au${product?.image?.url}`}
                       alt={`${product?.title} thumbnail 1`}
                       className="w-full h-full object-cover"
                     />
                   </button>
 
-                  {/* Other thumbnails */}
+
                   {product?.imageThumbnail?.map((thumb, index) => (
                     <button
                       key={thumb.id || index}
@@ -275,7 +272,7 @@ const ProductDetail = () => {
                         }`}
                     >
                       <img
-                        src={`https://stapi.abhilashca.site${thumb?.url}`}
+                        src={`https://strapi.momentzevents.com.au${thumb?.url}`}
                         alt={`${product?.title} thumbnail ${index + 2}`}
                         className="w-full h-full object-cover"
                       />
@@ -286,22 +283,22 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Product Details (Takes 2/5 width on large screens) */}
-          {/* Added a subtle left border for separation and increased vertical padding/spacing */}
+
+
           <div className={`lg:col-span-2 p-10 border-l ${BORDER_COLOR} space-y-8`}>
 
-            {/* Category, Title and Reviews */}
+
             <div className="space-y-3">
-              {/* Using the Primary Badge style */}
+
               <Badge variant="outline" className={`mb-3 ${PRIMARY_BORDER} ${PRIMARY_TEXT}`}>
                 {product?.category}
               </Badge>
-              {/* Bolder, slightly larger title */}
-              <h1 className={`text-4xl font-extrabold ${DARK_TEXT}`}>{product?.title}</h1>
+
+              <h1 className={`text-4xl font-sans ${DARK_TEXT}`}>{product?.title}</h1>
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1">
                   <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                  <span className={`font-semibold ${DARK_TEXT}`}>{product?.rating}</span>
+                  <span className={`font-sans ${DARK_TEXT}`}>{product?.rating}</span>
                 </div>
                 <span className={`${LIGHT_ACCENT_TEXT}`}>{product?.review}</span>
                 <Badge className="bg-green-100 text-green-800 border-green-200">
@@ -310,25 +307,24 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            {/* Short Description (Restored with placeholder text for modern look) */}
 
 
-            {/* Price, Quantity, and Action Buttons Group - Highlighted Block */}
+
+
             <div className={`p-10 ${PRIMARY_BG_LIGHT} rounded-xl space-y-6`}>
 
-              {/* Price Display */}
+
               <div className="flex justify-between items-center pb-4 border-b border-[#BB9D77]/20">
-                <span className={`text-4xl font-bold ${PRIMARY_TEXT}`}>${product?.price}</span>
+                <span className={`text-4xl font-sans ${PRIMARY_TEXT}`}>${product?.price}</span>
                 <span className={`text-lg ${DARK_TEXT}`}>per day</span>
               </div>
 
-              {/* Quantity Selection and Total Price */}
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <label className={`text-lg font-semibold ${DARK_TEXT}`}>Quantity</label>
 
-                  {/* Cleaned-up Quantity Control */}
-                  <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row justify-between items-center   text-center">
+                  <label className={`text-lg font-sans  my-2 ${DARK_TEXT}`}>Quantity</label>
+
+                  <div className="flex items-center border my-2 border-gray-300 rounded-lg overflow-hidden">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -342,7 +338,7 @@ const ProductDetail = () => {
                       type="number"
                       value={quantity}
                       onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="w-16 h-10 text-center text-lg font-semibold border-y-0 border-x border-gray-300 focus-visible:ring-0 rounded-none"
+                      className="w-16 h-10 text-center text-lg font-sans border-y-0 border-x border-gray-300 focus-visible:ring-0 rounded-none"
                       min="1"
                     />
                     <Button
@@ -356,70 +352,69 @@ const ProductDetail = () => {
                   </div>
                 </div>
 
-                {/* Total Price (Separate line for clarity) */}
+
                 <div className="flex justify-between items-center pt-2">
-                  <span className={`font-medium ${DARK_TEXT}`}>Total Price:</span>
-                  <span className={`text-2xl font-bold ${PRIMARY_TEXT}`}>${totalPrice}</span>
+                  <span className={`font-sans ${DARK_TEXT}`}>Total Price:</span>
+                  <span className={`text-2xl font-sans ${PRIMARY_TEXT}`}>${totalPrice}</span>
                 </div>
               </div>
 
 
-              {/* Action Buttons */}
+
               <div className="flex gap-4 pt-4">
                 <Button
                   onClick={handleAddToCart}
-                  // Applied the Primary theme style
-                  className={`flex-1 ${PRIMARY} h-12 text-sm font-semibold`}
+
+                  className={`flex-1 ${PRIMARY} h-12 text-sm font-sans`}
                 >
                   <ShoppingCart className="h-5 w-5 mr-2" />
                   ADD TO CART
                 </Button>
-                {/* Added a secondary action button with Primary accent */}
+
                 <Button
                   variant="outline"
                   size="icon"
-                  className={`h-12 w-12 border ${PRIMARY_BORDER} ${PRIMARY_TEXT} hover:bg-transparent hover:${PRIMARY_TEXT}`}
+                  className={` hidden sm:block h-12 w-12 border ${PRIMARY_BORDER} ${PRIMARY_TEXT} hover:bg-transparent hover:${PRIMARY_TEXT}`}
                 >
-                  <Heart className="h-5 w-5" />
+                  <Heart className="h-5 w-5 ms-4" />
                 </Button>
               </div>
             </div>
 
-            {/* Service Features - Retained the original structure and theming */}
+
             <div className={`grid grid-cols-3 gap-4 pt-8 border-t ${BORDER_COLOR}`}>
               <div className="text-center">
-                <Truck className={`h-6 w-6 mx-auto mb-2 ${PRIMARY_TEXT}`} />
-                <p className={`text-xs ${LIGHT_ACCENT_TEXT}`}>Free Delivery</p>
+                <Star className={`h-6 w-6 mx-auto mb-2 ${PRIMARY_TEXT}`} />
+                <p className={`text-xs ${LIGHT_ACCENT_TEXT}`}>Quality</p>
               </div>
               <div className="text-center">
-                <Shield className={`h-6 w-6 mx-auto mb-2 ${PRIMARY_TEXT}`} />
-                <p className={`text-xs ${LIGHT_ACCENT_TEXT}`}>Insured Items</p>
+                <Users className={`h-6 w-6 mx-auto mb-2 ${PRIMARY_TEXT}`} />
+                <p className={`text-xs ${LIGHT_ACCENT_TEXT}`}>Expertise</p>
               </div>
+
               <div className="text-center">
-                <Clock className={`h-6 w-6 mx-auto mb-2 ${PRIMARY_TEXT}`} />
-                <p className={`text-xs ${LIGHT_ACCENT_TEXT}`}>24/7 Support</p>
+                <ShieldCheck className={`h-6 w-6 mx-auto mb-2 ${PRIMARY_TEXT}`} />
+                <p className={`text-xs ${LIGHT_ACCENT_TEXT}`}>Trust</p>
               </div>
+
             </div>
           </div>
         </div>
 
-        {/* Product Details Tabs - Kept largely the same structure but outside the main white box */}
         <div className="mt-16 space-y-8">
 
-          {/* Description & Specifications */}
           <div className="grid grid-cols-1  gap-8">
-            {/* Description Card */}
             <Card className={`lg:col-span-2 ${CARD_BG} shadow-sm border ${BORDER_COLOR}`}>
               <CardHeader className={`border-b ${BORDER_COLOR}`}>
-                <CardTitle className={`text-2xl font-semibold ${DARK_TEXT}`}>Description</CardTitle>
+                <CardTitle className={`text-2xl font-sans ${DARK_TEXT}`}>Description</CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
                 <p className={`${LIGHT_ACCENT_TEXT} leading-relaxed mb-6`}>
                   {product?.detailDescription}
                 </p>
                 <div className="space-y-3">
-                  <h4 className={`font-semibold ${DARK_TEXT} text-lg`}>Key Features:</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {/* Added md:grid-cols-2 for better feature layout */}
+                  <h4 className={`font-sans ${DARK_TEXT} text-lg`}>Key Features:</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> 
                     {product?.descriptionFeatures.split('\n').map((feature, index) => (
                       <div key={index} className={`flex items-start gap-3 text-sm ${LIGHT_ACCENT_TEXT} bg-[#F5F2ED] p-3 rounded-lg`}>
                         <div className={`w-2 h-2 mt-1 ${PRIMARY} rounded-full flex-shrink-0`}></div>
@@ -459,17 +454,16 @@ const ProductDetail = () => {
             </Card> */}
           </div>
 
-          {/* Rental Terms Card */}
           <Card className={`${CARD_BG} shadow-sm border ${BORDER_COLOR}`}>
             <CardHeader className={`border-b ${BORDER_COLOR}`}>
-              <CardTitle className={`text-2xl font-semibold ${DARK_TEXT}`}>Rental Terms</CardTitle>
+              <CardTitle className={`text-2xl font-sans ${DARK_TEXT}`}>Rental Terms</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {product?.RentalTerms.split('\n').map((term, index) => (
                   <div key={index} className="flex items-center gap-3 p-4 bg-[#F5F2ED] rounded-lg">
                     <Calendar className={`h-5 w-5 ${PRIMARY_TEXT} flex-shrink-0`} />
-                    <span className={`${DARK_TEXT} font-medium`}>{term}</span>
+                    <span className={`${DARK_TEXT} font-sans`}>{term}</span>
                   </div>
                 ))}
               </div>
@@ -477,20 +471,17 @@ const ProductDetail = () => {
           </Card>
         </div>
 
-        {/* Related Products Section - Kept the same structure */}
         <div className={`mt-20 pt-12 border-t ${BORDER_COLOR}`}>
           {relatedProducts && relatedProducts.length > 0 && (
             <div className={`mt-20 pt-12 border-t ${BORDER_COLOR}`}>
 
-              {/* Header */}
               <div className="text-center mb-12">
-                <h2 className={`text-3xl font-bold ${DARK_TEXT} mb-4`}>You might also like</h2>
-                <p className={`${LIGHT_ACCENT_TEXT} max-w-2xl mx-auto`}>
+                <h2 className={`text-3xl font-sans ${DARK_TEXT} mb-4`}>You might also like</h2>
+                <p className={`${LIGHT_ACCENT_TEXT} max-w-2xl mx-auto font-sans`}>
                   Discover more premium rental items that complement your selection
                 </p>
               </div>
 
-              {/* Grid */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {relatedProducts.map((relatedProduct) => (
                   <Card
@@ -499,7 +490,7 @@ const ProductDetail = () => {
                   >
                     <div className="relative overflow-hidden rounded-t-lg">
                       <img
-                        src={`https://stapi.abhilashca.site${relatedProduct?.image?.url}`}
+                        src={`https://strapi.momentzevents.com.au${relatedProduct?.image?.url}`}
                         alt={relatedProduct?.title}
                         className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                       />
@@ -536,7 +527,7 @@ const ProductDetail = () => {
                       </p>
 
                       <div className="flex justify-between items-center">
-                        <div className={`text-xl font-bold ${PRIMARY_TEXT}`}>
+                        <div className={`text-xl font-sans ${PRIMARY_TEXT}`}>
                           ${relatedProduct?.price}/day
                         </div>
 
@@ -561,22 +552,21 @@ const ProductDetail = () => {
 
         </div>
 
-        {/* Call to Action Footer - Kept the same structure */}
         <div className={`mt-16 mb-8 text-center bg-gradient-to-r from-[#BB9D77]/5 to-[#E5E0DA]/5 rounded-2xl p-12`}>
-          <h3 className={`text-2xl font-bold ${DARK_TEXT} mb-4`}>
+          <h3 className={`text-3xl font-dancing ${DARK_TEXT} mb-4`}>
             Ready to make your event unforgettable?
           </h3>
-          <p className={`${LIGHT_ACCENT_TEXT} mb-6 max-w-xl mx-auto`}>
+          <p className={`${LIGHT_ACCENT_TEXT} mb-6 max-w-xl mx-auto font-sans`}>
             Contact our team for personalized recommendations and custom packages
           </p>
           <div className="flex gap-4 justify-center">
 
-            <Button onClick={() => navigate('/contact')} size="lg" className={`${PRIMARY}`}>
+            <Button onClick={() => navigate('/contact')}  className={` py-5 px-6 text-md ${PRIMARY}`}>
               Get Quote
             </Button>
 
 
-            <Button onClick={() => navigate('/hire')} className={`hover:bg-transparent hover:${PRIMARY_TEXT} hover:border ${BORDER_COLOR}`} size="lg" variant="outline">
+            <Button onClick={() => navigate('/hire')} className={`py-5 px-6 text-md hover:bg-transparent hover:${PRIMARY_TEXT} hover:border ${BORDER_COLOR}`}  variant="outline">
               Browse More
             </Button>
 

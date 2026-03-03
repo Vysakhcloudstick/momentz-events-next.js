@@ -6,6 +6,7 @@ import { useEffect, useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   fetchFloatingCategories,
+  fetchHireData,
   fetchProductCategories,
   fetchProductData,
 } from "../redux/slice/productSlice";
@@ -37,7 +38,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
-// --- Theme Colors ---
+
 const PRIMARY = "bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white";
 const PRIMARY_TEXT = "text-[#BB9D77]";
 const PRIMARY_BG_LIGHT = "bg-[#BB9D77]/10";
@@ -46,6 +47,45 @@ const LIGHT_ACCENT_TEXT = "text-[#8C8681]";
 const CANVAS_BG = "bg-[#F5F2ED]";
 const BORDER_COLOR = "border-[#E5E0DA]";
 
+
+
+
+const RenderSplitTitle = ({ text = "", gradient }) => {
+  const words = text.trim().split(" ").filter(Boolean);
+  const lastWord = words.pop() || "";
+  const firstPart = words.join(" ");
+
+  const isSingle = words.length === 0;
+
+  return (
+    <h1 className="text-xl  md:text-4xl leading-[0.9] tracking-tight mb-8">
+      {!isSingle ? (
+        <>
+          <span className="block font-thin opacity-90 mb-2 text-white font-dancing">
+            {firstPart}
+          </span>
+
+          <span
+            className="block font-bold  font-sans text-4xl sm:text-6xl md:text-7xl  
+              bg-clip-text text-transparent "
+            style={{ backgroundImage: gradient }}
+          >
+            {lastWord}
+          </span>
+        </>
+      ) : (
+        <span
+          className="block font-bold font-sans bg-clip-text text-transparent "
+          style={{ backgroundImage: gradient }}
+        >
+          {lastWord}
+        </span>
+      )}
+    </h1>
+  );
+};
+
+
 const Hire = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
@@ -53,21 +93,28 @@ const Hire = () => {
   const [successMessage, setSuccessMessage] = useState("");
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+
   const itemsPerPage = 9;
 
-  // Ref is created here
   const productsGridRef = useRef(null);
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const { productData, productCategoryData } = useAppSelector(
+  const { productData, productCategoryData, hireHero } = useAppSelector(
     (state) => state.product
   );
   const { cartData } = useAppSelector((state) => state.cart);
   const { bookedItemData } = useAppSelector((state) => state.book);
   const cartId = localStorage.getItem("cartId");
+
+
+  const getHireHeroSection = async () => {
+    await dispatch(fetchHireData())
+  }
 
   const getProducts = async () => {
     await dispatch(fetchProductData());
@@ -162,6 +209,7 @@ const Hire = () => {
     getFloatingCategory();
     getProductCategory();
     getCartItems();
+    getHireHeroSection()
   }, [dispatch]);
 
   const filteredProducts = () => {
@@ -201,10 +249,9 @@ const Hire = () => {
     if (newPage >= 1 && newPage <= totalPages) {
       setCurrentPage(newPage);
 
-      // Scroll to the Search/Filter Bar container
       productsGridRef.current?.scrollIntoView({
         behavior: 'smooth',
-        block: 'start', // Scrolls the element to the top of the viewport
+        block: 'start',
         inline: 'nearest',
       });
     }
@@ -275,11 +322,11 @@ const Hire = () => {
         <DialogContent className={`sm:max-w-[425px] ${CANVAS_BG}`}>
           <DialogHeader className="flex items-center text-center pt-4">
             <CheckCircle className="h-8 w-8 text-green-500 mb-2" />
-            <DialogTitle className={`text-2xl font-bold ${PRIMARY_TEXT}`}>
+            <DialogTitle className={`text-2xl font-sans ${PRIMARY_TEXT}`}>
               Success!
             </DialogTitle>
             <DialogDescription
-              className={`text-base text-center ${LIGHT_ACCENT_TEXT}`}
+              className={`text-base text-center font-sans ${LIGHT_ACCENT_TEXT}`}
             >
               {successMessage}
             </DialogDescription>
@@ -311,7 +358,7 @@ const Hire = () => {
 
         <div className="absolute inset-0 z-0 overflow-hidden">
           <img
-            src="https://images.pexels.com/photos/3082764/pexels-photo-3082764.jpeg?_gl=1*l78s6e*_ga*MTIyMTc0MTQyNy4xNzYxMjE4NjY0*_ga_8JE65Q40S6*czE3NjM3MjQ4MDQkbzEyJGcxJHQxNzYzNzI0ODEyJGo1MiRsMCRoMA.."
+            src={`https://strapi.momentzevents.com.au${hireHero?.heroImg?.url}`}
             alt="Modern luxurious interior with furniture"
             className="w-full h-full object-cover"
           />
@@ -323,20 +370,18 @@ const Hire = () => {
 
             <div className="flex flex-col justify-center text-left min-h-[300px]">
               <div className="mb-4 sm:mt-4">
-                <span className="text-xs lg:text-xs  md:text-sm font-medium text-[#F5F2ED] uppercase tracking-widest bg-[#BB9D77] px-3 py-1 rounded-full">
+                <span className="text-xs lg:text-xs  md:text-sm font-sans text-[#F5F2ED] uppercase tracking-widest bg-[#BB9D77] px-2 py-1 rounded-full">
                   Premium Rentals
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-4 leading-tight text-white">
-                Hire Our
-                <br />
-                <span className="text-[#BB9D77]">Premium Products</span>
-              </h1>
+              <RenderSplitTitle
+                text={hireHero?.title}
+                gradient="linear-gradient(to right, #BB9D77, #eecea6, #ece0d0)"
+              />
 
-              <p className="text-sm sm:text-lg text-[#F5F2ED] leading-relaxed font-light opacity-90 max-w-lg">
-                Transform your event with our carefully curated collection of premium rental items.
-                From elegant decor to professional equipment, we have everything you need to succeed.
+              <p className="text-xs sm:text-lg text-[#F5F2ED] leading-relaxed font-sans   opacity-90 max-w-lg">
+                {hireHero?.subtitle}
               </p>
             </div>
 
@@ -346,58 +391,110 @@ const Hire = () => {
 
       <div className="bg-[#F5F2ED] pb-16">
         <div className="max-w-7xl mx-auto px-6">
-          {/* Ref is now attached to the Search and Filter Bar container */}
           <div ref={productsGridRef} className="bg-white rounded-2xl shadow-lg border border-[#E5E0DA] p-6 mb-8 mt-[-30px] relative z-20">
             <div className="flex flex-col lg:flex-row gap-4 items-center">
-              <div className="relative flex-1 max-w-md ">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#55514e] h-4 w-4" />
-                <input
-                  placeholder="Search products..."
-                  className="pl-10 pr-4 py-2 bg-[#e9ddd3] w-full  text-[#3A332C] rounded-lg focus:border-[#be9c70] focus:ring-1 focus:ring-[#BB9D77]"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
+              <div className="flex items-center justify-center gap-2">
+                <div className="relative flex-1 max-w-md ">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#55514e] h-4 w-4" />
+                  <input
+                    placeholder="Search products..."
+                    className="pl-10 pr-4 py-2 bg-[#e9ddd3] w-full  text-[#3A332C] rounded-lg focus:border-[#be9c70] focus:ring-1 focus:ring-[#BB9D77]"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+
+
+                <div className="block sm:hidden relative">
+                  <button
+                    onClick={() => setFilterOpen((prev) => !prev)}
+                    className="p-2 rounded-lg bg-[#F5F2ED] hover:bg-[#E5E0DA] transition"
+                  >
+                    <Filter className="h-5 w-5 text-[#3A332C]" />
+                  </button>
+
+                  {filterOpen && (
+                    <div className="absolute right-0 top-full mt-2 bg-white border border-[#E5E0DA]
+                    rounded-xl shadow-lg p-2 z-50 min-w-48">
+                      <div className="grid grid-cols-1 gap-1">
+                        {productCategoryData?.map((category) => (
+                          <button
+                            key={category.id}
+                            onClick={() => {
+                              setActiveCategory(category.productCategory);
+                              setFilterOpen(false); 
+                            }}
+                            className={`px-3 py-2 rounded-lg text-sm text-left transition-all duration-200 ${activeCategory === category.productCategory
+                                ? 'bg-[#BB9D77] text-white'
+                                : 'text-[#3A332C] hover:bg-[#F5F2ED]'
+                              }`}
+                          >
+                            {category.productCategory}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+
               </div>
 
-              <div className='hidden sm:block'>
-                <div className="flex flex-wrap gap-2 justify-center lg:justify-end  ">
-                {productCategoryData?.slice(0, 6)?.map((category) => (
-                  <button
-                    key={category.id}
-                    onClick={() => setActiveCategory(category.productCategory)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${activeCategory === category.productCategory
-                      ? 'bg-[#BB9D77] text-white shadow-md'
-                      : 'bg-[#F5F2ED] text-[#3A332C] hover:bg-[#E5E0DA]'
-                      }`}
-                  >
-                    {category.productCategory}
-                  </button>
-                ))}
+              {/* Desktop Filters */}
+              <div className="hidden sm:block">
+                <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
+                  {productCategoryData?.slice(0, 6)?.map((category) => (
+                    <button
+                      key={category.id}
+                      onClick={() => {
+                        setActiveCategory(category.productCategory)
+                        
+                      }}
+                      className={`px-4 py-2 rounded-lg text-sm font-sans transition-all duration-200 ${activeCategory === category.productCategory
+                        ? 'bg-[#BB9D77] text-white shadow-md'
+                        : 'bg-[#F5F2ED] text-[#3A332C] hover:bg-[#E5E0DA]'
+                        }`}
+                    >
+                      {category.productCategory}
+                    </button>
+                  ))}
 
-                <div className="relative group">
-                  <button className="px-4 py-2 rounded-lg text-sm font-medium bg-[#F5F2ED] text-[#3A332C] hover:bg-[#E5E0DA] transition-all duration-200 flex items-center gap-1">
-                    <Filter className="h-4 w-4 text-[#3A332C]" />
-                    More
-                  </button>
-                  <div className="absolute right-0 top-full mt-2 bg-white border border-[#E5E0DA] rounded-xl shadow-lg p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 min-w-48">
-                    <div className="grid grid-cols-1 gap-1">
-                      {productCategoryData?.map((category) => (
-                        <button
-                          key={category.id}
-                          onClick={() => setActiveCategory(category.productCategory)}
-                          className={`px-3 py-2 rounded-lg text-sm text-left transition-all duration-200 ${activeCategory === category.productCategory
-                            ? 'bg-[#BB9D77] text-white'
-                            : 'text-[#3A332C] hover:bg-[#F5F2ED]'
-                            }`}
-                        >
-                          {category.productCategory}
-                        </button>
-                      ))}
+                  {/* More dropdown */}
+                  <div className="relative group">
+                    <button className="px-4 py-2 rounded-lg text-sm font-sans bg-[#F5F2ED] text-[#3A332C]
+                         hover:bg-[#E5E0DA] transition-all duration-200 flex items-center gap-1" onClick={()=>setMoreOpen((prev) => !prev)}>
+                      <Filter className="h-4 w-4" />
+                      More
+                    </button>
+
+                   { moreOpen && (
+                    <div className="absolute right-0 top-full mt-2 bg-white border border-[#E5E0DA]
+                      rounded-xl shadow-lg p-2 opacity-0 invisible
+                      group-hover:opacity-100 group-hover:visible transition-all duration-200
+                      z-50 min-w-48">
+                      <div className="grid grid-cols-1 gap-1">
+                        {productCategoryData?.map((category) => (
+                          <button
+                            key={category.id}
+                            onClick={() => {setActiveCategory(category.productCategory)
+                              setMoreOpen(false)
+                            }}
+                            className={`px-3 py-2 rounded-lg text-sm text-left transition-all duration-200 ${activeCategory === category.productCategory
+                              ? 'bg-[#BB9D77] text-white'
+                              : 'text-[#3A332C] hover:bg-[#F5F2ED]'
+                              }`}
+                          >
+                            {category.productCategory}
+                          </button>
+                        ))}
+                      </div>
                     </div>
+                   ) }
                   </div>
                 </div>
               </div>
-              </div>
+
+
             </div>
           </div>
 
@@ -442,12 +539,12 @@ const Hire = () => {
                   >
                     <div className="relative overflow-hidden rounded-t-xl">
                       <img
-                        src={`https://stapi.abhilashca.site${product.image.url}`}
+                        src={`https://strapi.momentzevents.com.au${product.image.url}`}
                         alt={product.title}
                         className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <Badge
-                        className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-semibold ${product.availability === "Available"
+                        className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-sans ${product.availability === "Available"
                           ? "bg-green-600 text-white"
                           : "bg-red-600 text-white"
                           }`}
@@ -461,11 +558,11 @@ const Hire = () => {
                         <div>
                           <Badge
                             variant="outline"
-                            className="text-xs mb-2 border-[#BB9D77] text-[#BB9D77] bg-white rounded-md font-semibold"
+                            className="text-xs mb-2 border-[#BB9D77] text-[#BB9D77] bg-white rounded-md font-sans"
                           >
                             {product.category}
                           </Badge>
-                          <CardTitle className="text-xl font-semibold text-[#3A332C] leading-snug">
+                          <CardTitle className="text-xl font-sans text-[#3A332C] leading-snug">
                             <Link
                               to={`/hire/${product.id}`}
                               className="hover:text-[#BB9D77] transition-colors cursor-pointer"
@@ -475,16 +572,16 @@ const Hire = () => {
                           </CardTitle>
                         </div>
                         <div className="text-right pl-4">
-                          <div className="text-2xl font-bold text-[#BB9D77]">
+                          <div className="text-2xl font-sans text-[#BB9D77]">
                             ${product.price}
                           </div>
-                          <div className="text-sm text-[#8C8681]">per day</div>
+                          <div className="text-sm text-[#8C8681] font-sans">per day</div>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1 mt-2">
                         <Star className="h-4 w-4 fill-[#BB9D77] text-[#BB9D77]" />
-                        <span className="text-sm font-medium text-[#3A332C]">
+                        <span className="text-sm font-sans text-[#3A332C]">
                           {product.rating}
                         </span>
                         <span className="text-sm text-[#6a6460]">
@@ -509,7 +606,7 @@ const Hire = () => {
                       <div className="flex gap-2 pt-2">
                         <Button
                           onClick={() => handleBookNow(product?.id)}
-                          className="flex-1 bg-[#BB9D77] hover:bg-[#A38B6B] text-white rounded-lg font-semibold"
+                          className="flex-1 bg-[#BB9D77] hover:bg-[#A38B6B] text-white rounded-lg font-sans"
                           size="sm"
                         >
                           <Calendar className="h-4 w-4 mr-2" />
@@ -531,7 +628,7 @@ const Hire = () => {
                 <div className="col-span-full text-center py-16">
                   <div className="text-[#8C8681] mb-4">
                     <Search className="h-16 w-16 mx-auto mb-4" />
-                    <h3 className="text-xl font-medium text-[#3A332C]">
+                    <h3 className="text-xl font-sans text-[#3A332C]">
                       No products found
                     </h3>
                     <p className="text-[#8C8681] mt-2">
@@ -557,7 +654,7 @@ const Hire = () => {
                   <PaginationItem>
                     <PaginationLink
                       onClick={() => handlePageChange(1)}
-                      className={`cursor-pointer ${currentPage === 1 ? "font-bold" : ""
+                      className={`cursor-pointer ${currentPage === 1 ? "font-sans" : ""
                         }`}
                     >
                       1
@@ -572,7 +669,7 @@ const Hire = () => {
                     <PaginationItem>
                       <PaginationLink
                         isActive
-                        className="font-bold cursor-pointer bg-transparent text-black"
+                        className="font-sans cursor-pointer bg-transparent text-black"
                         onClick={() => { }}
                       >
                         {currentPage}
@@ -590,7 +687,7 @@ const Hire = () => {
                     <PaginationItem>
                       <PaginationLink
                         onClick={() => handlePageChange(totalPages)}
-                        className={`cursor-pointer ${currentPage === totalPages ? "font-bold" : ""
+                        className={`cursor-pointer ${currentPage === totalPages ? "font-sans" : ""
                           }`}
                       >
                         {totalPages}
@@ -618,10 +715,10 @@ const Hire = () => {
           <div className="mt-16 bg-white rounded-2xl p-10 md:p-12 shadow-xl border border-[#E5E0DA]">
             <div className="flex flex-col md:flex-row items-center justify-between">
               <div className="text-center md:text-left md:w-3/5 mb-6 md:mb-0">
-                <h2 className="text-4xl font-light mb-2 text-[#3A332C]">
-                  Need Something <span className="font-medium text-[#BB9D77]">Custom?</span>
+                <h2 className="text-4xl font-sans mb-2 text-[#3A332C]">
+                  Need Something <span className="font-dancing text-5xl text-[#BB9D77]">Custom?</span>
                 </h2>
-                <p className="text-md text-[#8C8681] max-w-xl my-4 mx-auto md:mx-0">
+                <p className="text-md text-[#8C8681] max-w-xl my-4 mx-auto md:mx-0 font-sans">
                   Can't find exactly what you're looking for? Our team can source or create custom pieces for your special event.
                 </p>
               </div>
@@ -632,7 +729,7 @@ const Hire = () => {
                   className="px-10 py-3 text-lg font-semibold rounded-full text-white bg-[#BB9D77] hover:bg-[#A38B6B] transition duration-300 shadow-md"
                   style={{ height: 'auto' }}
                 >
-                  <Users className="h-5 w-5 mr-3" />
+                  <Users className="h-5 w-5 mr-3 font-sans" />
                   Contact Our Team
                 </Button>
               </div>

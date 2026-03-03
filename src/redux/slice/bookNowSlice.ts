@@ -32,7 +32,7 @@ export const addToCheckout = createAsyncThunk(
     "addToCheckout",
     async (payload: any, { rejectWithValue }) => {
         try {
-            const response = await axios.post('https://stapi.abhilashca.site/api/book-nows', payload)
+            const response = await axios.post('https://strapi.momentzevents.com.au/api/book-nows', payload)
             return response.data.data
         }
         catch (error: any) {
@@ -45,7 +45,7 @@ export const fetchBookNowData = createAsyncThunk(
     "fetchBook/data",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get('https://stapi.abhilashca.site/api/book-nows?populate[image]=true')
+            const response = await axios.get('https://strapi.momentzevents.com.au/api/book-nows?populate[image]=true')
             return response.data.data
         }
         catch (error: any) {
@@ -60,7 +60,7 @@ export const updateBookedItemQuantity = createAsyncThunk(
     "update/bookedItems",
     async ({ id, item }: { id: number, item: number }, { rejectWithValue }) => {
         try {
-            const response = await axios.put(`https://stapi.abhilashca.site/api/book-nows/${id}`,
+            const response = await axios.put(`https://strapi.momentzevents.com.au/api/book-nows/${id}`,
                 {
                     data: {
                         quantity: item
@@ -79,7 +79,7 @@ export const updateBookedItemDays = createAsyncThunk(
     "update/bookedRentalDays",
     async ({ id, item }: { id: number, item: number }, { rejectWithValue }) => {
         try {
-            const response = await axios.put(`https://stapi.abhilashca.site/api/book-nows/${id}`,
+            const response = await axios.put(`https://strapi.momentzevents.com.au/api/book-nows/${id}`,
                 {
                     data: {
                         rentalDays: item
@@ -100,7 +100,7 @@ export const removeBookedItem = createAsyncThunk(
     async ({ id }: { id: number }, { rejectWithValue }) => {
         try {
             console.log("id",id)
-            const response = await axios.delete(`https://stapi.abhilashca.site/api/book-nows/${id}`)
+            const response = await axios.delete(`https://strapi.momentzevents.com.au/api/book-nows/${id}`)
             return response.data.data
         }
         catch (error: any) {
@@ -115,7 +115,7 @@ export const removeAllBookedItems = createAsyncThunk(
     async (_, { rejectWithValue }) => {
         try {
              console.log("sasdasdasdasd")
-            const response = await axios.delete(`https://stapi.abhilashca.site/api/book-nows/clear`)
+            const response = await axios.delete(`https://strapi.momentzevents.com.au/api/book-nows/clear`)
             console.log('Bookings cleared successfully:', response.data.data);
             return response.data.data
         }

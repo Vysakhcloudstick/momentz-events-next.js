@@ -18,26 +18,19 @@ import { useCart } from "@/contexts/CartContext";
 import { cn } from "@/lib/utils";
 import { fetchCartItems, removeAllCartItems } from "@/redux/slice/CartSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { addCheckoutData } from "@/redux/slice/checkoutSlice";
-import {
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle
-} from "@/components/ui/alert-dialog";
+import { addCheckoutData, generateCheckoutMail } from "@/redux/slice/checkoutSlice";
 import { fetchBookNowData, removeAllBookedItems, removeBookedItem, updateBookedItemDays, updateBookedItemQuantity } from "@/redux/slice/bookNowSlice";
+import { toast } from "sonner";
+import { fetchContactInfo } from './../redux/slice/contactSlice';
 
 
-// 🎨 Compattō Theme Colors
-const primaryColor = '#BB9D77'; // Highlight/Button Color (Earthy Gold/Taupe)
-const darkTextColor = '#3A332C'; // Main Text/Title (Dark Brown/Charcoal)
-const lightAccentColor = '#8C8681'; // Secondary Text (Muted Gray/Stone)
-const canvasColor = '#F5F2ED'; // Light Canvas/Background (Creamy Off-White)
-const cardBgColor = '#FFFFFF'; // Card Background
-const borderColor = '#E5E0DA'; // Subtle Border Color
+
+const primaryColor = '#BB9D77'; 
+const darkTextColor = '#3A332C'; 
+const lightAccentColor = '#8C8681'; 
+const canvasColor = '#F5F2ED'; 
+const cardBgColor = '#FFFFFF'; 
+const borderColor = '#E5E0DA'; 
 
 const checkoutSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -93,6 +86,8 @@ const Checkout = () => {
   const [orderReferenceId, setOrderReferenceId] = useState<string | null>(null);
 
   const [editableBookedItems, setEditableBookedItems] = useState<BookedItem[] | null>(null);
+  const { contactInfoData } = useAppSelector((state) => state.contactForm) 
+  
 
   const cameFromHire = location.state?.fromPage === 'hire.tsx'; 
   
@@ -103,6 +98,7 @@ const Checkout = () => {
   useEffect(() => {
     dispatch(fetchCartItems())
     dispatch(fetchBookNowData())
+    dispatch(fetchContactInfo())
   }, [dispatch]); 
 
   useEffect(() => {
@@ -208,87 +204,146 @@ const Checkout = () => {
   const calculatedTotal = calculatedSubtotal;
 
 
-  // Renamed and simplified
   const handleFormSubmit = (data: CheckoutFormData) => {
     executeSubmission(data);
   }
   
-  const coreExecuteSubmission = async (data: CheckoutFormData) => {
-    setIsSubmitting(true);
+const coreExecuteSubmission = async (data: CheckoutFormData) => {
+  setIsSubmitting(true);
 
-    const generatedRef = `MZ${new Date().getFullYear()}${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
+  const generatedRef = `MZ${new Date().getFullYear()}${String(
+    Math.floor(Math.random() * 10000)
+  ).padStart(4, "0")}`;
 
-    const safeDataToSubmit = dataToUse;
+  const safeDataToSubmit = dataToUse;
 
-    const orderSummaryPayload = safeDataToSubmit?.map(item => ({
-      category: item.category,
-      title: item.title,
-      quantity: item.quantity,
-      rentalDays: item.rentalDays,
-      price: item.price,
-      image: item.image?.id || item.image?.url || '',
-      Delivery: data.deliveryRequired ? 'To be calculated' : 'N/A',
-    }));
+  const orderSummaryPayload = safeDataToSubmit?.map((item) => ({
+    category: item.category,
+    title: item.title,
+    quantity: item.quantity,
+    rentalDays: item.rentalDays,
+    price: item.price,
+    image: item.image?.id || item.image?.url || "",
+    Delivery: data.deliveryRequired ? "To be calculated" : "N/A",
+  }));
 
-    const deliveryOptionsPayload = data.deliveryRequired ? {
-      DeliveryOptions: {
-        DeliveryDate: data.deliveryDate ? data.deliveryDate.toISOString().split('T')[0] : '',
-        DeliveryTime: `${data.deliveryTime}:00.000`,
-        DeliveryAddress: data.deliveryAddress || '',
-        DeliveryCondition: data.deliveryConditions || '',
-      }
-    } : {};
-
-    const orderPayload = {
-      data: {
-        customerInformation: {
-          firstName: data.firstName,
-          lastName: data.lastName,
-          phoneNumber: String(data.phone),
-          emailAddress: data.email,
+  const deliveryOptionsPayload = data.deliveryRequired
+    ? {
+        DeliveryOptions: {
+          DeliveryDate: data.deliveryDate
+            ? data.deliveryDate.toISOString().split("T")[0]
+            : "",
+          DeliveryTime: `${data.deliveryTime}:00.000`,
+          DeliveryAddress: data.deliveryAddress || "",
+          DeliveryCondition: data.deliveryConditions || "",
         },
-        eventInformation: {
-          eventDate: data.eventDate.toISOString().split('T')[0],
-          eventType: data.eventType,
-        },
-        ...deliveryOptionsPayload,
-
-        AdditionalInformation: {
-          SpecialRequests: data.specialRequests || '',
-        },
-
-        OrderSummary: orderSummaryPayload,
-
-        Subtotal: calculatedSubtotal,
-        Total: calculatedTotal,
-        OrderReference: generatedRef,
       }
-    };
+    : {};
 
-    try {
-      await dispatch(addCheckoutData(orderPayload)).unwrap();
-      
-      // Clear the booked items regardless of cart status
-      await dispatch(removeAllBookedItems());
+  const checkoutPayload = {
+    data: {
+      customerInformation: {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        phoneNumber: String(data.phone),
+        emailAddress: data.email,
+      },
 
-      // If coming from cart, also clear the cart items
-      if (!cameFromHire && Array.isArray(cartData) && cartData.length > 0) {
-          await dispatch(removeAllCartItems());
-          clearCart(); // Clear local context cart
-      }
-      
-      return generatedRef;
+      eventInformation: {
+        eventDate: data.eventDate.toISOString().split("T")[0],
+        eventType: data.eventType,
+      },
 
-    } catch (error) {
-      console.error("Order submission failed:", error);
-      alert("There was an error processing your order. Please try again. Check Strapi logs for validation details.");
-      return null;
-    } finally {
-        setIsSubmitting(false);
-    }
+      ...deliveryOptionsPayload,
+
+      AdditionalInformation: {
+        SpecialRequests: data.specialRequests || "",
+      },
+
+      OrderSummary: orderSummaryPayload,
+
+      Subtotal: calculatedSubtotal,
+      Total: calculatedTotal,
+      OrderReference: generatedRef,
+    },
   };
 
-  // Simplified and consolidated submission logic
+const emailPayload = {
+  firstName: data.firstName,
+  lastName: data.lastName,
+  email: data.email,
+  phone: String(data.phone || ""),
+
+  eventDate: data.eventDate
+    ? data.eventDate.toISOString().split("T")[0]
+    : "",
+  eventType: data.eventType || "",
+
+  deliveryRequired: data.deliveryRequired,
+  deliveryDate:
+    data.deliveryRequired && data.deliveryDate
+      ? data.deliveryDate.toISOString().split("T")[0]
+      : "",
+  deliveryTime:
+    data.deliveryRequired && data.deliveryTime
+      ? data.deliveryTime
+      : "",
+  deliveryAddress:
+    data.deliveryRequired ? data.deliveryAddress || "" : "",
+  deliveryConditions:
+    data.deliveryRequired ? data.deliveryConditions || "" : "",
+
+  specialRequests: data.specialRequests || "",
+
+  items: safeDataToSubmit?.map(item => ({
+    name: item.title || item.category || "Item",
+    quantity: item.quantity,
+    price: String(item.price),
+    image: `https://strapi.momentzevents.com.au${item.image?.url}`,
+    rentalDays:item.rentalDays,
+  })) || [],
+
+  subtotal: String(calculatedSubtotal),
+  deliveryCost: data.deliveryRequired ? String(data.deliveryCost || "0") : "0",
+  total: String(calculatedTotal),
+
+  companyPhone: String(contactInfoData?.CallUs || "N/A"),
+  companyEmail: contactInfoData?.Email || "N/A" ,
+  companyAddress: contactInfoData?.AddressCard || "N/A",
+ 
+};
+
+
+  try {
+    await dispatch(addCheckoutData(checkoutPayload)).unwrap();
+
+    await dispatch(generateCheckoutMail(emailPayload)).unwrap();
+
+    await dispatch(removeAllBookedItems());
+
+    if (!cameFromHire && Array.isArray(cartData) && cartData.length > 0) {
+      await dispatch(removeAllCartItems());
+      clearCart();
+    }
+
+    return generatedRef;
+  } catch (error) {
+    console.error("Order submission failed:", error);
+    toast.error(error)
+    return null;
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
+
+
+
+
+
+
+
+ 
   const executeSubmission = async (data: CheckoutFormData) => {
     const generatedRef = await coreExecuteSubmission(data);
 
@@ -308,12 +363,9 @@ const Checkout = () => {
       <div className="min-h-screen pt-20" style={{ backgroundColor: canvasColor }}>
         <div className="max-w-4xl mx-auto px-6 py-12">
           <div className="text-center">
-            {/* Icon color changed to lightAccentColor */}
             <ShoppingBag className="h-24 w-24 mx-auto mb-6" style={{ color: lightAccentColor }} />
-            {/* Text color changed to darkTextColor */}
-            <h1 className="text-3xl font-bold mb-4" style={{ color: darkTextColor }}>No Items to Checkout</h1>
-            {/* Text color changed to lightAccentColor */}
-            <p className="mb-8" style={{ color: lightAccentColor }}>
+            <h1 className="text-3xl font-bold mb-4 font-sans" style={{ color: darkTextColor }}>No Items to Checkout</h1>
+            <p className="mb-8 font-sans" style={{ color: lightAccentColor }}>
               Your cart is empty. Please add items to your cart before proceeding to checkout.
             </p>
             
@@ -338,9 +390,9 @@ const Checkout = () => {
         <div className="flex items-center justify-between mb-8">
           <div>
             {/* Text color changed to darkTextColor */}
-            <h1 className="text-3xl font-bold mb-2" style={{ color: darkTextColor }}>Checkout</h1>
+            <h1 className="text-3xl font-bold mb-2 font-sans" style={{ color: darkTextColor }}>Checkout</h1>
             {/* Text color changed to lightAccentColor */}
-            <p style={{ color: lightAccentColor }}>Complete your order details</p>
+            <p className='font-sans text-sm sm:text-md' style={{ color: lightAccentColor }}>Complete your order details</p>
           </div>
           
             <Button 
@@ -371,7 +423,7 @@ const Checkout = () => {
                 }}
               >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold flex items-center gap-2" style={{ color: darkTextColor }}>
+                  <CardTitle className="text-xl font-sans flex items-center gap-2" style={{ color: darkTextColor }}>
                     <MapPin className="h-5 w-5" style={{ color: primaryColor }} />
                     Customer Information
                   </CardTitle>
@@ -383,7 +435,7 @@ const Checkout = () => {
                       name="firstName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>First Name *</FormLabel>
+                          <FormLabel className="font-sans" style={{ color: darkTextColor }}>First Name *</FormLabel>
                           <FormControl>
                             <Input placeholder="Enter your first name" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
@@ -396,7 +448,7 @@ const Checkout = () => {
                       name="lastName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Last Name *</FormLabel>
+                          <FormLabel className="font-sans" style={{ color: darkTextColor }}>Last Name *</FormLabel>
                           <FormControl>
                             <Input placeholder="Enter your last name" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
@@ -411,7 +463,7 @@ const Checkout = () => {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Email Address *</FormLabel>
+                          <FormLabel className="font-sans" style={{ color: darkTextColor }}>Email Address *</FormLabel>
                           <FormControl>
                             <Input type="email" placeholder="Enter your email" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
@@ -424,7 +476,7 @@ const Checkout = () => {
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Phone Number *</FormLabel>
+                          <FormLabel className="font-sans" style={{ color: darkTextColor }}>Phone Number *</FormLabel>
                           <FormControl>
                             <Input placeholder="Enter your phone number" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
@@ -445,7 +497,7 @@ const Checkout = () => {
                 }}
               >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold flex items-center gap-2" style={{ color: darkTextColor }}>
+                  <CardTitle className="text-xl font-sans flex items-center gap-2" style={{ color: darkTextColor }}>
                     <CalendarIconLucide className="h-5 w-5" style={{ color: primaryColor }} />
                     Event Information
                   </CardTitle>
@@ -457,7 +509,7 @@ const Checkout = () => {
                       name="eventDate"
                       render={({ field }) => (
                         <FormItem className="flex flex-col space-y-2">
-                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Event Date *</FormLabel>
+                          <FormLabel className="font-sans" style={{ color: darkTextColor }}>Event Date *</FormLabel>
                           <Popover>
                             <PopoverTrigger asChild>
                               <FormControl>
@@ -502,7 +554,7 @@ const Checkout = () => {
                       name="eventType"
                       render={({ field }) => (
                         <FormItem className="flex flex-col space-y-2">
-                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>Event Type *</FormLabel>
+                          <FormLabel className="font-sans" style={{ color: darkTextColor }}>Event Type *</FormLabel>
                           <FormControl>
                             <Input placeholder="e.g., Wedding, Birthday, Corporate" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                           </FormControl>
@@ -523,11 +575,11 @@ const Checkout = () => {
                 }}
               >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold flex items-center gap-2" style={{ color: darkTextColor }}>
+                  <CardTitle className="text-xl font-sans flex items-center gap-2" style={{ color: darkTextColor }}>
                     <Clock className="h-5 w-5" style={{ color: primaryColor }} />
                     Delivery Options
                   </CardTitle>
-                  <p className="text-sm font-medium" style={{ color: lightAccentColor }}>
+                  <p className="text-sm font-sans" style={{ color: lightAccentColor }}>
                     * Delivery charges extra.
                   </p>
                 </CardHeader>
@@ -552,10 +604,10 @@ const Checkout = () => {
                           />
                         </FormControl>
                         <div className="space-y-1 leading-none">
-                          <FormLabel className="font-medium" style={{ color: darkTextColor }}>
+                          <FormLabel className="font-sans" style={{ color: darkTextColor }}>
                             Delivery Required
                           </FormLabel>
-                          <FormDescription style={{ color: lightAccentColor }}>
+                          <FormDescription className="font-sans" style={{ color: lightAccentColor }}>
                             Check this if you need delivery service for your rental items
                           </FormDescription>
                         </div>
@@ -574,7 +626,7 @@ const Checkout = () => {
                           name="deliveryDate"
                           render={({ field }) => (
                             <FormItem className="flex flex-col space-y-2">
-                              <FormLabel className="font-medium" style={{ color: darkTextColor }}>Delivery Date *</FormLabel>
+                              <FormLabel className="font-sans" style={{ color: darkTextColor }}>Delivery Date *</FormLabel>
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <FormControl>
@@ -593,7 +645,7 @@ const Checkout = () => {
                                       {field.value ? (
                                         format(field.value, "PPP")
                                       ) : (
-                                        <span>Pick delivery date</span>
+                                        <span className="font-sans">Pick delivery date</span>
                                       )}
                                       <CalendarIcon className="ml-auto h-4 w-4" style={{ color: lightAccentColor }} />
                                     </Button>
@@ -619,7 +671,7 @@ const Checkout = () => {
                           name="deliveryTime"
                           render={({ field }) => (
                             <FormItem className="flex flex-col space-y-2">
-                              <FormLabel className="font-medium" style={{ color: darkTextColor }}>Delivery Time *</FormLabel>
+                              <FormLabel className="font-sans" style={{ color: darkTextColor }}>Delivery Time *</FormLabel>
                               <FormControl>
                                 <Input type="time" className="bg-white" style={{ color: darkTextColor, borderColor: borderColor }} {...field} />
                               </FormControl>
@@ -633,7 +685,7 @@ const Checkout = () => {
                         name="deliveryAddress"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="font-medium" style={{ color: darkTextColor }}>Delivery Address *</FormLabel>
+                            <FormLabel className="font-sans" style={{ color: darkTextColor }}>Delivery Address *</FormLabel>
                             <FormControl>
                               <Textarea
                                 placeholder="Enter complete delivery address including city, state, and postal code"
@@ -651,7 +703,7 @@ const Checkout = () => {
                         name="deliveryConditions"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="font-medium" style={{ color: darkTextColor }}>Delivery Conditions (Optional)</FormLabel>
+                            <FormLabel className="font-sans" style={{ color: darkTextColor }}>Delivery Conditions (Optional)</FormLabel>
                             <FormControl>
                               <Textarea
                                 placeholder="Any special delivery instructions or conditions"
@@ -660,7 +712,7 @@ const Checkout = () => {
                                 {...field}
                               />
                             </FormControl>
-                            <FormDescription style={{ color: lightAccentColor }}>
+                            <FormDescription className="font-sans" style={{ color: lightAccentColor }}>
                               Please specify any special requirements for delivery
                             </FormDescription>
                           </FormItem>
@@ -680,7 +732,7 @@ const Checkout = () => {
                 }}
               >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold" style={{ color: darkTextColor }}>
+                  <CardTitle className="text-xl font-sans" style={{ color: darkTextColor }}>
                     Additional Information
                   </CardTitle>
                 </CardHeader>
@@ -690,7 +742,7 @@ const Checkout = () => {
                     name="specialRequests"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="font-medium" style={{ color: darkTextColor }}>Special Requests (Optional)</FormLabel>
+                        <FormLabel className="font-sans" style={{ color: darkTextColor }}>Special Requests (Optional)</FormLabel>
                         <FormControl>
                           <Textarea
                             placeholder="Any special requests or additional information about your event"
@@ -700,7 +752,7 @@ const Checkout = () => {
                             {...field}
                           />
                         </FormControl>
-                        <FormDescription style={{ color: lightAccentColor }}>
+                        <FormDescription className="font-sans" style={{ color: lightAccentColor }}>
                           Let us know if you have any specific requirements or questions
                         </FormDescription>
                       </FormItem>
@@ -720,20 +772,20 @@ const Checkout = () => {
                 }}
               >
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold" style={{ color: darkTextColor }}>Order Summary</CardTitle>
+                  <CardTitle className="text-xl font-sans" style={{ color: darkTextColor }}>Order Summary</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-3 max-h-[500px] overflow-y-auto">
                     {dataToUse?.map((item) => (
                       <div key={item.id} className="flex gap-3 p-3 rounded-lg" style={{ backgroundColor: canvasColor }}>
                         <img
-                          src={`https://stapi.abhilashca.site${item?.image?.url}`}
+                          src={`https://strapi.momentzevents.com.au${item?.image?.url}`}
                           alt={item.title}
                           className="w-16 h-16 object-cover rounded-md"
                         />
                         <div className="flex-1">
                           <div className='flex justify-between gap-2'>
-                            <h4 className="font-medium text-sm" style={{ color: darkTextColor }}>{item.title}</h4>
+                            <h4 className="font-sans text-sm" style={{ color: darkTextColor }}>{item.title}</h4>
                             {dataToUse === editableBookedItems && (
                                 <Button
                                   type="button" 
@@ -764,7 +816,7 @@ const Checkout = () => {
                             <div className="flex flex-col gap-2 text-xs mt-1">
                               
                               <div className="flex items-center gap-2">
-                                <span className="font-medium w-8" style={{ color: darkTextColor }}>Qty:</span>
+                                <span className="font-sans w-8" style={{ color: darkTextColor }}>Qty:</span>
                                 <Button
                                   type="button" 
                                   variant="ghost"
@@ -797,7 +849,7 @@ const Checkout = () => {
                               </div>
                               
                               <div className="flex items-center gap-2">
-                                <span className="font-medium w-8" style={{ color: darkTextColor }}>Days:</span>
+                                <span className="font-sans w-8" style={{ color: darkTextColor }}>Days:</span>
                                 <Button
                                   type="button" 
                                   variant="ghost"
@@ -831,12 +883,12 @@ const Checkout = () => {
                               
                             </div>
                           ) : (
-                            <p className="text-xs" style={{ color: lightAccentColor }}>
+                            <p className="text-xs font-sans" style={{ color: lightAccentColor }}>
                               Qty: {item.quantity} × {item.rentalDays} days
                             </p>
                           )}
 
-                          <p className="text-sm font-semibold mt-1" style={{ color: primaryColor }}>
+                          <p className="text-sm font-sans mt-1" style={{ color: primaryColor }}>
                             ${(item.price * item.quantity * item.rentalDays).toFixed(2)}
                           </p>
                         </div>
@@ -868,7 +920,7 @@ const Checkout = () => {
                           </div>
 
                           {watchDeliveryRequired && (
-                            <p className="text-xs text-center" style={{ color: lightAccentColor }}>
+                            <p className="text-xs text-center font-sans" style={{ color: lightAccentColor }}>
                               + Delivery charges will be calculated based on location
                             </p>
                           )}

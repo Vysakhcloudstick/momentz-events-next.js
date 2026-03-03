@@ -45,7 +45,7 @@ export const addToCart = createAsyncThunk(
     "addToCart",
     async (payload: any, { rejectWithValue }) => {
         try {
-            const response = await axios.post('https://stapi.abhilashca.site/api/cart-datas', payload)
+            const response = await axios.post('https://strapi.momentzevents.com.au/api/cart-datas', payload)
             return response.data.data
         }
         catch (error: any) {
@@ -59,7 +59,7 @@ export const fetchCartItems = createAsyncThunk(
     "fetchCartItems",
     async ({cartId}:{cartId:string}, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://stapi.abhilashca.site/api/cart-datas?filters[cartId][\$eq]=${cartId}&populate=*`)
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/cart-datas?filters[cartId][\$eq]=${cartId}&populate=*`)
             return response.data.data
         }
         catch (error: any) {
@@ -72,7 +72,7 @@ export const fetchCartItems = createAsyncThunk(
 //     "addOrderSummary",
 //     async (payload: any, { rejectWithValue }) => {
 //         try {
-//             const response = await axios.post('https://stapi.abhilashca.site/api/order-summaries', payload)
+//             const response = await axios.post('https://strapi.momentzevents.com.au/api/order-summaries', payload)
 //             return response.data.data
 //         }
 //         catch (error: any) {
@@ -85,7 +85,7 @@ export const fetchCartItems = createAsyncThunk(
 //     "fetchOrderSummary",
 //     async (_, { rejectWithValue }) => {
 //         try {
-//             const response = await axios.get('https://stapi.abhilashca.site/api/order-summaries')
+//             const response = await axios.get('https://strapi.momentzevents.com.au/api/order-summaries')
 //             return response.data.data
 //         }
 //         catch (error: any) {
@@ -103,7 +103,7 @@ export const updateCartItemQuantity = createAsyncThunk(
     ) => {
         try {
             const response = await axios.put(
-                `https://stapi.abhilashca.site/api/cart-datas/${id}`,
+                `https://strapi.momentzevents.com.au/api/cart-datas/${id}`,
                 {
                     data: { quantity: item }
                 },
@@ -123,7 +123,7 @@ export const updateCartItemRentalDays = createAsyncThunk(
     "update/cartItemsrentalDays",
     async ({ id, day }: { id: number; day: number }, { rejectWithValue }) => {
         try {
-            const response = await axios.put(`https://stapi.abhilashca.site/api/cart-datas/${id}`, {
+            const response = await axios.put(`https://strapi.momentzevents.com.au/api/cart-datas/${id}`, {
                 data: { rentalDays: day }
             })
             return response.data.data
@@ -139,7 +139,7 @@ export const removeCartItem = createAsyncThunk(
     async ({ id }: { id: number}, { rejectWithValue }) => {
         try {
             console.log("id",id)
-            const response = await axios.delete(`https://stapi.abhilashca.site/api/cart-datas/${id}`)
+            const response = await axios.delete(`https://strapi.momentzevents.com.au/api/cart-datas/${id}`)
             return response.data.data
         }
         catch (error: any) {
@@ -153,7 +153,7 @@ export const removeAllCartItems =createAsyncThunk(
     "removeAllItems",
     async(_,{rejectWithValue})=>{
   try{
-    const resposne = await axios.delete(`https://stapi.abhilashca.site/api/cart-data/deleteAll`)
+    const resposne = await axios.delete(`https://strapi.momentzevents.com.au/api/cart-data/deleteAll`)
     return resposne.data.data
   }
   catch(error:any){

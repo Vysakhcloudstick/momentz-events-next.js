@@ -44,7 +44,7 @@ const ContactHero = () => {
         <div className="mb-8">
           {/* Badge Style - Updated to use Theme Colors */}
           <span 
-            className={`inline-block px-4 py-1 text-sm font-medium border border-[#bea27f] rounded-full mb-6`}
+            className={`inline-block px-4 py-1 text-sm font-sans border border-[#bea27f] rounded-full mb-6`}
             style={{ 
               backgroundColor: `text-[#BB9D77]`, // Primary color with 10% opacity
               color: primaryColor,
@@ -55,18 +55,18 @@ const ContactHero = () => {
         </div>
         <h1 className="text-6xl md:text-8xl font-light tracking-tight mb-8 leading-tight">
           {/* First part of headline: Dark Accent Color */}
-          <span className="text-transparent" style={{ color: darkTextColor }}>
+          <span className="text-transparent font-sans" style={{ color: primaryColor }}>
             Let's Create
           </span>
           <br />
           {/* Second part of headline: Primary Highlight Color (no gradient needed) */}
-          <span className="font-medium" style={{ color: primaryColor }}>
+          <span className="font-dancing" style={{ color: darkTextColor }}>
              Something Extraordinary
           </span>
         </h1>
         {/* Paragraph Text: Secondary Accent Color */}
         <p 
-          className={`text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-light mb-12`}
+          className={`text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-sans mb-12`}
           style={{ color: lightAccentColor }}
         >
          Ready to bring your vision to life? We're here to make your event unforgettable with our premium services and attention to detail.

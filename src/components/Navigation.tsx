@@ -24,13 +24,12 @@ useEffect(()=>{
  dispatch(fetchLogo())
   },[dispatch])
   
-  // Force dark styling for hire, product detail, contact, gallery, cart, and checkout pages
   const isDarkNavigation = location.pathname === '/contact' || location.pathname.startsWith('/hire') || location.pathname === '/gallery' || location.pathname === '/cart' || location.pathname === '/checkout' || location.pathname === '/order-success';
   
   console.log('Navigation - Current path:', location.pathname, 'isDarkNavigation:', isDarkNavigation);
 
   const navItems = [
-    // { name: "Hire", href: "/hire", isRoute: true },
+      {name: "Hire", href: "/hire", isRoute: true},
     { name: "Contact", href: "/contact", isRoute: true },
     { name: "Gallery", href: "/gallery", isRoute: true },
   ];
@@ -39,11 +38,10 @@ useEffect(()=>{
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isDarkNavigation ? 'bg-white shadow-lg border-b border-gray-200' : ''}`}>
       <nav className="max-w-7xl mx-auto px-8 py-6">
         <div className="flex items-center justify-between">
-          {/* Logo */}
           <div className="flex items-center">
             <Link to="/">
               <img
-              src={`https://stapi.abhilashca.site${logoImage?.logo?.url}`}
+              src={`https://strapi.momentzevents.com.au${logoImage?.logo?.url}`}
               alt="Momentz Events"
                 className={`h-8 w-auto transition-all duration-300 ${isDarkNavigation ? 'brightness-0 invert-0' : 'opacity-90'}`}
                 style={isDarkNavigation ? { filter: 'brightness(0) saturate(100%)' } : {}}
@@ -51,14 +49,13 @@ useEffect(()=>{
             </Link>
           </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-12">
+          <div className="hidden md:flex items-center space-x-12 font-sans">
             {navItems.map((item) => (
               item.isRoute ? (
                 <Link
                   key={item.name}
                   to={item.href}
-                   className={`transition-all duration-300 ${isDarkNavigation ? 'text-black font-semibold hover:text-primary' : 'text-white/70 hover:text-white'} text-sm tracking-wide`}
+                   className={`transition-all duration-300 ${isDarkNavigation ? 'text-black font-semibold hover:text-[#BB9D77]' : 'text-white/70 hover:text-white'} text-sm tracking-wide`}
                 >
                   {item.name}
                 </Link>
@@ -66,7 +63,7 @@ useEffect(()=>{
                 <a
                   key={item.name}
                   href={item.href}
-                  className={`transition-all duration-300 ${isDarkNavigation ? 'text-black font-semibold hover:text-primary' : 'text-white/70 hover:text-white'} text-sm tracking-wide`}
+                  className={`transition-all duration-300 ${isDarkNavigation ? 'text-black font-semibold hover:text-[#BB9D77]' : 'text-white/70 hover:text-white'} text-sm tracking-wide`}
                 >
                   {item.name}
                 </a>
@@ -89,7 +86,6 @@ useEffect(()=>{
             </Link>
           </div>
 
-          {/* Mobile Menu Button */}
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -100,7 +96,6 @@ useEffect(()=>{
           </div>
         </div>
 
-        {/* Mobile Navigation */}
         {isMenuOpen && (
           <div className={`md:hidden mt-8 py-6 ${isDarkNavigation ? 'bg-white shadow-lg' : 'bg-black/20 backdrop-blur-sm'} rounded-lg`}>
             <div className="flex flex-col space-y-4 px-4">
