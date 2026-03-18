@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import Hero from "@/components/Hero";
+import ProductCatalog from "@/components/ProductCatalog";
 
 const Index = () => {
   
@@ -15,6 +16,7 @@ const Index = () => {
   return (
     <main className="min-h-screen">
       <Hero />
+      <ProductCatalog />
     </main>
   );
 };
