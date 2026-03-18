@@ -3,12 +3,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { 
-  ShoppingCart, 
-  Star, 
-  ArrowLeft, 
-  Plus, 
-  Minus, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import {
+  ShoppingCart,
+  Star,
+  ArrowLeft,
+  Plus,
+  Minus,
   Heart,
   Share,
   Calendar,
@@ -16,267 +25,399 @@ import {
   Truck,
   Clock,
   ChevronRight,
-  Home
+  Home,
+  CheckCircle,
+  Users,
+  Sparkles,
+  ShieldCheck,
+
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/contexts/CartContext";
-import tableRound from "@/assets/table-round.jpg";
-import gazeboWhite from "@/assets/gazebo-white.jpg";
-import ledLights from "@/assets/led-lights.jpg";
-import chiavariChairs from "@/assets/chiavari-chairs.jpg";
-import whiteLinen from "@/assets/white-linen.jpg";
-import artificialFlowers from "@/assets/artificial-flowers.jpg";
+import { fetchProductData } from "@/redux/slice/productSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { addToCart, fetchCartItems, updateCartItemQuantity } from "@/redux/slice/CartSlice";
+import { useToast } from "@/components/ui/use-toast";
+
+const PRIMARY = 'bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white';
+const PRIMARY_TEXT = 'text-[#BB9D77]';
+const PRIMARY_BORDER = 'border-[#BB9D77]';
+const PRIMARY_BG_LIGHT = 'bg-[#BB9D77]/10';
+const DARK_TEXT = 'text-[#3A332C]';
+const LIGHT_ACCENT_TEXT = 'text-[#8C8681]';
+const CANVAS_BG = 'bg-[#F5F2ED]';
+const CARD_BG = 'bg-[#FFFFFF]';
+const BORDER_COLOR = 'border-[#E5E0DA]';
 
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+
+
   const { addItem } = useCart();
+  const dispatch = useAppDispatch()
+  const { productData } = useAppSelector((state) => state.product)
+  const { cartData } = useAppSelector((state) => state.cart)
+  const cartId = localStorage.getItem("cartId")
 
-  // Sample products data (in a real app, this would come from an API)
-  const products = [
-    {
-      id: 1,
-      name: "Round Dining Tables",
-      category: "TABLES",
-      price: 45,
-      image: tableRound,
-      images: [tableRound, gazeboWhite, ledLights], // Multiple images for gallery
-      description: "Premium round tables seating 8-10 guests, perfect for elegant dining experiences at weddings and special events.",
-      longDescription: "Our premium round dining tables are crafted from high-quality materials and designed to seat 8-10 guests comfortably. Each table features an elegant design that complements any event theme, from rustic outdoor weddings to sophisticated corporate gatherings. The tables are easy to set up and can be paired with our premium linens and centerpieces.",
-      rating: 4.8,
-      reviewCount: 127,
-      availability: "Available",
-      features: ["Seats 8-10", "White linen available", "Elegant design", "Weather resistant", "Easy setup"],
-      specifications: {
-        "Diameter": "60 inches",
-        "Height": "30 inches",
-        "Material": "High-grade wood composite",
-        "Weight": "45 lbs",
-        "Setup": "Tool-free assembly"
-      },
-      rentalTerms: ["Minimum 1-day rental", "Setup service available", "Free delivery within 10 miles"],
-      relatedProducts: [2, 4, 5]
-    }
-    // ... other products would be here
-  ];
 
-  // Find the product by ID
-  const product = products.find(p => p.id === parseInt(id || "1")) || products[0];
+  const getCartItems = async () => {
+    await dispatch(fetchCartItems({ cartId }))
+  }
+
+
+
+  useEffect(() => {
+    dispatch(fetchProductData())
+    getCartItems()
+  }, [dispatch])
+
+  const product = productData?.find(p => p.id === Number(id))
+
 
   const incrementQuantity = () => setQuantity(prev => prev + 1);
   const decrementQuantity = () => setQuantity(prev => Math.max(1, prev - 1));
 
-  const handleAddToCart = () => {
-    addItem({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      category: product.category,
+  const relatedProducts = productData
+    ?.filter(p => p.category === product?.category && p.id !== product?.id)
+    ?.slice(0, 3);
+
+
+  const handleAddToCart = async () => {
+
+
+    if (!product || product.availability === 'Unavailable') {
+
+      toast({
+        title: "Product Unavailable",
+        description: `Sorry, ${product?.title || 'this item'} is currently out of stock for immediate booking.`,
+        variant: "destructive",
+      });
+
+      return;
+    }
+    const exisitingCartItem = cartData?.find(p => p.title === product?.title);
+
+    const itemData = {
+      cartId: cartId,
+      title: product?.title,
+      price: product?.price,
+      image: product?.image?.id,
+      category: product?.category,
       rentalDays: 1,
-      quantity: quantity
-    });
-    
-    // Show success message or redirect to cart
-    alert(`Added ${quantity} x ${product.name} to cart!`);
+    };
+
+    try {
+      if (exisitingCartItem) {
+
+        const newTotalQuantity = exisitingCartItem.quantity + quantity;
+
+
+
+
+        await dispatch(updateCartItemQuantity({ id: exisitingCartItem.id, item: newTotalQuantity }));
+        getCartItems()
+
+        setSuccessMessage(`Updated quantity to ${newTotalQuantity} for ${product.title} in your cart!`);
+        setIsSuccessDialogOpen(true);
+
+      } else {
+
+        const createPayload = {
+          data: {
+            ...itemData,
+            quantity: quantity
+          }
+        };
+
+        await dispatch(addToCart(createPayload));
+
+
+        setSuccessMessage(`Added ${quantity} ${product.title} to your cart successfully!`);
+        setIsSuccessDialogOpen(true);
+      }
+
+      getCartItems()
+
+      addItem({
+        id: Number(product.id),
+        title: product?.title,
+        price: product?.price,
+        image: product?.image?.url,
+        category: product?.category,
+        rentalDays: 1,
+        quantity: quantity
+      });
+
+    } catch (error: any) {
+      console.error("Error in handleAddToCart:", error);
+      toast({
+        title: "Failed",
+        description: `Failed to add item to cart`,
+        variant: "destructive",
+      });
+    }
   };
 
-  const totalPrice = product.price * quantity;
+  const totalPrice = product?.price * quantity;
+
+
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-20">
-      {/* Breadcrumb Navigation */}
-      <div className="bg-white border-b border-slate-100">
-        <div className="max-w-7xl mx-auto px-6 py-4">
+    <div className={`min-h-screen pt-20 ${CANVAS_BG}`}>
+      <Dialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+        <DialogContent className={`sm:max-w-[425px] ${CANVAS_BG}`}>
+          <DialogHeader className="flex items-center text-center pt-4">
+            <CheckCircle className="h-8 w-8 text-green-500 mb-2" />
+            <DialogTitle className={`text-2xl font-sans ${PRIMARY_TEXT}`}>Success!</DialogTitle>
+            <DialogDescription className={`text-base text-center font-sans ${LIGHT_ACCENT_TEXT}`}>
+              {successMessage}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center">
+            <DialogClose asChild>
+              <Button onClick={() => navigate('/cart')} className={`${PRIMARY}`}>
+                <ShoppingCart className="h-4 w-4 mr-2" />
+                View Cart
+              </Button>
+            </DialogClose>
+            <DialogClose asChild>
+              <Button onClick={() => navigate('/hire')} className={`hover:bg-transparent my-2 sm:my-0 hover:${PRIMARY_TEXT} hover:${BORDER_COLOR}`} variant="outline">
+                Continue Shopping
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <div className={`pt-10`}>
+        <div className="max-w-7xl mx-auto  py-4">
           <nav className="flex items-center space-x-2 text-sm">
-            <Link 
-              to="/" 
-              className="flex items-center text-slate-500 hover:text-primary transition-colors duration-200 group"
+            <Link
+              to="/"
+              className={`flex items-center ${LIGHT_ACCENT_TEXT} hover:${PRIMARY_TEXT} transition-colors duration-200 group`}
             >
               <Home className="h-4 w-4 mr-1 group-hover:scale-110 transition-transform duration-200" />
-              <span className="font-medium">Home</span>
+              <span className="font-sans">Home</span>
             </Link>
-            <ChevronRight className="h-4 w-4 text-slate-300" />
-            <Link 
-              to="/hire" 
-              className="text-slate-500 hover:text-primary transition-colors duration-200 font-medium hover:underline decoration-primary decoration-2 underline-offset-4"
+            <ChevronRight className={`h-4 w-4 ${LIGHT_ACCENT_TEXT}`} />
+            <Link
+              to="/hire"
+              className={`${LIGHT_ACCENT_TEXT} hover:${PRIMARY_TEXT} transition-colors duration-200 font-sans hover:underline decoration-primary decoration-2 underline-offset-4`}
             >
               Hire
             </Link>
-            <ChevronRight className="h-4 w-4 text-slate-300" />
-            <span className="text-slate-400 font-medium">
-              {product.category}
-            </span>
-            <ChevronRight className="h-4 w-4 text-slate-300" />
-            <span className="text-slate-700 font-semibold max-w-xs truncate">
-              {product.name}
+            {/* <ChevronRight className={`h-4 w-4 ${LIGHT_ACCENT_TEXT}`} />
+            <span className={`${LIGHT_ACCENT_TEXT} font-medium`}>
+                {product?.category}
+            </span> */}
+            <ChevronRight className={`h-4 w-4 ${LIGHT_ACCENT_TEXT}`} />
+            <span className={`${DARK_TEXT} font-sans max-w-xs truncate`}>
+              {product?.title}
             </span>
           </nav>
         </div>
       </div>
+      <div className="max-w-7xl mx-auto px-6 py-10">
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Back button */}
-        <Button
-          variant="ghost"
-          onClick={() => navigate(-1)}
-          className="mb-6 hover:bg-slate-100"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Products
-        </Button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Product Images */}
-          <div className="space-y-4">
-            <div className="aspect-square bg-white rounded-xl overflow-hidden shadow-sm">
-              <img
-                src={product.images?.[selectedImageIndex] || product.image}
-                alt={product.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            
-            {/* Image thumbnails */}
-            {product.images && product.images.length > 1 && (
-              <div className="flex gap-3">
-                {product.images.map((img, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setSelectedImageIndex(index)}
-                    className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors ${
-                      selectedImageIndex === index ? 'border-primary' : 'border-slate-200'
-                    }`}
-                  >
-                    <img src={img} alt={`${product.name} ${index + 1}`} className="w-full h-full object-cover" />
-                  </button>
-                ))}
+
+        <div className="grid grid-cols-1 lg:grid-cols-5 bg-white rounded-2xl overflow-hidden shadow-2xl shadow-gray-200">
+
+
+          <div className={`lg:col-span-3 p-10 space-y-6`}>
+            <div className="flex flex-col items-center space-y-6">
+
+              <div className={`aspect-square w-full rounded-xl overflow-hidden relative border ${BORDER_COLOR}`}>
+                <img
+                  src={selectedImageIndex ? `https://strapi.momentzevents.com.au${selectedImageIndex}` : `https://strapi.momentzevents.com.au${product?.image?.url}`}
+                  alt={product?.title}
+
+                  className="w-full h-full object-contain transition-transform duration-500 ease-in-out"
+
+                />
               </div>
-            )}
+
+
+              <div className="flex flex-col items-center w-full">
+
+
+
+
+                <div className="flex gap-4 overflow-x-auto pb-2 justify-center">
+
+                  <button
+                    onClick={() => setSelectedImageIndex(0)}
+                    className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${!selectedImageIndex ? PRIMARY_BORDER : BORDER_COLOR
+                      }`}
+                  >
+                    <img
+                      src={`https://strapi.momentzevents.com.au${product?.image?.url}`}
+                      alt={`${product?.title} thumbnail 1`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+
+
+                  {product?.imageThumbnail?.map((thumb, index) => (
+                    <button
+                      key={thumb.id || index}
+                      onClick={() => setSelectedImageIndex(thumb?.url)}
+                      className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${selectedImageIndex === thumb?.url ? PRIMARY_BORDER : BORDER_COLOR
+                        }`}
+                    >
+                      <img
+                        src={`https://strapi.momentzevents.com.au${thumb?.url}`}
+                        alt={`${product?.title} thumbnail ${index + 2}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Product Details */}
-          <div className="space-y-6">
-            <div>
-              <Badge variant="outline" className="mb-3 border-primary text-primary">
-                {product.category}
+
+
+          <div className={`lg:col-span-2 p-10 border-l ${BORDER_COLOR} space-y-8`}>
+
+
+            <div className="space-y-3">
+
+              <Badge variant="outline" className={`mb-3 ${PRIMARY_BORDER} ${PRIMARY_TEXT}`}>
+                {product?.category}
               </Badge>
-              <h1 className="text-3xl font-bold text-slate-900 mb-2">{product.name}</h1>
-              <div className="flex items-center gap-3 mb-4">
+
+              <h1 className={`text-4xl font-sans ${DARK_TEXT}`}>{product?.title}</h1>
+              <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1">
                   <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                  <span className="font-medium text-slate-700">{product.rating}</span>
+                  <span className={`font-sans ${DARK_TEXT}`}>{product?.rating}</span>
                 </div>
-                <span className="text-slate-500">({product.reviewCount} reviews)</span>
+                <span className={`${LIGHT_ACCENT_TEXT}`}>{product?.review}</span>
                 <Badge className="bg-green-100 text-green-800 border-green-200">
-                  {product.availability}
+                  {product?.availability}
                 </Badge>
               </div>
             </div>
 
-            {/* Price */}
-            <div className="bg-slate-100 rounded-xl p-6">
-              <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-4xl font-bold text-primary">${product.price}</span>
-                <span className="text-slate-600">per day</span>
-              </div>
-              <p className="text-sm text-slate-600">Minimum 1-day rental</p>
-            </div>
 
-            {/* Quantity Selection */}
-            <div className="space-y-3">
-              <label className="text-sm font-medium text-slate-700">Quantity</label>
-              <div className="flex items-center gap-3">
+
+
+
+            <div className={`p-10 ${PRIMARY_BG_LIGHT} rounded-xl space-y-6`}>
+
+
+              <div className="flex justify-between items-center pb-4 border-b border-[#BB9D77]/20">
+                <span className={`text-4xl font-sans ${PRIMARY_TEXT}`}>${product?.price}</span>
+                <span className={`text-lg ${DARK_TEXT}`}>per day</span>
+              </div>
+
+
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row justify-between items-center   text-center">
+                  <label className={`text-lg font-sans  my-2 ${DARK_TEXT}`}>Quantity</label>
+
+                  <div className="flex items-center border my-2 border-gray-300 rounded-lg overflow-hidden">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={decrementQuantity}
+                      disabled={quantity <= 1}
+                      className="h-10 w-10 hover:bg-transparent text-xl text-[#3A332C]"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </Button>
+                    <Input
+                      type="number"
+                      value={quantity}
+                      onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                      className="w-16 h-10 text-center text-lg font-sans border-y-0 border-x border-gray-300 focus-visible:ring-0 rounded-none"
+                      min="1"
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={incrementQuantity}
+                      className="h-10 w-10 text-xl text-[#3A332C] hover:bg-transparent"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+
+
+                <div className="flex justify-between items-center pt-2">
+                  <span className={`font-sans ${DARK_TEXT}`}>Total Price:</span>
+                  <span className={`text-2xl font-sans ${PRIMARY_TEXT}`}>${totalPrice}</span>
+                </div>
+              </div>
+
+
+
+              <div className="flex gap-4 pt-4">
+                <Button
+                  onClick={handleAddToCart}
+
+                  className={`flex-1 ${PRIMARY} h-12 text-sm font-sans`}
+                >
+                  <ShoppingCart className="h-5 w-5 mr-2" />
+                  ADD TO CART
+                </Button>
+
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={decrementQuantity}
-                  disabled={quantity <= 1}
-                  className="h-10 w-10"
+                  className={` hidden sm:block h-12 w-12 border ${PRIMARY_BORDER} ${PRIMARY_TEXT} hover:bg-transparent hover:${PRIMARY_TEXT}`}
                 >
-                  <Minus className="h-4 w-4" />
-                </Button>
-                <Input
-                  type="number"
-                  value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-20 text-center"
-                  min="1"
-                />
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={incrementQuantity}
-                  className="h-10 w-10"
-                >
-                  <Plus className="h-4 w-4" />
+                  <Heart className="h-5 w-5 ms-4" />
                 </Button>
               </div>
             </div>
 
-            {/* Total Price */}
-            <div className="bg-primary/5 rounded-xl p-4">
-              <div className="flex justify-between items-center">
-                <span className="font-medium text-slate-700">Total ({quantity} item{quantity > 1 ? 's' : ''})</span>
-                <span className="text-2xl font-bold text-primary">${totalPrice}</span>
-              </div>
-            </div>
 
-            {/* Action Buttons */}
-            <div className="flex gap-3">
-              <Button
-                onClick={handleAddToCart}
-                className="flex-1 bg-primary hover:bg-primary/90 text-white h-12"
-              >
-                <ShoppingCart className="h-5 w-5 mr-2" />
-                Add to Cart
-              </Button>
-              <Button variant="outline" size="icon" className="h-12 w-12">
-                <Heart className="h-5 w-5" />
-              </Button>
-              <Button variant="outline" size="icon" className="h-12 w-12">
-                <Share className="h-5 w-5" />
-              </Button>
-            </div>
+            <div className={`grid grid-cols-3 gap-4 pt-8 border-t ${BORDER_COLOR}`}>
+              <div className="text-center">
+                <Star className={`h-6 w-6 mx-auto mb-2 ${PRIMARY_TEXT}`} />
+                <p className={`text-xs ${LIGHT_ACCENT_TEXT}`}>Quality</p>
+              </div>
+              <div className="text-center">
+                <Users className={`h-6 w-6 mx-auto mb-2 ${PRIMARY_TEXT}`} />
+                <p className={`text-xs ${LIGHT_ACCENT_TEXT}`}>Expertise</p>
+              </div>
 
-            {/* Service Features */}
-            <div className="grid grid-cols-3 gap-4 pt-6 border-t">
               <div className="text-center">
-                <Truck className="h-6 w-6 mx-auto mb-2 text-primary" />
-                <p className="text-xs text-slate-600">Free Delivery</p>
+                <ShieldCheck className={`h-6 w-6 mx-auto mb-2 ${PRIMARY_TEXT}`} />
+                <p className={`text-xs ${LIGHT_ACCENT_TEXT}`}>Trust</p>
               </div>
-              <div className="text-center">
-                <Shield className="h-6 w-6 mx-auto mb-2 text-primary" />
-                <p className="text-xs text-slate-600">Insured Items</p>
-              </div>
-              <div className="text-center">
-                <Clock className="h-6 w-6 mx-auto mb-2 text-primary" />
-                <p className="text-xs text-slate-600">24/7 Support</p>
-              </div>
+
             </div>
           </div>
         </div>
 
-        {/* Product Details Tabs */}
         <div className="mt-16 space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Description */}
-            <Card className="lg:col-span-2 bg-white shadow-sm border border-slate-200">
-              <CardHeader className="border-b border-slate-100">
-                <CardTitle className="text-2xl font-semibold text-slate-900">Description</CardTitle>
+
+          <div className="grid grid-cols-1  gap-8">
+            <Card className={`lg:col-span-2 ${CARD_BG} shadow-sm border ${BORDER_COLOR}`}>
+              <CardHeader className={`border-b ${BORDER_COLOR}`}>
+                <CardTitle className={`text-2xl font-sans ${DARK_TEXT}`}>Description</CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
-                <p className="text-slate-600 leading-relaxed mb-6">
-                  {product.longDescription}
+                <p className={`${LIGHT_ACCENT_TEXT} leading-relaxed mb-6`}>
+                  {product?.detailDescription}
                 </p>
                 <div className="space-y-3">
-                  <h4 className="font-semibold text-slate-800 text-lg">Key Features:</h4>
-                  <div className="grid grid-cols-1 gap-2">
-                    {product.features.map((feature, index) => (
-                      <div key={index} className="flex items-center gap-3 text-sm text-slate-600 bg-slate-50 p-3 rounded-lg">
-                        <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0"></div>
+                  <h4 className={`font-sans ${DARK_TEXT} text-lg`}>Key Features:</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> 
+                    {product?.descriptionFeatures.split('\n').map((feature, index) => (
+                      <div key={index} className={`flex items-start gap-3 text-sm ${LIGHT_ACCENT_TEXT} bg-[#F5F2ED] p-3 rounded-lg`}>
+                        <div className={`w-2 h-2 mt-1 ${PRIMARY} rounded-full flex-shrink-0`}></div>
                         <span>{feature}</span>
                       </div>
                     ))}
@@ -285,35 +426,44 @@ const ProductDetail = () => {
               </CardContent>
             </Card>
 
-            {/* Specifications */}
-            <Card className="bg-white shadow-sm border border-slate-200">
-              <CardHeader className="border-b border-slate-100">
-                <CardTitle className="text-2xl font-semibold text-slate-900">Specifications</CardTitle>
+            {/* Specifications Card */}
+            {/* <Card className={`${CARD_BG} shadow-sm border ${BORDER_COLOR}`}>
+              <CardHeader className={`border-b ${BORDER_COLOR}`}>
+                <CardTitle className={`text-2xl font-semibold ${DARK_TEXT}`}>Specifications</CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
                 <div className="space-y-4">
-                  {Object.entries(product.specifications).map(([key, value]) => (
-                    <div key={key} className="flex justify-between items-center py-3 border-b border-slate-100 last:border-b-0">
-                      <span className="text-slate-600 font-medium">{key}:</span>
-                      <span className="font-semibold text-slate-800 text-right">{value}</span>
+                  {product?.specifications && (
+                    <div className="space-y-4">
+                      {Object.entries(product.specifications)
+                        .filter(([key]) => key !== "id")
+                        .map(([key, value]) => (
+                          <div
+                            key={key}
+                            className={`flex justify-between items-center py-3 border-b ${BORDER_COLOR} last:border-b-0`}
+                          >
+                            <span className={`${LIGHT_ACCENT_TEXT} font-medium`}>{key}:</span>
+                            <span className={`font-semibold ${DARK_TEXT} text-right`}>{String(value)}</span>
+                          </div>
+                        ))}
                     </div>
-                  ))}
+                  )}
+
                 </div>
               </CardContent>
-            </Card>
+            </Card> */}
           </div>
 
-          {/* Rental Terms */}
-          <Card className="bg-white shadow-sm border border-slate-200">
-            <CardHeader className="border-b border-slate-100">
-              <CardTitle className="text-2xl font-semibold text-slate-900">Rental Terms</CardTitle>
+          <Card className={`${CARD_BG} shadow-sm border ${BORDER_COLOR}`}>
+            <CardHeader className={`border-b ${BORDER_COLOR}`}>
+              <CardTitle className={`text-2xl font-sans ${DARK_TEXT}`}>Rental Terms</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {product.rentalTerms.map((term, index) => (
-                  <div key={index} className="flex items-center gap-3 p-4 bg-slate-50 rounded-lg">
-                    <Calendar className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-slate-700 font-medium">{term}</span>
+                {product?.RentalTerms.split('\n').map((term, index) => (
+                  <div key={index} className="flex items-center gap-3 p-4 bg-[#F5F2ED] rounded-lg">
+                    <Calendar className={`h-5 w-5 ${PRIMARY_TEXT} flex-shrink-0`} />
+                    <span className={`${DARK_TEXT} font-sans`}>{term}</span>
                   </div>
                 ))}
               </div>
@@ -321,82 +471,109 @@ const ProductDetail = () => {
           </Card>
         </div>
 
-        {/* Related Products Section - Moved to bottom */}
-        <div className="mt-20 pt-12 border-t border-slate-200">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">You might also like</h2>
-            <p className="text-slate-600 max-w-2xl mx-auto">
-              Discover more premium rental items that complement your selection
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {products.slice(1, 4).map((relatedProduct) => (
-              <Card key={relatedProduct.id} className="group hover:shadow-lg transition-all duration-300 bg-white">
-                <div className="relative overflow-hidden rounded-t-lg">
-                  <img
-                    src={relatedProduct.image}
-                    alt={relatedProduct.name}
-                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <Badge className="absolute top-3 right-3 bg-green-500 hover:bg-green-600">
-                    Available
-                  </Badge>
-                </div>
-                <CardHeader className="pb-3">
-                  <div className="flex justify-between items-start mb-2">
-                    <Badge variant="outline" className="text-xs border-primary text-primary">
-                      {relatedProduct.category}
-                    </Badge>
-                    <div className="flex items-center gap-1">
-                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      <span className="text-sm text-slate-600">{relatedProduct.rating}</span>
+        <div className={`mt-20 pt-12 border-t ${BORDER_COLOR}`}>
+          {relatedProducts && relatedProducts.length > 0 && (
+            <div className={`mt-20 pt-12 border-t ${BORDER_COLOR}`}>
+
+              <div className="text-center mb-12">
+                <h2 className={`text-3xl font-sans ${DARK_TEXT} mb-4`}>You might also like</h2>
+                <p className={`${LIGHT_ACCENT_TEXT} max-w-2xl mx-auto font-sans`}>
+                  Discover more premium rental items that complement your selection
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {relatedProducts.map((relatedProduct) => (
+                  <Card
+                    key={relatedProduct?.id}
+                    className={`group hover:shadow-lg transition-all duration-300 ${CARD_BG} border ${BORDER_COLOR}`}
+                  >
+                    <div className="relative overflow-hidden rounded-t-lg">
+                      <img
+                        src={`https://strapi.momentzevents.com.au${relatedProduct?.image?.url}`}
+                        alt={relatedProduct?.title}
+                        className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <Badge className="absolute top-3 right-3 bg-green-500 hover:bg-green-600">
+                        Available
+                      </Badge>
                     </div>
-                  </div>
-                  <CardTitle className="text-lg mb-2">
-                    <Link 
-                      to={`/hire/${relatedProduct.id}`}
-                      className="hover:text-primary transition-colors"
-                    >
-                      {relatedProduct.name}
-                    </Link>
-                  </CardTitle>
-                  <p className="text-sm text-slate-600 mb-3">{relatedProduct.description}</p>
-                  <div className="flex justify-between items-center">
-                    <div className="text-xl font-bold text-primary">${relatedProduct.price}/day</div>
-                    <Button size="sm" variant="outline">
-                      <ShoppingCart className="h-4 w-4 mr-1" />
-                      Add
-                    </Button>
-                  </div>
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
+
+                    <CardHeader className="pb-3">
+                      <div className="flex justify-between items-start mb-2">
+                        <Badge variant="outline" className={`text-xs ${PRIMARY_BORDER} ${PRIMARY_TEXT}`}>
+                          {relatedProduct?.category}
+                        </Badge>
+
+                        <div className="flex items-center gap-1">
+                          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                          <span className={`text-sm ${LIGHT_ACCENT_TEXT}`}>
+                            {relatedProduct?.rating}
+                          </span>
+                        </div>
+                      </div>
+
+                      <CardTitle className={`text-lg mb-2 ${DARK_TEXT}`}>
+                        <Link
+                          to={`/hire/${relatedProduct?.id}`}
+                          className={`hover:${PRIMARY_TEXT} transition-colors`}
+                        >
+                          {relatedProduct?.title}
+                        </Link>
+                      </CardTitle>
+
+                      <p className={`text-sm ${LIGHT_ACCENT_TEXT} mb-3`}>
+                        {relatedProduct?.description}
+                      </p>
+
+                      <div className="flex justify-between items-center">
+                        <div className={`text-xl font-sans ${PRIMARY_TEXT}`}>
+                          ${relatedProduct?.price}/day
+                        </div>
+
+                        <Button
+                          onClick={handleAddToCart}
+                          className={`hover:bg-transparent hover:${PRIMARY_TEXT} hover:border ${BORDER_COLOR}`}
+                          size="sm"
+                          variant="outline"
+                        >
+                          <ShoppingCart className="h-4 w-4 mr-1" />
+                          Add
+                        </Button>
+                      </div>
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
+
+            </div>
+          )}
+
+
         </div>
 
-        {/* Call to Action Footer */}
-        <div className="mt-16 mb-8 text-center bg-gradient-to-r from-primary/5 to-accent/5 rounded-2xl p-12">
-          <h3 className="text-2xl font-bold text-slate-900 mb-4">
+        <div className={`mt-16 mb-8 text-center bg-gradient-to-r from-[#BB9D77]/5 to-[#E5E0DA]/5 rounded-2xl p-12`}>
+          <h3 className={`text-3xl font-dancing ${DARK_TEXT} mb-4`}>
             Ready to make your event unforgettable?
           </h3>
-          <p className="text-slate-600 mb-6 max-w-xl mx-auto">
+          <p className={`${LIGHT_ACCENT_TEXT} mb-6 max-w-xl mx-auto font-sans`}>
             Contact our team for personalized recommendations and custom packages
           </p>
           <div className="flex gap-4 justify-center">
-            <Link to="/contact">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
-                Get Quote
-              </Button>
-            </Link>
-            <Link to="/hire">
-              <Button size="lg" variant="outline">
-                Browse More
-              </Button>
-            </Link>
+
+            <Button onClick={() => navigate('/contact')}  className={` py-5 px-6 text-md ${PRIMARY}`}>
+              Get Quote
+            </Button>
+
+
+            <Button onClick={() => navigate('/hire')} className={`py-5 px-6 text-md hover:bg-transparent hover:${PRIMARY_TEXT} hover:border ${BORDER_COLOR}`}  variant="outline">
+              Browse More
+            </Button>
+
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 

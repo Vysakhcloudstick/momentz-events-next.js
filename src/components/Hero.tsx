@@ -1,57 +1,111 @@
 import { Button } from "@/components/ui/button";
-import heroVideoPoster from "@/assets/hero-video-poster.jpg";
+import { Link, useNavigate } from "react-router-dom";
+import { fetchLandingData } from "@/redux/slice/landingSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { useEffect } from "react";
+
+// --- Reusable Split Title Renderer ---
+const RenderSplitTitle = ({ text = "", gradient }) => {
+  const words = text.trim().split(" ").filter(Boolean);
+  const lastWord = words.pop() || "";
+  const firstPart = words.join(" ");
+
+  const isSingle = words.length === 0;
+
+  return (
+    <h1 className="text-5xl md:text-7xl lg:text-8xl leading-[0.9] tracking-tight mb-8 ">
+      {!isSingle ? (
+        <>
+          <span className="block mb-2 font-thin opacity-90  text-[#ffffffed] font-dancing">
+            {firstPart}
+          </span>
+
+          <span
+            className="block  text-6xl md:text-8xl lg:text-9xl 
+              bg-clip-text text-transparent font-dancing "
+            style={{ backgroundImage: gradient }}
+          >
+           {lastWord?.[0]?.toUpperCase() + lastWord?.slice(1)}
+          </span>
+        </>
+      ) : (
+        <span
+          className="block font-bold bg-clip-text text-transparent font-dancing "
+          style={{ backgroundImage: gradient }}
+        >
+         {lastWord?.[0]?.toUpperCase() + lastWord?.slice(1)}
+        </span>
+      )}
+    </h1>
+  );
+};
+
+const PRIMARY = "bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white"; 
+const PRIMARY_TEXT = "text-[#BB9D77]"; 
+const PRIMARY_BORDER = "border-[#BB9D77]"; 
 
 const Hero = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const { landingData } = useAppSelector((state) => state.landing);
+
+  useEffect(() => {
+    console.log(";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;y")
+    dispatch(fetchLandingData());
+  }, []);
+
+ 
+
+    
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      
       {/* Video Background */}
       <div className="absolute inset-0 z-0">
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          poster={heroVideoPoster}
-          className="w-full h-full object-cover"
-        >
-          <source src="https://videos.pexels.com/video-files/28572592/12423709_1920_1080_25fps.mp4" type="video/mp4" />
-          <source src="https://videos.pexels.com/video-files/28572592/12423709_1280_720_25fps.mp4" type="video/mp4" />
+        <video autoPlay muted loop playsInline className="w-full h-full object-cover" 
+          src={`https://strapi.momentzevents.com.au${landingData?.herovideo?.url}`} >
+         
         </video>
-        {/* Minimal overlay */}
-        <div className="absolute inset-0 bg-black/30" />
+        <div className="absolute inset-0 bg-black/50" />
       </div>
 
-      {/* Content */}
+      {/* Hero Content */}
       <div className="relative z-10 text-center px-8 max-w-4xl mx-auto">
-        {/* Main Heading */}
-        <h1 className="text-5xl md:text-7xl lg:text-8xl mb-8 text-white leading-[0.9] tracking-tight">
-          <span className="block font-thin opacity-90 mb-2">Creating</span>
-          <span className="block font-normal">Unforgettable</span>
-          <span className="block font-bold text-6xl md:text-8xl lg:text-9xl bg-gradient-to-r from-primary via-white to-accent bg-clip-text text-transparent mt-4">
-            Moments
-          </span>
-        </h1>
+        
+        {/* Dynamic Split Title */}
+        <RenderSplitTitle
+          text={landingData?.title || "Creating Unforgettable Moments"}
+          gradient="linear-gradient(to right, #BB9D77, #eecea6, #ece0d0)"
+        />
 
         {/* Subtitle */}
-        <p className="text-lg md:text-xl text-white/60 mb-12 max-w-2xl mx-auto font-light leading-relaxed">
-          Luxury event planning across Australia
+        <p className="text-lg md:text-lg text-white/80 mb-12 max-w-2xl mx-auto font-sans leading-relaxed">
+          {landingData?.subtitle || "Luxury event planning across Australia"}
         </p>
 
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <Button 
-            size="lg" 
-            className="bg-primary text-black hover:bg-primary/90 px-12 py-6 text-base font-medium tracking-wide transition-all duration-300"
+
+          <Button
+            size="lg"
+            className={`${PRIMARY} px-12 py-6 text-base font-medium tracking-wide shadow-lg shadow-[#BB9D77]/40`}
+            onClick={() => navigate("/gallery")}
           >
-            Plan Your Event
+            {landingData?.button1 || "Plan Your Event"}
           </Button>
-          <Button 
-            size="lg" 
-            className="bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 px-12 py-6 text-base font-light tracking-wide transition-all duration-300"
+
+          <Button
+            size="lg"
+            className={`bg-transparent backdrop-blur-sm border-2 ${PRIMARY_BORDER} ${PRIMARY_TEXT} 
+              hover:text-white hover:bg-transparent px-12 py-6 text-base font-medium tracking-wide`}
             variant="outline"
+            onClick={() => navigate("/services")}
           >
-            Explore Our Services
+            {landingData?.button2 || "Explore Our Services"}
           </Button>
+
         </div>
       </div>
     </section>

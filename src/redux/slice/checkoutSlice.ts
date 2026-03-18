@@ -1,0 +1,131 @@
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axios from "axios";
+
+interface checkout {
+    id?: number,
+
+    customerInformation: {
+        firstName: string,
+        lastName: string,
+        phoneNumber: number,
+        emailAddress: string
+    },
+
+    eventInformation: {
+        eventDate: string,
+        eventType: string
+    },
+    DeliveryOptions?: {
+        DeliveryDate: string,
+        DeliveryTime: string,
+        DeliveryAddress: string,
+        DeliveryCondition: string
+    },
+    AdditionalInformation: {
+        SpecialRequests: string,
+
+    },
+    OrderSummary: {
+        category: string,
+        title: string,
+        quantity: number,
+        rentalDays: number,
+        image: {
+          id:number,  url: string
+        }
+        price: number,
+     
+        Delivery: string
+
+
+    }[],
+    
+       Subtotal: number,
+        Total: number,
+        OrderReference:string,
+
+}
+
+
+interface checkoutState {
+    checkoutData: checkout[],
+    status: "idle" | "loading" | "succeeded" | "failed",
+    error: string | null
+}
+
+
+
+const initialState: checkoutState = {
+    checkoutData: [],
+    status: 'idle',
+    error: null
+}
+
+export const addCheckoutData = createAsyncThunk(
+    "addCheckoutData",
+    async (payload, { rejectWithValue }) => {
+        try {
+            const resposne = await axios.post('https://strapi.momentzevents.com.au/api/checkouts', payload)
+            return resposne.data.data
+        }
+        catch (error: any) {
+            return rejectWithValue("error in adding checkout data")
+        }
+    }
+
+)
+
+
+
+export const generateCheckoutMail = createAsyncThunk(
+    "generate/checkout-mail",
+    async(payload,{rejectWithValue})=>{
+        try{
+    const response = await axios.post('https://strapi.momentzevents.com.au/api/checkout-email/send',payload)
+    return response.data.data
+        }
+        catch(error:any){
+            return rejectWithValue("error in generating checkout mail")
+
+        }
+    }
+)
+
+
+const checkoutSlice = createSlice({
+    name: 'checkout',
+    initialState,
+    reducers: {},
+    extraReducers: (builder) => {
+        builder
+            .addCase(addCheckoutData.pending, (state) => {
+                state.status = 'loading',
+                    state.error = null
+            })
+            .addCase(addCheckoutData.fulfilled, (state, action) => {
+                state.checkoutData = action.payload,
+                    state.error = null
+            })
+            .addCase(addCheckoutData.rejected, (state) => {
+                state.status = 'failed',
+                    state.error = 'error in api call'
+            })
+            .addCase(generateCheckoutMail.pending,(state) =>{
+                state.status='loading',
+                state.error=null
+            })
+            .addCase(generateCheckoutMail.fulfilled,(state)=>{
+                state.status='succeeded',
+                state.error=null
+            })
+            .addCase(generateCheckoutMail.rejected,(state)=>{
+                state.status='failed',
+                state.error='error in api call'
+            })
+    }
+
+
+})
+
+
+export default checkoutSlice.reducer

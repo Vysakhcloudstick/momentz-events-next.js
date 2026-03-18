@@ -15,12 +15,19 @@ import Checkout from "./pages/Checkout";
 import OrderSuccess from "./pages/OrderSuccess";
 import Gallery from "./pages/Gallery";
 import NotFound from "./pages/NotFound";
+import { useEffect } from "react";
+import Services from "./pages/Services";
 
 const queryClient = new QueryClient();
 
 const AppContent = () => {
   const location = useLocation();
+  const { pathname } = useLocation();
   const showFooter = location.pathname !== '/';
+
+   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [pathname]);
 
   return (
     <>
@@ -34,6 +41,7 @@ const AppContent = () => {
         <Route path="/order-success" element={<OrderSuccess />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/gallery" element={<Gallery />} />
+        <Route path='/services' element={<Services/>}/>
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>
