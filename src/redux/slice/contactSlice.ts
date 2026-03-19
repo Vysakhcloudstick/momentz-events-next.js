@@ -73,7 +73,7 @@ export const addContactForm = createAsyncThunk(
 )
 
 
-export const fetchContactInfo = createAsyncThunk(
+export const fetchContactInfo = createAsyncThunk<any, void>(
     "fetchContactInfo",
     async (_, { rejectWithValue }) => {
         try {
@@ -108,7 +108,7 @@ export const fetchContactFloatingLabels = createAsyncThunk(
 
 
 
-export const generateMail = createAsyncThunk(
+export const generateMail = createAsyncThunk<any, MailPayload>(
     "send-Mails",
     async (payload:MailPayload, { rejectWithValue }) => {
         try {

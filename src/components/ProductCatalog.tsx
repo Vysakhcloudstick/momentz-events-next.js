@@ -1,10 +1,11 @@
+"use client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ShoppingCart, Star, Users, Calendar, Search, Filter } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import tableRound from "@/assets/table-round.jpg";
 import gazeboWhite from "@/assets/gazebo-white.jpg";
 import ledLights from "@/assets/led-lights.jpg";
@@ -135,9 +136,9 @@ const ProductCatalog = () => {
   const handleQuickAdd = (product: typeof products[0]) => {
     addItem({
       id: product.id,
-      name: product.name,
+      title: product.name,
       price: parseFloat(product.price.replace('$', '')),
-      image: product.image,
+      image: (product.image as any).src || (product.image as unknown as string),
       category: product.category,
       rentalDays: 1,
       quantity: 1
@@ -269,7 +270,7 @@ const ProductCatalog = () => {
               {/* Product Image */}
               <div className="relative overflow-hidden aspect-square">
                 <img 
-                  src={product.image} 
+                  src={(product.image as any).src || (product.image as unknown as string)} 
                   alt={product.name}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 />
@@ -292,7 +293,7 @@ const ProductCatalog = () => {
 
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start mb-2">
-                  <Link to={`/hire/${product.id}`}>
+                  <Link href={`/hire/${product.id}`}>
                     <CardTitle className="text-lg font-semibold text-slate-800 hover:text-primary transition-colors cursor-pointer">
                       {product.name}
                     </CardTitle>
@@ -329,7 +330,7 @@ const ProductCatalog = () => {
                     <span className="text-2xl font-bold text-slate-800">{product.price}</span>
                     <span className="text-sm text-slate-500 ml-1">/day</span>
                   </div>
-                  <Link to={`/hire/${product.id}`}>
+                  <Link href={`/hire/${product.id}`}>
                     <Button size="sm" className="bg-primary text-black hover:bg-primary/90">
                       Book Now
                     </Button>
@@ -368,7 +369,7 @@ const ProductCatalog = () => {
           <p className="text-slate-600 mb-6 max-w-2xl mx-auto">
             Our team can help you find the perfect items for your event or create custom solutions tailored to your needs.
           </p>
-          <Link to="/contact">
+          <Link href="/contact">
             <Button size="lg" className="bg-primary text-black hover:bg-primary/90">
               Contact Our Team
             </Button>

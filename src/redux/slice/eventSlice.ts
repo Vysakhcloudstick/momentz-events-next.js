@@ -33,6 +33,9 @@ interface eventVedioPayload {
     duration: number,
     vedio: {
         url: string
+    },
+    thumbnail: {
+        url: string
     }
 }
 

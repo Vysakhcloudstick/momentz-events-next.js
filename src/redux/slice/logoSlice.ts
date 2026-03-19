@@ -3,7 +3,7 @@ import axios from "axios";
 
 interface logo{
     id?:number,
-    image:{
+    logo:{
         url:string
     }
 }

@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
+"use client";
 import { ShoppingCart, Menu, X } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
@@ -11,22 +13,22 @@ import { fetchLogo } from "@/redux/slice/logoSlice";
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const location = useLocation();
+  const pathname = usePathname();
   const dispatch = useAppDispatch()
 
   const {logoImage}=useAppSelector((state)=>state.logo)
    const {cartData}=useAppSelector((state)=>state.cart)
    console.log("logoImage",logoImage)
-   const cartId = localStorage.getItem("cartId")
+   const cartId = typeof window !== 'undefined' ? localStorage.getItem("cartId") : null;
 
 useEffect(()=>{
  dispatch(fetchCartItems({cartId}))
  dispatch(fetchLogo())
   },[dispatch])
   
-  const isDarkNavigation = location.pathname === '/contact' || location.pathname.startsWith('/hire') || location.pathname === '/gallery' || location.pathname === '/cart' || location.pathname === '/checkout' || location.pathname === '/order-success';
+  const isDarkNavigation = pathname === '/contact' || pathname.startsWith('/hire') || pathname === '/gallery' || pathname === '/cart' || pathname === '/checkout' || pathname === '/order-success';
   
-  console.log('Navigation - Current path:', location.pathname, 'isDarkNavigation:', isDarkNavigation);
+  console.log('Navigation - Current path:', pathname, 'isDarkNavigation:', isDarkNavigation);
 
   const navItems = [
       {name: "Hire", href: "/hire", isRoute: true},
@@ -39,7 +41,7 @@ useEffect(()=>{
       <nav className="max-w-7xl mx-auto px-8 py-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
-            <Link to="/">
+            <Link href="/">
               <img
               src={`https://strapi.momentzevents.com.au${logoImage?.logo?.url}`}
               alt="Momentz Events"
@@ -54,7 +56,7 @@ useEffect(()=>{
               item.isRoute ? (
                 <Link
                   key={item.name}
-                  to={item.href}
+                  href={item.href}
                    className={`transition-all duration-300 ${isDarkNavigation ? 'text-black font-semibold hover:text-[#BB9D77]' : 'text-white/70 hover:text-white'} text-sm tracking-wide`}
                 >
                   {item.name}
@@ -71,7 +73,7 @@ useEffect(()=>{
             ))}
             
             <Link
-              to="/cart"
+              href="/cart"
               className={`transition-all duration-300 ${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} relative`}
             >
               <ShoppingCart className="h-5 w-5" />
@@ -103,7 +105,7 @@ useEffect(()=>{
                 item.isRoute ? (
                   <Link
                     key={item.name}
-                    to={item.href}
+                    href={item.href}
                     className={`${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 text-sm font-light py-2`}
                     onClick={() => setIsMenuOpen(false)}
                   >
@@ -121,7 +123,7 @@ useEffect(()=>{
                 )
               ))}
               <Link
-                to="/cart" 
+                href="/cart" 
                 className={`${isDarkNavigation ? 'text-black hover:text-primary' : 'text-white/70 hover:text-white'} transition-all duration-300 flex items-center pt-2`}
                 onClick={() => setIsMenuOpen(false)}
               >

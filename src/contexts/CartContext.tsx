@@ -32,36 +32,36 @@ import chiavariChairs from "@/assets/chiavari-chairs.jpg";
 const sampleCartItems: CartItem[] = [
   {
     id: 1,
-    name: "Round Dining Tables",
+    title: "Round Dining Tables",
     price: 45,
-    image: tableRound,
+    image: (tableRound as any).src || (tableRound as unknown as string),
     category: "TABLES",
     quantity: 2,
     rentalDays: 3
   },
   {
     id: 2,
-    name: "White Wedding Gazebo",
+    title: "White Wedding Gazebo",
     price: 350,
-    image: gazeboWhite,
+    image: (gazeboWhite as any).src || (gazeboWhite as unknown as string),
     category: "GAZEBOS",
     quantity: 1,
     rentalDays: 1
   },
   {
     id: 3,
-    name: "LED String Lights",
+    title: "LED String Lights",
     price: 85,
-    image: ledLights,
+    image: (ledLights as any).src || (ledLights as unknown as string),
     category: "LIGHTING",
     quantity: 4,
     rentalDays: 2
   },
   {
     id: 4,
-    name: "Chiavari Chairs",
+    title: "Chiavari Chairs",
     price: 12,
-    image: chiavariChairs,
+    image: (chiavariChairs as any).src || (chiavariChairs as unknown as string),
     category: "CHAIRS",
     quantity: 8,
     rentalDays: 2

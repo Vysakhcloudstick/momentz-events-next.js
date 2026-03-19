@@ -1,5 +1,7 @@
+"use client";
 import { Button } from "@/components/ui/button";
-import { Link, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { fetchLandingData } from "@/redux/slice/landingSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useEffect } from "react";
@@ -46,7 +48,7 @@ const PRIMARY_BORDER = "border-[#BB9D77]";
 
 const Hero = () => {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const { landingData } = useAppSelector((state) => state.landing);
 
@@ -91,7 +93,7 @@ const Hero = () => {
           <Button
             size="lg"
             className={`${PRIMARY} px-12 py-6 text-base font-medium tracking-wide shadow-lg shadow-[#BB9D77]/40`}
-            onClick={() => navigate("/gallery")}
+            onClick={() => router.push("/gallery")}
           >
             {landingData?.button1 || "Plan Your Event"}
           </Button>
@@ -101,7 +103,7 @@ const Hero = () => {
             className={`bg-transparent backdrop-blur-sm border-2 ${PRIMARY_BORDER} ${PRIMARY_TEXT} 
               hover:text-white hover:bg-transparent px-12 py-6 text-base font-medium tracking-wide`}
             variant="outline"
-            onClick={() => navigate("/services")}
+            onClick={() => router.push("/services")}
           >
             {landingData?.button2 || "Explore Our Services"}
           </Button>

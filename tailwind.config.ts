@@ -101,9 +101,9 @@ export default {
                 // -------------------------
             },
             fontFamily: {
-        premium: ['"Caveat"', 'cursive'],
-        playfair:['"Playfair Display"', 'serif'],
-        dancing:["Dancing Script", 'cursive']
+        premium: ['var(--font-caveat)', 'cursive'],
+        playfair:['var(--font-playfair)', 'serif'],
+        dancing:['var(--font-dancing)', 'cursive']
       },
         }
     },

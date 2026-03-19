@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+"use client";
+import Link from "next/link";
 import { Mail, Phone, MapPin, Facebook, Instagram, Twitter, Calendar, Heart } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useEffect } from "react";
@@ -29,7 +30,7 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-4">
-            <Link to="/" className="inline-block">
+            <Link href="/" className="inline-block">
               <img
                 src={`https://strapi.momentzevents.com.au${logoImage?.logo?.url}`}
                 alt="Momentz Events"
@@ -69,7 +70,7 @@ const Footer = () => {
             <ul className="space-y-2">
               <li>
                 <Link
-                  to="/hire"
+                  href="/hire"
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm flex items-center group"
                 >
                   <Calendar className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
@@ -78,7 +79,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  to="/gallery"
+                  href="/gallery"
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm flex items-center group"
                 >
                   <Heart className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
@@ -87,7 +88,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  to="/contact"
+                  href="/contact"
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm flex items-center group"
                 >
                   <Mail className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
@@ -118,7 +119,7 @@ const Footer = () => {
             <ul className="space-y-2">
               {serviceLinks?.map((service) => (
                 <li key={service.id} className="text-slate-300 hover:text-white transition-colors duration-200 text-sm ">
-                  <Link to={'/gallery'}> {service.ourServices}</Link>
+                  <Link href={'/gallery'}> {service.ourServices}</Link>
                 </li>
               ))}
             </ul>

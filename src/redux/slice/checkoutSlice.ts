@@ -61,7 +61,7 @@ const initialState: checkoutState = {
     error: null
 }
 
-export const addCheckoutData = createAsyncThunk(
+export const addCheckoutData = createAsyncThunk<any, any>(
     "addCheckoutData",
     async (payload, { rejectWithValue }) => {
         try {
@@ -77,7 +77,7 @@ export const addCheckoutData = createAsyncThunk(
 
 
 
-export const generateCheckoutMail = createAsyncThunk(
+export const generateCheckoutMail = createAsyncThunk<any, any>(
     "generate/checkout-mail",
     async(payload,{rejectWithValue})=>{
         try{
