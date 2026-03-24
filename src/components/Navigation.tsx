@@ -42,12 +42,14 @@ useEffect(()=>{
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <Link href="/">
-              <img
-              src={`https://strapi.momentzevents.com.au${logoImage?.logo?.url}`}
-              alt="Momentz Events"
-                className={`h-8 w-auto transition-all duration-300 ${isDarkNavigation ? 'brightness-0 invert-0' : 'opacity-90'}`}
-                style={isDarkNavigation ? { filter: 'brightness(0) saturate(100%)' } : {}}
-              />
+              {logoImage?.logo?.url && (
+                <img
+                  src={`https://strapi.momentzevents.com.au${logoImage.logo.url}`}
+                  alt="Momentz Events"
+                  className={`h-8 w-auto transition-all duration-300 ${isDarkNavigation ? 'brightness-0 invert-0' : 'opacity-90'}`}
+                  style={isDarkNavigation ? { filter: 'brightness(0) saturate(100%)' } : {}}
+                />
+              )}
             </Link>
           </div>
 

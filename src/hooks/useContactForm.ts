@@ -1,4 +1,4 @@
-import { fetchContactInfo, generateMail } from './../redux/slice/contactSlice';
+import { fetchContactPage, generateMail } from './../redux/slice/contactSlice';
 import { useState, useCallback, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { addContactForm } from "@/redux/slice/contactSlice";
@@ -35,7 +35,8 @@ interface ContactPayload {
 
 export const useContactForm = () => {
   const dispatch = useAppDispatch();
-  const { contactInfoData } = useAppSelector((state) => state.contactForm) 
+  const { contactPageData } = useAppSelector((state) => state.contactForm) 
+  const cards = contactPageData?.CardsSection ?? []
   const { logoImage } = useAppSelector((state) => state.logo) 
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
@@ -54,7 +55,7 @@ export const useContactForm = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-     dispatch(fetchContactInfo());
+     dispatch(fetchContactPage());
      dispatch(fetchLogo())
   }, [dispatch]);
 
@@ -141,9 +142,9 @@ export const useContactForm = () => {
     preferredTime: formData.preferredTime,
     message: formData.message,
     image: base64Logo,
-    companyEmail: contactInfoData?.Email || "N/A",
-    companyPhone: String(contactInfoData?.CallUs || "N/A"),
-    companyAddress: contactInfoData?.AddressCard || "N/A",
+    companyEmail: cards[2]?.subtitle || "N/A",
+    companyPhone: cards[1]?.subtitle || "N/A",
+    companyAddress: cards[0]?.subtitle || "N/A",
   };
 
   const emailAction = await dispatch(generateMail(emailPayload));

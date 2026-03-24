@@ -4,7 +4,7 @@ import { Heart, ChevronLeft, ChevronRight, Zap, Ticket, Users, BarChart2, Briefc
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { fetchAboutUs, fetchAppointmentSection, fetchBottomBanner, fetchBottomContent, fetchBottomContentCards, fetchfeaturedEvent, fetchHeroVideo, fetchlowerContent, fetchlowerContentCards, fetchServiceVideo, fetchupperContent } from '@/redux/slice/serviceSlice';
+import { fetchServicePage } from '@/redux/slice/serviceSlice';
 
 const primaryColor = '#BB9D77'; 
 const darkTextColor = '#3A332C'; 
@@ -57,20 +57,16 @@ const Services = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
 
-  const { heroVideo, upperContent, lowerContent, featuredEvents, appointmentSection, lowerContentCard, serviceVideo, BottomContent, BottomCard, aboutUs, bottombanner } = useAppSelector((state) => state.service)
+  const { data } = useAppSelector((state) => state.service)
+
+  console.log(data,"DataServicePage")
+
+  const heroSection = data?.heroSection
+  const sliderSection = data?.sliderSection
+  const cardsSection = data?.CardsSection
 
   useEffect(() => {
-    dispatch(fetchHeroVideo())
-    dispatch(fetchupperContent())
-    dispatch(fetchlowerContent())
-    dispatch(fetchAppointmentSection())
-    dispatch(fetchfeaturedEvent())
-    dispatch(fetchlowerContentCards())
-    dispatch(fetchServiceVideo())
-    dispatch(fetchBottomContent())
-    dispatch(fetchBottomContentCards())
-    dispatch(fetchAboutUs())
-    dispatch(fetchBottomBanner())
+    dispatch(fetchServicePage())
   }, [dispatch])
 
   function splitTitle(text = "") {
@@ -85,11 +81,11 @@ const Services = () => {
     };
   }
 
-  const { firstPart: upperFirst, lastWord: upperLast, isSingleWord: upperSingle } = splitTitle(upperContent?.title);
-  const { firstPart: lowerFirst, lastWord: lowerLast, isSingleWord: lowerSingle } = splitTitle(lowerContent?.title);
-  const { firstPart: bottomFirst, lastWord: bottomLast, isSingleWord: bottomSingle } = splitTitle(BottomContent?.title);
+  const { firstPart: upperFirst, lastWord: upperLast, isSingleWord: upperSingle } = splitTitle(sliderSection?.title);
+  const { firstPart: lowerFirst, lastWord: lowerLast, isSingleWord: lowerSingle } = splitTitle(cardsSection?.title);
+  const { firstPart: bottomFirst, lastWord: bottomLast, isSingleWord: bottomSingle } = splitTitle(cardsSection?.excellenceSection?.title);
 
-  const images = appointmentSection?.images || [];
+  const images = cardsSection?.appointment?.Images || [];
 
   return (
     <div className="font-sans overflow-x-hidden" style={{ backgroundColor: canvasColor }}>
@@ -102,15 +98,10 @@ const Services = () => {
             loop
             playsInline
             className="w-full h-full object-cover"
-            poster={
-              heroVideo?.thumbnail?.url
-                ? `https://strapi.momentzevents.com.au${heroVideo.thumbnail.url}`
-                : ""
-            }
           >
-            {heroVideo?.heroVedioServicePage?.url && (
+            {heroSection?.video?.url && (
               <source
-                src={`https://strapi.momentzevents.com.au${heroVideo.heroVedioServicePage.url}`}
+                src={`https://strapi.momentzevents.com.au${heroSection.video.url}`}
                 type="video/mp4"
               />
             )}
@@ -161,21 +152,21 @@ const Services = () => {
             </h2>
 
             <p className="mt-2 sm:mt-4 text-lg max-w-3xl mx-auto" style={{ color: lightAccentColor }}>
-              {upperContent?.subtitle}
+              {sliderSection?.subtitle}
             </p>
           </header>
         </div>
 
         <div className="w-full overflow-hidden whitespace-nowrap">
           <div className="flex animate-marquee gap-x-6 w-max cursor-pointer hover:animate-pause">
-            {featuredEvents?.map((event, index) => (
+            {sliderSection?.sliderCards?.map((card, index) => (
               <div key={index} className="flex-shrink-0 w-80">
-                <EventCard imageUrl={`https://strapi.momentzevents.com.au${event.image.url}`} title={event.title} />
+                <EventCard imageUrl={`https://strapi.momentzevents.com.au${card.Image.url}`} title={card.title} />
               </div>
             ))}
-            {featuredEvents?.map((event, index) => (
+            {sliderSection?.sliderCards?.map((card, index) => (
               <div key={`dup-${index}`} className="flex-shrink-0 w-80">
-                <EventCard imageUrl={`https://strapi.momentzevents.com.au${event.image.url}`} title={event.title} />
+                <EventCard imageUrl={`https://strapi.momentzevents.com.au${card.Image.url}`} title={card.title} />
               </div>
             ))}
           </div>
@@ -209,11 +200,11 @@ const Services = () => {
 
           <div className=' mt-4 sm:mt-12 text-center'>
             <p className='leading-relaxed text-lg max-w-4xl mx-auto' style={{ color: lightAccentColor }}>
-              {lowerContent?.subtitle}
+              {cardsSection?.subtitle}
             </p>
 
             <div className='grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 gap-8 mt-12'>
-              {lowerContentCard?.map((content) => (
+              {cardsSection?.cards?.map((content) => (
                 <div 
                   key={content.id} 
                   className='p-8 shadow-xl rounded-xl transition duration-300 hover:shadow-2xl min-w-full'
@@ -271,11 +262,11 @@ const Services = () => {
           </div>
 
           <div className='lg:pl-8'>
-            <p className='text-sm font-sans mb-2 uppercase tracking-widest' style={{ color: primaryColor }}>{appointmentSection?.category}</p>
+            <p className='text-sm font-sans mb-2 uppercase tracking-widest' style={{ color: primaryColor }}>{cardsSection?.appointment?.category}</p>
             <h2 className='text-4xl md:text-5xl font-sans leading-tight mb-6' style={{ color: darkTextColor }}>
-              {appointmentSection?.title}
+              {cardsSection?.appointment?.title}
             </h2>
-            {appointmentSection?.description?.split("\n").map((para, index) => (
+            {cardsSection?.appointment?.description?.split("\n").map((para, index) => (
               <p
                 key={index}
                 className={`leading-relaxed ${index === 0 ? "mb-4" : "mb-8"}`}
@@ -313,9 +304,9 @@ const Services = () => {
             //     : ""
             // }
           >
-            {serviceVideo?.video?.url && (
+            {cardsSection?.ServicePageVideo?.url && (
               <source
-                src={`https://strapi.momentzevents.com.au${serviceVideo.video.url}`}
+                src={`https://strapi.momentzevents.com.au${cardsSection.ServicePageVideo.url}`}
                 type="video/mp4"
               />
             )}
@@ -349,13 +340,13 @@ const Services = () => {
           )}
         </h2>
         <p className='text-lg mt-4 max-w-4xl mx-auto mb-12' style={{ color: lightAccentColor }}>
-          {BottomContent?.subtitle}
+          {cardsSection?.excellenceSection?.subtitle}
         </p>
       </div>
 
       <div className='max-w-7xl mx-auto p-4 text-center '>
         <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
-          {BottomCard?.map((card) => (
+          {cardsSection?.excellenceSection?.excellenceCards?.map((card) => (
             <ServiceCard
               key={card.id}
               title={card?.title}
@@ -465,7 +456,7 @@ const Services = () => {
           </div>
 
           <div className='space-y-6 lg:pt-10 '>
-            {aboutUs?.aboutUsDescription?.split("\n").map((para, index) => (
+            {cardsSection?.aboutUs?.description?.split("\n").map((para, index) => (
               <p
                 key={index}
                 className={`leading-relaxed  ${index === 0 ? "mb-4" : "mb-8"}`}
@@ -480,17 +471,17 @@ const Services = () => {
 
    
       <div className="my-16 ">
-        {bottombanner && (
+        {cardsSection?.footerBanner && (
           <div
             className="relative py-24 text-center bg-cover bg-center"
             style={{
-              backgroundImage: `url('https://strapi.momentzevents.com.au${bottombanner?.image?.url}')`
+              backgroundImage: `url('https://strapi.momentzevents.com.au${cardsSection.footerBanner?.image?.url}')`
             }}
           >
             <div className="absolute inset-0 bg-black/50"></div> 
             <div className="relative z-10 text-white">
               <h2 className="text-3xl md:text-4xl font-dancing mb-10 text-white">
-                {bottombanner?.title}
+                {cardsSection?.footerBanner?.title}
               </h2>
               <Button
                 onClick={() => router.push('/hire')}

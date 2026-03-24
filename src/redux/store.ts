@@ -1,7 +1,7 @@
 import  contactFormSlice  from './slice/contactSlice';
 import productSlice  from './slice/productSlice';
 import {configureStore} from "@reduxjs/toolkit";
-import  eventSlice  from './slice/eventSlice';
+import gallerySlice from './slice/gallerySlice';
 import  footerSlice  from './slice/footerSlice';
 import  cartSlice  from './slice/CartSlice';
 import logoSlice from './slice/logoSlice';
@@ -17,7 +17,7 @@ export const hireStore = configureStore({
     reducer:{
             product:productSlice,
             contactForm:contactFormSlice,
-            event:eventSlice,
+            gallery: gallerySlice,
             footer:footerSlice,
             cart:cartSlice,
             logo:logoSlice,

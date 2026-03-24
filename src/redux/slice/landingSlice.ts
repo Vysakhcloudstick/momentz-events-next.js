@@ -30,7 +30,7 @@ export const fetchLandingData = createAsyncThunk(
     "fetch/landing-data",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/landing-heroes?populate[herovideo]=true`)
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/landing-heroes?populate=*`)
             console.log("repsonse", response.data.data)
             return response.data.data
         }

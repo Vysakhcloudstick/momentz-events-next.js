@@ -80,7 +80,7 @@ const ProductDetail = () => {
     getCartItems()
   }, [dispatch])
 
-  const product = productData?.find(p => p.id === id || p.id === Number(id)?.toString())
+  const product = productData?.find(p => p.id === id || p.id === Number(id) || String(p.id) === id);
 
 
   const incrementQuantity = () => setQuantity(prev => prev + 1);
@@ -418,7 +418,7 @@ const ProductDetail = () => {
                 <div className="space-y-3">
                   <h4 className={`font-sans ${DARK_TEXT} text-lg`}>Key Features:</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> 
-                    {product?.descriptionFeatures.split('\n').map((feature, index) => (
+                    {product?.descriptionFeatures?.split('\n')?.map((feature, index) => (
                       <div key={index} className={`flex items-start gap-3 text-sm ${LIGHT_ACCENT_TEXT} bg-[#F5F2ED] p-3 rounded-lg`}>
                         <div className={`w-2 h-2 mt-1 ${PRIMARY} rounded-full flex-shrink-0`}></div>
                         <span>{feature}</span>
@@ -463,7 +463,7 @@ const ProductDetail = () => {
             </CardHeader>
             <CardContent className="pt-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {product?.RentalTerms.split('\n').map((term, index) => (
+                {product?.RentalTerms?.split('\n')?.map((term, index) => (
                   <div key={index} className="flex items-center gap-3 p-4 bg-[#F5F2ED] rounded-lg">
                     <Calendar className={`h-5 w-5 ${PRIMARY_TEXT} flex-shrink-0`} />
                     <span className={`${DARK_TEXT} font-sans`}>{term}</span>

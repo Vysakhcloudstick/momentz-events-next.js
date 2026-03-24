@@ -1,11 +1,12 @@
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { fetchContactFloatingLabels } from "@/redux/slice/contactSlice";
+import { fetchContactPage } from "@/redux/slice/contactSlice";
 import { useEffect } from "react";
 
 const ContactHero = () => {
   const dispatch= useAppDispatch()
-  const {contactFloatingLabelsData}= useAppSelector((state)=>state.contactForm)
+  const { contactPageData } = useAppSelector((state) => state.contactForm)
 
+  const badges = contactPageData?.headerSection?.badges ?? []
 
   // Compattō Theme Colors
   const primaryColor = "#BB9D77"; // Highlight/Accent
@@ -14,7 +15,7 @@ const ContactHero = () => {
   const canvasColor = "#F5F2ED"; // Light Canvas/Background
 
   useEffect(()=>{
-  dispatch(fetchContactFloatingLabels())
+  dispatch(fetchContactPage())
   },[dispatch])
   return (
     <section 
@@ -78,19 +79,19 @@ const ContactHero = () => {
             {/* Dot: Primary Color */}
             <div className={`w-2 h-2 rounded-full`} style={{ backgroundColor: primaryColor }}></div>
             {/* Text: Secondary Accent Color */}
-            <span className={`text-sm`} style={{ color: darkTextColor }}>{contactFloatingLabelsData?.visitUs}</span>
+            <span className={`text-sm`} style={{ color: darkTextColor }}>{badges[0]?.title}</span>
           </div>
           <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-xl border border-[#E5E0DA]">
              {/* Dot: Primary Color */}
             <div className={`w-2 h-2 rounded-full`} style={{ backgroundColor: primaryColor }}></div>
              {/* Text: Secondary Accent Color */}
-            <span className={`text-sm`} style={{ color: darkTextColor }}>{contactFloatingLabelsData?.CallUs}</span>
+            <span className={`text-sm`} style={{ color: darkTextColor }}>{badges[1]?.title}</span>
           </div>
           <div className="hidden md:flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg border border-[#E5E0DA]">
              {/* Dot: Primary Color */}
             <div className={`w-2 h-2 rounded-full`} style={{ backgroundColor: primaryColor }}></div>
              {/* Text: Secondary Accent Color */}
-            <span className={`text-sm`} style={{ color: darkTextColor }}>{contactFloatingLabelsData?.EmailUs}</span>
+            <span className={`text-sm`} style={{ color: darkTextColor }}>{badges[2]?.title}</span>
           </div>
         </div>
       </div>

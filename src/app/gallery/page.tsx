@@ -6,17 +6,45 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { fetchcategories, fetchEventPictures, fetchEventVideos } from "@/redux/slice/eventSlice";
+import { fetchGalleryPage } from "@/redux/slice/gallerySlice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+
+function splitTitle(title: string | undefined) {
+  if (!title) return { firstPart: "", lastWord: "", isSingleWord: true };
+  const words = title.trim().split(/\s+/);
+  if (words.length <= 1) {
+    return { firstPart: title, lastWord: "", isSingleWord: true };
+  }
+  const lastWord = words.pop() || "";
+  const firstPart = words.join(" ");
+  return {
+    firstPart,
+    lastWord,
+    isSingleWord: words.length === 0
+  };
+}
 
 const Gallery = () => {
   const [activeTab, setActiveTab] = useState<'photos' | 'videos'>('photos');
   const [selectedMedia, setSelectedMedia] = useState<{ type: 'photo' | 'video', item: any, index: number } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const { eventPictureData, eventVideoData, categoryData } = useAppSelector((state) => state.event)
+  const { data } = useAppSelector((state) => state.gallery)
+  const eventPictureData = data?.Images || []
+  const eventVideoData = data?.videos || []
+  const rawCategoryData = data?.categories || data?.category || []
+  
+  const categoryData = useMemo(() => {
+    const cats = [...rawCategoryData];
+    if (!cats.some(c => (c.categoryTab || c.title)?.trim().toLowerCase() === "all")) {
+      cats.unshift({ id: -1, categoryTab: "All" });
+    }
+    return cats;
+  }, [rawCategoryData]);
+
+  const headerSection = data?.headerSection
 
   const dispatch = useAppDispatch()
   const router = useRouter()
@@ -30,24 +58,32 @@ const Gallery = () => {
 
 
   useEffect(() => {
-    dispatch(fetchEventPictures())
-    dispatch(fetchEventVideos())
-    dispatch(fetchcategories())
+    dispatch(fetchGalleryPage())
   }, [dispatch])
 
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const filteredEventPictures = useMemo(() =>
-    selectedCategory === 'All'
+    selectedCategory.trim().toLowerCase() === 'all'
       ? eventPictureData
-      : eventPictureData.filter(photo => photo.category === selectedCategory),
+      : eventPictureData.filter(photo => {
+          const catName = typeof photo.category === 'string' 
+            ? photo.category 
+            : (photo.category?.categoryTab || photo.category?.title);
+          return catName?.trim().toLowerCase() === selectedCategory.trim().toLowerCase();
+        }),
     [eventPictureData, selectedCategory]
   );
 
   const filtertedEventVideo = useMemo(() =>
-    selectedCategory === 'All'
+    selectedCategory.trim().toLowerCase() === 'all'
       ? eventVideoData
-      : eventVideoData.filter(video => video.category === selectedCategory),
+      : eventVideoData.filter(video => {
+          const catName = typeof video.category === 'string' 
+            ? video.category 
+            : (video.category?.categoryTab || video.category?.title);
+          return catName?.trim().toLowerCase() === selectedCategory.trim().toLowerCase();
+        }),
     [eventVideoData, selectedCategory]
   );
 
@@ -105,6 +141,8 @@ const Gallery = () => {
   );
 
 
+  const { firstPart, lastWord, isSingleWord } = splitTitle(headerSection?.title || "Visual Portfolio");
+
   return (
     <div className="min-h-screen" style={{ backgroundColor: canvasColor }}>
 
@@ -116,10 +154,16 @@ const Gallery = () => {
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center">
             <h1 className="text-6xl md:text-8xl font-dancing tracking-tight leading-tight mb-4" style={{ color: darkTextColor }}>
-              <span className="font-sans" style={{ color: primaryColor }}>Visual</span> Portfolio
+              {!isSingleWord ? (
+                <>
+                  <span className="font-sans" style={{ color: primaryColor }}>{firstPart}</span> {lastWord}
+                </>
+              ) : (
+                headerSection?.title || "Visual Portfolio"
+              )}
             </h1>
             <p className="text-lg md:text-xl max-w-3xl mx-auto leading-relaxed font-sans mb-12" style={{ color: lightAccentColor }}>
-              A curated collection of impactful moments, captured across our most prestigious events.
+              {headerSection?.subtitle || "A curated collection of impactful moments, captured across our most prestigious events."}
             </p>
           </div>
 
@@ -130,20 +174,20 @@ const Gallery = () => {
             {categoryData?.map((category) => (
               <button
                 key={category.id}
-                onClick={() => setSelectedCategory(category.categoryTab)}
+                onClick={() => setSelectedCategory(category.categoryTab || category.title || "")}
                 className={cn(
                   'px-5 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-none',
-                  selectedCategory === category.categoryTab
+                  selectedCategory === (category.categoryTab || category.title)
                     ? 'shadow-md text-white'
                     : 'hover:bg-white'
                 )}
                 style={{
-                  backgroundColor: selectedCategory === category.categoryTab ? primaryColor : 'transparent',
-                  color: selectedCategory === category.categoryTab ? 'white' : darkTextColor,
-                  border: `1px solid ${selectedCategory === category.categoryTab ? primaryColor : borderColor}`
+                  backgroundColor: selectedCategory === (category.categoryTab || category.title) ? primaryColor : 'transparent',
+                  color: selectedCategory === (category.categoryTab || category.title) ? 'white' : darkTextColor,
+                  border: `1px solid ${selectedCategory === (category.categoryTab || category.title) ? primaryColor : borderColor}`
                 }}
               >
-                {category.categoryTab}
+                {category.categoryTab || category.title}
               </button>
             ))}
           </div>
@@ -203,7 +247,7 @@ const Gallery = () => {
                   >
                     <div className="w-full h-56 sm:h-64 md:h-72 lg:h-60 relative overflow-hidden">
                       <img
-                        src={`https://strapi.momentzevents.com.au${photo.image.url}`}
+                        src={`https://strapi.momentzevents.com.au${photo.Image?.url || photo.image?.url}`}
                         alt={photo.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 block"
                         loading="lazy"
@@ -242,7 +286,7 @@ const Gallery = () => {
                 >
                   <div className="relative overflow-hidden">
                     <img
-                      src={`https://strapi.momentzevents.com.au${video.thumbnail.url}`}
+                      src={`https://strapi.momentzevents.com.au${video.thumbnail?.url || video.Thumbnail?.url}`}
                       alt={video.title}
                       className="w-full h-56 object-cover group-hover:scale-[1.02] transition-transform duration-500"
                     />
@@ -261,7 +305,7 @@ const Gallery = () => {
                   </div>
                   <div className="p-4">
                     <ThemedBadge className="mb-2 bg-white/90">
-                      {video.category}
+                      {typeof video.category === 'string' ? video.category : (video.category?.categoryTab || video.category?.title)}
                     </ThemedBadge>
                     <h3 className="font-sans text-lg line-clamp-2" style={{ color: darkTextColor }}>
                       {video.title}
@@ -320,7 +364,7 @@ const Gallery = () => {
                 {selectedMedia.type === 'photo' ? (
                   <div className="relative max-w-full max-h-full flex items-center justify-center">
                     <img
-                      src={`https://strapi.momentzevents.com.au${selectedMedia.item.image.url}`}
+                      src={`https://strapi.momentzevents.com.au${selectedMedia.item.Image?.url || selectedMedia.item.image?.url}`}
                       alt={selectedMedia.item.title}
                       className="max-h-[85vh] max-w-full object-contain shadow-2xl rounded-lg"
                     />
@@ -329,7 +373,9 @@ const Gallery = () => {
                       <div className="flex items-center justify-between text-white">
                         <div>
                           <Badge className="mb-1 bg-white/20 text-white border-none text-xs">
-                            {selectedMedia.item.category}
+                            {typeof selectedMedia.item.category === 'string' 
+                              ? selectedMedia.item.category 
+                              : (selectedMedia.item.category?.categoryTab || selectedMedia.item.category?.title)}
                           </Badge>
                           <h3 className="text-xl font-sans">{selectedMedia.item.title}</h3>
                         </div>
@@ -357,7 +403,7 @@ const Gallery = () => {
                       autoPlay
                       className="w-auto max-h-[90vh] object-fit rounded-lg"
                       // poster={`https://strapi.momentzevents.com.au${selectedMedia.item.thumbnail.url}`}
-                      src={`https://strapi.momentzevents.com.au${selectedMedia.item.video.url}`}
+                      src={`https://strapi.momentzevents.com.au${selectedMedia.item.video?.url || selectedMedia.item.Video?.url}`}
                       onPlay={() => setIsVideoPlaying(true)}
                       onPause={() => setIsVideoPlaying(false)}
                       onEnded={() => setIsVideoPlaying(false)}
@@ -377,7 +423,9 @@ const Gallery = () => {
                       <div className="flex items-center justify-between text-white">
                         <div>
                           <Badge className="mb-1 bg-white/20 text-white border-none text-xs">
-                            {selectedMedia.item.category}
+                            {typeof selectedMedia.item.category === 'string' 
+                              ? selectedMedia.item.category 
+                              : (selectedMedia.item.category?.categoryTab || selectedMedia.item.category?.title)}
                           </Badge>
                           <h3 className="text-xl font-sans">{selectedMedia.item.title}</h3>
                           <div className="flex items-center gap-4 text-white/80 text-sm">

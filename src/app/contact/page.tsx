@@ -3,21 +3,21 @@ import { MapPin, Phone, Mail } from "lucide-react";
 import ContactHero from "@/components/contact/ContactHero";
 import ContactCard from "@/components/contact/ContactCard";
 import ContactForm from "@/components/contact/ContactForm";
-import { fetchContactInfo } from "@/redux/slice/contactSlice";
+import { fetchContactPage } from "@/redux/slice/contactSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useEffect } from "react";
 
 
 const Contact = () => {
-  const dispatch =useAppDispatch()
-
+  const dispatch = useAppDispatch()
 
   useEffect(()=>{
- dispatch(fetchContactInfo())
+    dispatch(fetchContactPage())
   },[dispatch])
 
-const {contactInfoData}=useAppSelector((state)=>state.contactForm)
-  console.log("contactInfo",contactInfoData)
+  const { contactPageData } = useAppSelector((state) => state.contactForm)
+  const cards = contactPageData?.CardsSection ?? []
+
   return (
     <div className="min-h-screen">
       <ContactHero />
@@ -28,13 +28,13 @@ const {contactInfoData}=useAppSelector((state)=>state.contactForm)
           <div className="grid lg:grid-cols-3 gap-8 mb-16">
             {/* Contact Cards */}
             <ContactCard icon={MapPin} title="Visit Us" colorScheme="primary">
-              <p className="font-sans text-[#3A332C] whitespace-pre-line">{contactInfoData?.AddressCard}</p>
+              <p className="font-sans text-[#3A332C] whitespace-pre-line">{cards[0]?.subtitle}</p>
              
             </ContactCard>
 
             <ContactCard icon={Phone} title="Call Us" colorScheme="accent">
               <a href="tel:+61411392930" className="block text-[#3A332C] hover:text-accent transition-colors font-sans">
-               {contactInfoData?.CallUs}
+               {cards[1]?.subtitle}
               </a>
             
             </ContactCard>
@@ -44,7 +44,7 @@ const {contactInfoData}=useAppSelector((state)=>state.contactForm)
                 href="mailto:momentzeve@gmail.com" 
                 className="text-[#3A332C] hover:text-primary transition-colors font-sans"
               >
-                {contactInfoData?.Email}
+                {cards[2]?.subtitle}
               </a>
             </ContactCard>
           </div>

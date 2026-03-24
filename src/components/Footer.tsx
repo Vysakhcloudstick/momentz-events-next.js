@@ -31,11 +31,13 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-4">
             <Link href="/" className="inline-block">
-              <img
-                src={`https://strapi.momentzevents.com.au${logoImage?.logo?.url}`}
-                alt="Momentz Events"
-                className="h-8 w-auto brightness-0 invert"
-              />
+              {logoImage?.logo?.url && (
+                <img
+                  src={`https://strapi.momentzevents.com.au${logoImage.logo.url}`}
+                  alt="Momentz Events"
+                  className="h-8 w-auto brightness-0 invert"
+                />
+              )}
             </Link>
             <p className="text-slate-300 text-sm leading-relaxed">
               {footerData?.footerContent}

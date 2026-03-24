@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
+
 interface formPayload {
     id?: number;
     full_name: string;
@@ -25,33 +26,40 @@ export interface MailPayload {
   companyAddress: string;
 }
 
-interface contactInfo {
-    id?: number
-    AddressCard: string,
-    CallUs: number,
-    Email: string,
-
+interface Badge {
+    id: number;
+    title: string;
 }
 
-interface contactFloatingLabels {
-    id?: number,
-    visitUs: string,
-    CallUs: string,
-    EmailUs: string
+interface HeaderSection {
+    id: number;
+    title: string;
+    subtitle: string;
+    badges: Badge[];
+}
+
+interface CardSection {
+    id: number;
+    title: string;
+    subtitle: string;
+}
+
+interface ContactPage {
+    id: number;
+    headerSection: HeaderSection;
+    CardsSection: CardSection[];
 }
 
 interface formState {
     contactData: formPayload[],
-    contactFloatingLabelsData: contactFloatingLabels | null,
-    contactInfoData: contactInfo | null,
+    contactPageData: ContactPage | null,
     status: "idle" | "loading" | "succeeded" | "failed"
     error: string | null
 }
 
 const initialState: formState = {
     contactData: [],
-    contactFloatingLabelsData: null,
-    contactInfoData: null,
+    contactPageData: null,
     status: "idle",
     error: null,
 }
@@ -73,39 +81,20 @@ export const addContactForm = createAsyncThunk(
 )
 
 
-export const fetchContactInfo = createAsyncThunk<any, void>(
-    "fetchContactInfo",
+export const fetchContactPage = createAsyncThunk<any, void>(
+    "fetchContactPage",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/contact-cards`)
-            console.log("repsonse", response.data.data)
+            const response = await axios.get(
+                `https://strapi.momentzevents.com.au/api/contact-page?populate[headerSection][populate]=*&populate[CardsSection][populate]=*`
+            )
             return response.data.data
         }
         catch (error: any) {
-            return rejectWithValue("error in fetching contact cards")
-
+            return rejectWithValue("error in fetching contact page")
         }
     }
-
 )
-
-
-export const fetchContactFloatingLabels = createAsyncThunk(
-    "fetchContactlabels",
-    async (_, { rejectWithValue }) => {
-        try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/conatct-floating-labels`)
-            console.log("repsonse", response.data.data)
-            return response.data.data
-        }
-        catch (error: any) {
-            return rejectWithValue("error in fetching contact labels")
-
-        }
-    }
-
-)
-
 
 
 export const generateMail = createAsyncThunk<any, MailPayload>(
@@ -138,27 +127,15 @@ const contactFormSlice = createSlice({
             state.status = "failed",
                 state.error = "error in api calling"
         })
-        builder.addCase(fetchContactInfo.pending, (state) => {
+        builder.addCase(fetchContactPage.pending, (state) => {
             state.status = 'loading',
                 state.error = null
         })
-        builder.addCase(fetchContactInfo.fulfilled, (state, action) => {
-            state.contactInfoData = action.payload[0],
+        builder.addCase(fetchContactPage.fulfilled, (state, action) => {
+            state.contactPageData = action.payload,
                 state.error = null
         })
-        builder.addCase(fetchContactInfo.rejected, (state) => {
-            state.status = "failed",
-                state.error = "error in api calling"
-        })
-        builder.addCase(fetchContactFloatingLabels.pending, (state) => {
-            state.status = 'loading',
-                state.error = null
-        })
-        builder.addCase(fetchContactFloatingLabels.fulfilled, (state, action) => {
-            state.contactFloatingLabelsData = action.payload[0],
-                state.error = null
-        })
-        builder.addCase(fetchContactFloatingLabels.rejected, (state) => {
+        builder.addCase(fetchContactPage.rejected, (state) => {
             state.status = "failed",
                 state.error = "error in api calling"
         })
