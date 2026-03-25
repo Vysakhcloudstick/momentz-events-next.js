@@ -222,8 +222,8 @@ const bookNowSlice = createSlice({
                 state.status = 'loading',
                     state.error = null
             })
-            .addCase(removeAllBookedItems.fulfilled, (state, action) => {
-                state.bookedItemData = action.payload,
+            .addCase(removeAllBookedItems.fulfilled, (state) => {
+                state.bookedItemData = [],
                     state.error = null
 
             })

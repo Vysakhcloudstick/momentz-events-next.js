@@ -1,25 +1,32 @@
-"use client";
-import { useEffect } from "react";
-import Hero from "@/components/Hero";
-import ProductCatalog from "@/components/ProductCatalog";
+import axios from "axios";
+import { Metadata } from "next";
+import HomeClient from "./HomeClient";
+
+async function getLandingPageData() {
+  try {
+    const response = await axios.get(
+      "https://strapi.momentzevents.com.au/api/landing-page?populate[heroSection][populate]=*&populate[seo][populate]=*"
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching landing page data:", error);
+    return null;
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await getLandingPageData();
+  const seo = pageData?.data?.seo;
+
+  return {
+    title: seo?.metaTitle || "Moments Events | Luxury Event Planning",
+    description: seo?.metaDescription || "Creating unforgettable moments with luxury event planning across Australia.",
+    keywords: seo?.keywords || "event planning, luxury events, australia",
+  };
+}
 
 const Index = () => {
-  
-  useEffect(() => {
-    let cartId = localStorage.getItem('cartId');
-
-    if (!cartId) {
-      cartId = `cart-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-      localStorage.setItem('cartId', cartId);
-    }
-  }, []);
-
-  return (
-    <main className="min-h-screen">
-      <Hero />
-     
-    </main>
-  );
+  return <HomeClient />;
 };
 
 export default Index;

@@ -14,6 +14,13 @@ interface Category {
   title?: string;
 }
 
+interface SEO {
+  id: number;
+  metaTitle: string;
+  metaDescription: string | null;
+  keywords: string | null;
+}
+
 interface GalleryImage {
   id: number;
   title: string;
@@ -40,6 +47,7 @@ interface GalleryPageData {
   categories?: Category[];
   Images: GalleryImage[];
   videos: GalleryVideo[];
+  seo?: SEO;
 }
 
 interface GalleryState {
@@ -55,7 +63,7 @@ export const fetchGalleryPage = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axios.get(
-        "https://strapi.momentzevents.com.au/api/gallery-page?populate[headerSection][populate]=*&populate[category][populate]=*&populate[Images][populate]=*&populate[videos][populate]=*"
+        "https://strapi.momentzevents.com.au/api/gallery-page?populate[headerSection][populate]=*&populate[category][populate]=*&populate[Images][populate]=*&populate[videos][populate]=*&populate[seo][populate]=*"
       );
       return response.data.data;
     } catch (error: any) {

@@ -67,7 +67,7 @@ const Hero = () => {
       {/* Video Background */}
       <div className="absolute inset-0 z-0">
         <video autoPlay muted loop playsInline className="w-full h-full object-cover" 
-          src={`https://strapi.momentzevents.com.au${landingData?.herovideo?.url}`} >
+          src={`https://strapi.momentzevents.com.au${landingData?.heroSection?.video?.url || landingData?.heroSection?.herovideo?.url || landingData?.herovideo?.url}`} >
          
         </video>
         <div className="absolute inset-0 bg-black/50" />
@@ -78,13 +78,13 @@ const Hero = () => {
         
         {/* Dynamic Split Title */}
         <RenderSplitTitle
-          text={landingData?.title || "Creating Unforgettable Moments"}
+          text={landingData?.heroSection?.title || landingData?.title || "Creating Unforgettable Moments"}
           gradient="linear-gradient(to right, #BB9D77, #eecea6, #ece0d0)"
         />
 
         {/* Subtitle */}
         <p className="text-lg md:text-lg text-white/80 mb-12 max-w-2xl mx-auto font-sans leading-relaxed">
-          {landingData?.subtitle || "Luxury event planning across Australia"}
+          {landingData?.heroSection?.subtitle || landingData?.subtitle || "Luxury event planning across Australia"}
         </p>
 
         {/* CTA Buttons */}
@@ -95,7 +95,7 @@ const Hero = () => {
             className={`${PRIMARY} px-12 py-6 text-base font-medium tracking-wide shadow-lg shadow-[#BB9D77]/40`}
             onClick={() => router.push("/gallery")}
           >
-            {landingData?.button1 || "Plan Your Event"}
+            {landingData?.heroSection?.button1 || landingData?.button1 || "Plan Your Event"}
           </Button>
 
           <Button
@@ -105,7 +105,7 @@ const Hero = () => {
             variant="outline"
             onClick={() => router.push("/services")}
           >
-            {landingData?.button2 || "Explore Our Services"}
+            {landingData?.heroSection?.button2 || landingData?.button2 || "Explore Our Services"}
           </Button>
 
         </div>

@@ -43,12 +43,21 @@ interface checkout {
        Subtotal: number,
         Total: number,
         OrderReference:string,
-
 }
 
+interface seo {
+    metaTitle: string,
+    metaDescription: string,
+    keywords: string,
+    sharedImage: {
+        id: number,
+        url: string
+    }
+}
 
 interface checkoutState {
     checkoutData: checkout[],
+    seo: seo | null,
     status: "idle" | "loading" | "succeeded" | "failed",
     error: string | null
 }
@@ -57,6 +66,7 @@ interface checkoutState {
 
 const initialState: checkoutState = {
     checkoutData: [],
+    seo: null,
     status: 'idle',
     error: null
 }
@@ -73,6 +83,18 @@ export const addCheckoutData = createAsyncThunk<any, any>(
         }
     }
 
+)
+
+
+export const fetchCheckoutSeo = createAsyncThunk(
+    "fetch/checkout-seo", async(_, { rejectWithValue }) => {
+        try {
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/checkout-page?populate=*`)
+            return response.data.data.seo;
+        } catch (error: any) {
+            return rejectWithValue("Error fetching checkout SEO");
+        }
+    }
 )
 
 
@@ -121,6 +143,18 @@ const checkoutSlice = createSlice({
             .addCase(generateCheckoutMail.rejected,(state)=>{
                 state.status='failed',
                 state.error='error in api call'
+            })
+            .addCase(fetchCheckoutSeo.pending, (state) => {
+                state.status = 'loading',
+                state.error = null
+            })
+            .addCase(fetchCheckoutSeo.fulfilled, (state, action) => {
+                state.seo = action.payload,
+                state.error = null
+            })
+            .addCase(fetchCheckoutSeo.rejected, (state) => {
+                state.status = 'failed',
+                state.error = "error in api call"
             })
     }
 

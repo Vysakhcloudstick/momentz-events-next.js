@@ -44,6 +44,16 @@ interface CardSection {
     subtitle: string;
 }
 
+interface seo {
+    metaTitle: string;
+    metaDescription: string;
+    keywords: string;
+    sharedImage: {
+      id: number;
+      url: string;
+    };
+}
+
 interface ContactPage {
     id: number;
     headerSection: HeaderSection;
@@ -53,13 +63,15 @@ interface ContactPage {
 interface formState {
     contactData: formPayload[],
     contactPageData: ContactPage | null,
-    status: "idle" | "loading" | "succeeded" | "failed"
+    seo: seo | null,
+    status: "idle" | "loading" | "succeeded" | "failed",
     error: string | null
 }
 
 const initialState: formState = {
     contactData: [],
     contactPageData: null,
+    seo: null,
     status: "idle",
     error: null,
 }
@@ -92,6 +104,19 @@ export const fetchContactPage = createAsyncThunk<any, void>(
         }
         catch (error: any) {
             return rejectWithValue("error in fetching contact page")
+        }
+    }
+)
+
+export const fetchContactSeo = createAsyncThunk(
+    "fetchContactSeo",
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await axios.get('https://strapi.momentzevents.com.au/api/contact-page?populate=*')
+            return response.data.data.seo
+        }
+        catch (error: any) {
+            return rejectWithValue("error in fetching contact seo")
         }
     }
 )
@@ -150,6 +175,18 @@ const contactFormSlice = createSlice({
         builder.addCase(generateMail.rejected,(state)=>{
             state.status='failed',
             state.error='error in api calling'
+        })
+        builder.addCase(fetchContactSeo.pending, (state) => {
+            state.status = 'loading',
+            state.error = null
+        })
+        builder.addCase(fetchContactSeo.fulfilled, (state, action) => {
+            state.seo = action.payload,
+            state.error = null
+        })
+        builder.addCase(fetchContactSeo.rejected, (state) => {
+            state.status = 'failed',
+            state.error = 'error in api call'
         })
     }
 })

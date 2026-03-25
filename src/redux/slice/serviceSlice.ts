@@ -37,10 +37,17 @@ interface ServicePageData {
       excellenceCards: { id: number; title: string; image: { url: string } }[];
     } | null;
   };
+  seo: {
+    id: number;
+    metaTitle: string;
+    metaDescription: string | null;
+    keywords: string | null;
+  } | null;
 }
 
 interface ServiceState {
   data: ServicePageData | null;
+  seo: ServicePageData["seo"] | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
 }
@@ -52,7 +59,7 @@ export const fetchServicePage = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axios.get(
-        "https://strapi.momentzevents.com.au/api/services-page?populate[heroSection][populate]=*&populate[sliderSection][populate][sliderCards][populate]=*&populate[CardsSection][populate][cards][populate]=*&populate[CardsSection][populate][appointment][populate]=*&populate[CardsSection][populate][aboutUs][populate]=*&populate[CardsSection][populate][footerBanner][populate]=*&populate[CardsSection][populate][ServicePageVideo]=true&populate[CardsSection][populate][excellenceSection][populate][excellenceCards][populate]=*"
+        "https://strapi.momentzevents.com.au/api/services-page?populate[heroSection][populate]=*&populate[sliderSection][populate][sliderCards][populate]=*&populate[CardsSection][populate][cards][populate]=*&populate[CardsSection][populate][appointment][populate]=*&populate[CardsSection][populate][aboutUs][populate]=*&populate[CardsSection][populate][footerBanner][populate]=*&populate[CardsSection][populate][ServicePageVideo]=true&populate[CardsSection][populate][excellenceSection][populate][excellenceCards][populate]=*&populate[seo][populate]=*"
       );
       return response.data.data;
     } catch {
@@ -61,10 +68,25 @@ export const fetchServicePage = createAsyncThunk(
   }
 );
 
+export const fetchServiceSeo = createAsyncThunk(
+  "service/fetchServiceSeo",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axios.get(
+        "https://strapi.momentzevents.com.au/api/services-page?populate=*"
+      );
+      return response.data.data.seo;
+    } catch {
+      return rejectWithValue("Error fetching service SEO data");
+    }
+  }
+);
+
 // ─── Initial State ────────────────────────────────────────────────────────────
 
 const initialState: ServiceState = {
   data: null,
+  seo: null,
   status: "idle",
   error: null,
 };
@@ -89,6 +111,9 @@ const serviceSlice = createSlice({
       .addCase(fetchServicePage.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
+      })
+      .addCase(fetchServiceSeo.fulfilled, (state, action) => {
+        state.seo = action.payload;
       });
   },
 });

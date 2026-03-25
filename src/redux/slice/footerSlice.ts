@@ -2,126 +2,73 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
 
-interface footer {
-    id?: number,
-    footerContent: string,
-    FooterMainIcon: {
-        url: string
-    },
-    footerIcons: { id: number; url: string; }[]
-
+interface SocialIcon {
+    id: number;
+    link: string | null;
+    icon: {
+        url: string;
+    };
 }
 
-interface footerServices{
-    id?:number,
-    ourServices:string[],
+interface QuickLink {
+    id: number;
+    title: string;
 }
 
-
-interface footerAddressDetails{
-    id?:string,
-    Email:string,
-    phoneNumber:string,
-    address:string
-
+interface OurService {
+    id: number;
+    title: string;
 }
 
-interface footerbusinessHour{
- id?:number,
- businessHour:string
+interface GetInTouch {
+    id: number;
+    address: string;
+    contactNumber: string;
+    email: string;
 }
 
-interface footercopyRight{
- id?:number,
- copyRightUrl:string
+interface BusinessHour {
+    id: number;
+    businessHour: string;
 }
 
+interface FooterData {
+    id: number;
+    copyRightUrl: string;
+    footerDetail: {
+        description: string;
+        socialIcons: SocialIcon[];
+    } | null;
+    quickLinks: QuickLink[];
+    ourServices: OurService[];
+    getInTouch: GetInTouch | null;
+    businessHour: BusinessHour | null;
+}
 
 interface footerState {
-    footerData: footer| null,
-    serviceLinks:footerServices[],
-    footerAddressData:footerAddressDetails| null,
-    footerbusinessHourData:footerbusinessHour|null,
-    footercopyRightUrlData:footercopyRight|null,
-    status: "idle" | "loading" | "succeeded" | "failed"
-    error: string | null
+    footerData: FooterData | null;
+    status: "idle" | "loading" | "succeeded" | "failed";
+    error: string | null;
 }
 
 
 
 const initialState: footerState = {
     footerData: null,
-    serviceLinks:[],
-    footerAddressData:null,
-    footerbusinessHourData:null,
-    footercopyRightUrlData:null,
     status: 'idle',
     error: null,
-
 }
 
 
-export const fetchFooterContent = createAsyncThunk(
-    "fetchFooterContent",
+export const fetchFooterData = createAsyncThunk(
+    "fetchFooterData",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/footer-contents?populate[FooterMainIcon]=true&populate[footerIcons]=true`)
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/footer-section?populate[footerDetail][populate][socialIcons][populate]=*&populate[quickLinks][populate]=*&populate[ourServices][populate]=*&populate[getInTouch][populate]=*&populate[businessHour]=true`)
             return response.data.data
         }
         catch (error: any) {
-            return rejectWithValue("error in fetching footerContent")
-        }
-    }
-)
-
-export const fetchServiceLinks = createAsyncThunk(
-    "fetchServices",
-    async (_, { rejectWithValue }) => {
-        try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/service-links`)
-            return response.data.data
-        }
-        catch (error: any) {
-            return rejectWithValue("error in fetching footerServices")
-        }
-    }
-)
-export const fetchFooterAddressDetails = createAsyncThunk(
-    "fetchAddressDetails",
-    async (_, { rejectWithValue }) => {
-        try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/addresses`)
-            return response.data.data
-        }
-        catch (error: any) {
-            return rejectWithValue("error in fetching footerAddress")
-        }
-    }
-)
-
-
-export const fetchFooterBusinessHour = createAsyncThunk(
-    "fetchBusinessHour",
-    async(_,{rejectWithValue})=>{
-        try{
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/business-hours`)
-            return response.data.data
-        }
-        catch(error:any){
-            return rejectWithValue("error in fetching footerBusinessHour")
-        }
-    }
-)
-
-export const fetchCopyRightUrl = createAsyncThunk(
-    "fetchCopyRighturl",
-    async(_,{rejectWithValue})=>{
-        try{
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/copy-right-urls`)
-            return response.data.data
-        }
-        catch(error:any){
-            return rejectWithValue("error in fetching footer copyright")
+            return rejectWithValue("error in fetching footer data")
         }
     }
 )
@@ -135,64 +82,18 @@ const footerSlice = createSlice({
     initialState,
     reducers: {},
     extraReducers: (builder) => {
-        builder.addCase(fetchFooterContent.pending, (state) => {
+        builder.addCase(fetchFooterData.pending, (state) => {
             state.status = 'loading'
+            state.error = null
         })
-        builder.addCase(fetchFooterContent.fulfilled, (state, action) => {
-            state.footerData = action.payload[0],
-                state.error = null
+        builder.addCase(fetchFooterData.fulfilled, (state, action) => {
+            state.footerData = action.payload
+            state.status = 'succeeded'
+            state.error = null
         })
-        builder.addCase(fetchFooterContent.rejected, (state) => {
+        builder.addCase(fetchFooterData.rejected, (state, action) => {
             state.status = 'failed'
-            state.error = 'error in api call'
-        })
-        builder.addCase(fetchServiceLinks.pending, (state) => {
-            state.status = 'loading'
-            state.error=null
-        })
-        builder.addCase(fetchServiceLinks.fulfilled, (state, action) => {
-            state.serviceLinks = action.payload,
-                state.error = null
-        })
-        builder.addCase(fetchServiceLinks.rejected, (state) => {
-            state.status = 'failed'
-            state.error = 'error in api call'
-        })
-        builder.addCase(fetchFooterAddressDetails.pending, (state) => {
-            state.status = 'loading'
-            state.error=null
-        })
-        builder.addCase(fetchFooterAddressDetails.fulfilled, (state, action) => {
-            state.footerAddressData = action.payload[0]
-                state.error = null
-        })
-        builder.addCase(fetchFooterAddressDetails.rejected, (state) => {
-            state.status = 'failed'
-            state.error = 'error in api call'
-        })
-          builder.addCase(fetchFooterBusinessHour.pending, (state) => {
-            state.status = 'loading'
-            state.error=null
-        })
-        builder.addCase(fetchFooterBusinessHour.fulfilled, (state, action) => {
-            state.footerbusinessHourData = action.payload[0]
-                state.error = null
-        })
-        builder.addCase(fetchFooterBusinessHour.rejected, (state) => {
-            state.status = 'failed'
-            state.error = 'error in api call'
-        })
-         builder.addCase(fetchCopyRightUrl.pending, (state) => {
-            state.status = 'loading'
-            state.error=null
-        })
-        builder.addCase(fetchCopyRightUrl.fulfilled, (state, action) => {
-            state.footercopyRightUrlData = action.payload[0]
-                state.error = null
-        })
-        builder.addCase(fetchCopyRightUrl.rejected, (state) => {
-            state.status = 'failed'
-            state.error = 'error in api call'
+            state.error = action.payload as string
         })
     }
 })

@@ -29,13 +29,24 @@ interface whatHappensNextSection{
    }
 }
 
+interface seo {
+    metaTitle: string;
+    metaDescription: string;
+    keywords: string;
+    sharedImage: {
+      id: number;
+      url: string;
+    };
+}
+
 
 
 interface orderSuccessState{
 orderReferenceCardData:orderReferenceCard|null,
 orderAssitanceCardData:orderAssitanceCard|null,
 whatHappensNextSectionData:whatHappensNextSection|null,
-status: "idle" | "loading" | "succeeded" | "failed"
+seo: seo | null,
+status: "idle" | "loading" | "succeeded" | "failed",
 error: string | null
 }
 
@@ -43,6 +54,7 @@ const initialState: orderSuccessState = {
     orderReferenceCardData: null,
     orderAssitanceCardData:null,
     whatHappensNextSectionData:null,
+    seo: null,
     status: 'idle',
     error: null,
 }
@@ -83,6 +95,19 @@ export const fetchwhatHappensNextCard= createAsyncThunk(
         }
         catch(error:any){
             return rejectWithValue('error in fetching  whatHappensNextCard card')
+        }
+    }
+)
+
+export const fetchOrderSuccessSeo = createAsyncThunk(
+    "fetch/order-success-seo",
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await axios.get('https://strapi.momentzevents.com.au/api/order-success-page?populate=*')
+            return response.data.data.seo
+        }
+        catch (error: any) {
+            return rejectWithValue("error in fetching order success seo")
         }
     }
 )
@@ -129,6 +154,18 @@ const orderSuccessSlice=createSlice({
         .addCase(fetchwhatHappensNextCard.rejected,(state)=>{
              state.status='failed',
              state.error = 'error in api call'
+        })
+        .addCase(fetchOrderSuccessSeo.pending, (state) => {
+            state.status = 'loading',
+            state.error = null
+        })
+        .addCase(fetchOrderSuccessSeo.fulfilled, (state, action) => {
+            state.seo = action.payload,
+            state.error = null
+        })
+        .addCase(fetchOrderSuccessSeo.rejected, (state) => {
+            state.status = 'failed',
+            state.error = 'error in api call'
         })
     }
 })

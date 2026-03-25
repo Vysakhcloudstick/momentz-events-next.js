@@ -45,28 +45,41 @@ interface productFloatingCategories{
   floatingCategory:string
 }
 
-
 interface productCategories{
   id?:number,
   productCategory:string
 }
 
+interface SEO {
+  id: number;
+  metaTitle: string;
+  metaDescription: string | null;
+  keywords: string | null;
+}
 
+interface HirePageData {
+  heroSection?: {
+    id: number;
+    title: string;
+    subtitle: string;
+    Image?: { url: string };
+    heroImg?: { url: string }; // Keep for safety
+  };
+  category?: { id: number; title: string }[];
+  bottomCard?: { id: number; title: string; subtitle: string };
+  seo?: SEO;
+}
 
 interface productState{
     productData:product[],
-    floatingCategoryData:productFloatingCategories[],
-    productCategoryData:productCategories[],
-    hireHero:hireHero |null,
+    data: HirePageData | null,
     status: "idle" | "loading" | "succeeded" | "failed"
     error:string|null
 }
 
 const initialState : productState={
   productData:[],
-  floatingCategoryData:[],
-  productCategoryData:[],
-  hireHero:null,
+  data: null,
   status:"idle",
   error:null
 }
@@ -80,56 +93,24 @@ export const fetchProductData= createAsyncThunk(
         }
         catch(error:any){
             console.log("Error in fetching productData",error)
-
             return  rejectWithValue("error in fetching productData")
-
-        }
-    }
-)
-export const fetchFloatingCategories= createAsyncThunk(
-    "fetchFloatingcategory",
-    async(_,{rejectWithValue})=>{
-        try{
-              const response = await axios.get('https://strapi.momentzevents.com.au/api/floating-categories')
-              return response.data.data
-        }
-        catch(error:any){
-            return  rejectWithValue("error in fetching floating categories")
-
         }
     }
 )
 
-
-export const fetchProductCategories = createAsyncThunk(
-  "fetchProductCategory",
-  async(_,{rejectWithValue})=>{
-    try{
-      const response = await axios.get('https://strapi.momentzevents.com.au/api/product-catgeories')
-      return response.data.data
-    }
-    catch(error:any){
-      return rejectWithValue('error in fetching product categories')
+export const fetchHirePage = createAsyncThunk(
+  "products/fetchHirePage",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axios.get(
+        "https://strapi.momentzevents.com.au/api/hire-page?populate[heroSection][populate]=*&populate[category]=*&populate[bottomCard]=true&populate[seo][populate]=*"
+      );
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue("Error fetching hire page data");
     }
   }
-)
-
-export const fetchHireData= createAsyncThunk(
-    "fetch/hireHero",
-    async(_,{rejectWithValue})=>{
-        try{
-              const response = await axios.get('https://strapi.momentzevents.com.au/api/hire-videos?populate[heroImg]=true')
-              return response.data.data
-        }
-        catch(error:any){
-            return  rejectWithValue("error in fetching hire data")
-
-        }
-    }
-)
-
-
-
+);
 
 const productSlice =createSlice({
 name:'products',
@@ -149,46 +130,19 @@ extraReducers:(builder)=>{
     state.status="failed",
     state.error="error in api calling"
    })
-    .addCase(fetchFloatingCategories.pending,(state)=>{
-    state.status="loading",
-    state.error=null
-   })
-   .addCase(fetchFloatingCategories.fulfilled,(state,action)=>{
-    state.floatingCategoryData=action.payload,
-    state.error=null
-   })
-   .addCase(fetchFloatingCategories.rejected,(state)=>{
-    state.status="failed",
-    state.error="error in api calling"
-   })
-   .addCase(fetchProductCategories.pending,(state)=>{
-    state.status="loading",
-    state.error=null
-   })
-   .addCase(fetchProductCategories.fulfilled,(state,action)=>{
-    state.productCategoryData=action.payload,
-    state.error=null
-   })
-   .addCase(fetchProductCategories.rejected,(state)=>{
-    state.status="failed",
-    state.error="error in api calling"
-   })
-   .addCase(fetchHireData.pending,(state)=>{
-    state.status='loading',
-    state.error=null
-   })
-   .addCase(fetchHireData.fulfilled,(state,action)=>{
-    state.hireHero= action.payload[0],
-    state.error=null
-   })
-    .addCase(fetchHireData.rejected,(state)=>{
-    state.status= "failed",
-    state.error="error in api call"
-   })
- 
-   
+   .addCase(fetchHirePage.pending, (state) => {
+    state.status = "loading";
+    state.error = null;
+  })
+  .addCase(fetchHirePage.fulfilled, (state, action) => {
+    state.data = action.payload;
+    state.error = null;
+  })
+  .addCase(fetchHirePage.rejected, (state, action) => {
+    state.status = "failed";
+    state.error = action.payload as string;
+  });
 }
-
 })
 
 export default productSlice.reducer

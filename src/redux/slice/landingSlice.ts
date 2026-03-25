@@ -2,14 +2,31 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
 
+interface SEO {
+    id: number;
+    metaTitle: string;
+    metaDescription: string | null;
+    keywords: string | null;
+}
+
 interface landingPage {
-    title: string,
-    subtitle: string,
-    herovideo: {
-        url: string
-    },
-    button1: string,
-    button2: string,
+    heroSection?: {
+        id: number;
+        title: string;
+        subtitle: string;
+        button1: string;
+        button2: string;
+        herovideo?: { url: string };
+        video?: { url: string };
+    };
+    seo?: SEO;
+    // Keep top-level fields for backward compatibility if needed, 
+    // but Hero.tsx should be updated to use heroSection.
+    title?: string;
+    subtitle?: string;
+    button1?: string;
+    button2?: string;
+    herovideo?: { url: string };
 }
 
 interface landingState {
@@ -30,7 +47,7 @@ export const fetchLandingData = createAsyncThunk(
     "fetch/landing-data",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/landing-heroes?populate=*`)
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/landing-page?populate[heroSection][populate]=*&populate[seo][populate]=*`)
             console.log("repsonse", response.data.data)
             return response.data.data
         }
@@ -53,7 +70,7 @@ const landingSlice= createSlice({
             state.error=null
         })
         .addCase(fetchLandingData.fulfilled,(state,action)=>{
-            state.landingData=action.payload[0],
+            state.landingData=action.payload,
             state.error=null
         })
         .addCase(fetchLandingData.rejected,(state)=>{

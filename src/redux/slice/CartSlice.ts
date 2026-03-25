@@ -22,10 +22,21 @@ interface orderSummary {
     Total: number
 }
 
+interface seo {
+    metaTitle: string,
+    metaDescription: string,
+    keywords: string,
+    sharedImage: {
+        id: number,
+        url: string
+    }
+}
+
 
 interface cartState {
     cartData: cart[],
     orderSummaryData: orderSummary | null,
+    seo:seo | null,
     status: "idle" | "loading" | "succeeded" | "failed"
     error: string | null
 
@@ -36,6 +47,7 @@ interface cartState {
 const initialState: cartState = {
     cartData: [],
     orderSummaryData: null,
+    seo:null,
     status: 'idle',
     error: null
 }
@@ -64,6 +76,18 @@ export const fetchCartItems = createAsyncThunk(
         }
         catch (error: any) {
             return rejectWithValue('error in fetching items to cart!')
+        }
+    }
+)
+
+
+export const fetchCartSeo = createAsyncThunk(
+    "fetch/cart-seo", async(_,{rejectWithValue})=>{
+        try {
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/cart-page?populate=*`)
+            return response.data.data.seo;
+        } catch (error: any) {
+            return rejectWithValue("Error fetching cart SEO");
         }
     }
 )
@@ -286,12 +310,24 @@ const cartSlice = createSlice({
                 state.status = 'loading',
                     state.error = null
             })
-            .addCase(removeAllCartItems.fulfilled, (state, action) => {
-                state.cartData = action.payload,
+            .addCase(removeAllCartItems.fulfilled, (state) => {
+                state.cartData = [],
                     state.error = null
 
             })
             .addCase(removeAllCartItems.rejected, (state) => {
+                state.status = 'failed',
+                    state.error = "error in api call"
+            })
+            .addCase(fetchCartSeo.pending, (state) => {
+                state.status = 'loading',
+                    state.error = null
+            })
+            .addCase(fetchCartSeo.fulfilled, (state, action) => {
+                state.seo = action.payload,
+                    state.error = null
+            })
+            .addCase(fetchCartSeo.rejected, (state) => {
                 state.status = 'failed',
                     state.error = "error in api call"
             })

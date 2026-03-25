@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Mail, Phone, MapPin, Facebook, Instagram, Twitter, Calendar, Heart } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useEffect } from "react";
-import { fetchCopyRightUrl, fetchFooterAddressDetails, fetchFooterBusinessHour, fetchFooterContent, fetchServiceLinks } from "@/redux/slice/footerSlice";
+import { fetchFooterData } from "@/redux/slice/footerSlice";
 import { fetchLogo } from "@/redux/slice/logoSlice";
 
 
@@ -13,18 +13,14 @@ const Footer = () => {
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    dispatch(fetchFooterContent())
-    dispatch(fetchServiceLinks())
-    dispatch(fetchFooterAddressDetails())
-    dispatch(fetchFooterBusinessHour())
-    dispatch(fetchCopyRightUrl())
+    dispatch(fetchFooterData())
     dispatch(fetchLogo())
   }, [dispatch])
 
-  const { footerData, serviceLinks, footerAddressData, footerbusinessHourData, footercopyRightUrlData } = useAppSelector((state) => state.footer)
+  const { footerData } = useAppSelector((state) => state.footer)
   const { logoImage } = useAppSelector((state) => state.logo)
 
-  console.log("footerData", footerAddressData)
+  console.log("footerData", footerData)
   return (
     <footer className="bg-slate-900 text-white">
       <div className="max-w-7xl mx-auto px-6 py-12">
@@ -40,88 +36,59 @@ const Footer = () => {
               )}
             </Link>
             <p className="text-slate-300 text-sm leading-relaxed">
-              {footerData?.footerContent}
+              {footerData?.footerDetail?.description}
             </p>
             <div className="flex space-x-4">
-              <a
-                href="#"
-                className="text-slate-400 hover:text-white transition-colors duration-200"
-                aria-label="Facebook"
-              >
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a
-                href="#"
-                className="text-slate-400 hover:text-white transition-colors duration-200"
-                aria-label="Instagram"
-              >
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a
-                href="#"
-                className="text-slate-400 hover:text-white transition-colors duration-200"
-                aria-label="Twitter"
-              >
-                <Twitter className="h-5 w-5" />
-              </a>
+              {footerData?.footerDetail?.socialIcons?.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.link || "#"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-400 hover:text-white transition-colors duration-200"
+                  aria-label="Social Link"
+                >
+                  {social.icon?.url && (
+                    <img
+                      src={`https://strapi.momentzevents.com.au${social.icon.url}`}
+                      alt=""
+                      className="h-5 w-5 grayscale invert mix-blend-screen"
+                    />
+                  )}
+                </a>
+              ))}
             </div>
           </div>
 
           <div className="space-y-4">
             <h3 className="text-lg font-sans text-white">Quick Links</h3>
             <ul className="space-y-2">
-              <li>
-                <Link
-                  href="/hire"
-                  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm flex items-center group"
-                >
-                  <Calendar className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
-                  Hire
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/gallery"
-                  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm flex items-center group"
-                >
-                  <Heart className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
-                  Event Gallery
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm flex items-center group"
-                >
-                  <Mail className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
-                  Contact Us
-                </Link>
-              </li>
-              {/* <li>
-                <a
-                  href="#"
-                  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
-                >
-                  About Us
-                </a>
-              </li> */}
-              {/* <li>
-                <a
-                  href="#"
-                  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
-                >
-                  Testimonials
-                </a>
-              </li> */}
+              {footerData?.quickLinks?.map((link) => (
+                <li key={link.id}>
+                  <Link
+                    href={link.title.toLowerCase() === 'hire' ? '/hire' : link.title.toLowerCase().includes('gallery') ? '/gallery' : '/contact'}
+                    className="text-slate-300 hover:text-white transition-colors duration-200 text-sm flex items-center group"
+                  >
+                    {link.title.toLowerCase() === 'hire' ? (
+                      <Calendar className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
+                    ) : link.title.toLowerCase().includes('gallery') ? (
+                      <Heart className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
+                    ) : (
+                      <Mail className="h-4 w-4 mr-2 group-hover:text-primary transition-colors" />
+                    )}
+                    {link.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="space-y-4">
             <h3 className="text-lg font-sans text-white">Our Services</h3>
             <ul className="space-y-2">
-              {serviceLinks?.map((service) => (
+              {footerData?.ourServices?.map((service) => (
                 <li key={service.id} className="text-slate-300 hover:text-white transition-colors duration-200 text-sm ">
-                  <Link href={'/gallery'}> {service.ourServices}</Link>
+                  <Link href={'/gallery'}> {service.title}</Link>
                 </li>
               ))}
             </ul>
@@ -133,26 +100,26 @@ const Footer = () => {
               <div className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                 <div className="text-slate-300">
-                  <p className="text-sm whitespace-pre-line">{footerAddressData?.address}</p>
+                  <p className="text-sm whitespace-pre-line">{footerData?.getInTouch?.address}</p>
 
                 </div>
               </div>
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-primary flex-shrink-0" />
                 <a
-                  href="tel:+1234567890"
+                  href={`tel:${footerData?.getInTouch?.contactNumber}`}
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
                 >
-                  {footerAddressData?.phoneNumber}
+                  {footerData?.getInTouch?.contactNumber}
                 </a>
               </div>
               <div className="flex items-center space-x-3">
                 <Mail className="h-5 w-5 text-primary flex-shrink-0" />
                 <a
-                  href="mailto:info@momentzevents.com.au"
+                  href={`mailto:${footerData?.getInTouch?.email}`}
                   className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
                 >
-                  {footerAddressData?.Email}
+                  {footerData?.getInTouch?.email}
                 </a>
               </div>
             </div>
@@ -161,7 +128,7 @@ const Footer = () => {
                 Business Hours:
               </p>
               <p className="text-slate-300 text-sm whitespace-pre-line">
-                {footerbusinessHourData?.businessHour}
+                {footerData?.businessHour?.businessHour}
               </p>
             </div>
           </div>
@@ -172,7 +139,7 @@ const Footer = () => {
         <div className="max-w-7xl mx-auto px-6 py-6 ">
 
           <div className="text-slate-400 text-sm text-center  ">
-            <p>&copy;{footercopyRightUrlData?.copyRightUrl}</p>
+            <p>{footerData?.copyRightUrl}</p>
           </div>
           {/* <div className="flex flex-wrap justify-center md:justify-end space-x-6 text-sm">
               <a
