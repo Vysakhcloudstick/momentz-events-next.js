@@ -80,7 +80,7 @@ const ProductDetail = () => {
     getCartItems()
   }, [dispatch])
 
-  const product = productData?.find(p => p.id === id || p.id === Number(id) || String(p.id) === id);
+  const product = productData?.find(p => String(p.id) === id);
 
 
   const incrementQuantity = () => setQuantity(prev => prev + 1);
