@@ -25,6 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+import { Suspense } from "react";
+
 export default function CheckoutPage() {
-  return <CheckoutClient />;
+  return (
+    <Suspense fallback={<div>Loading checkout...</div>}>
+      <CheckoutClient />
+    </Suspense>
+  );
 }

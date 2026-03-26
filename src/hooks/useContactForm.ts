@@ -130,7 +130,7 @@ export const useContactForm = () => {
 
     try {
 
-  const logoUrl = `https://strapi.momentzevents.com.au${logoImage?.image?.url}`;
+  const logoUrl = `https://strapi.momentzevents.com.au${logoImage?.logo?.url}`;
   const base64Logo: any = await convertImageUrlToBase64(logoUrl);
 
   const emailPayload = {
