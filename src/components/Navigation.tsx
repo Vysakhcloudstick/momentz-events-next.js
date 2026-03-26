@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
 "use client";
+import { Button } from "@/components/ui/button";
 import { ShoppingCart, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
