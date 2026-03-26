@@ -572,7 +572,7 @@ const HireClient = () => {
                         {product.description}
                       </p>
                       <div className="space-y-2 mb-4">
-                        {product.descriptionFeatures.split('\n').slice(0, 3).map((feature, index) => (
+                        {product.descriptionFeatures?.split('\n')?.slice(0, 3)?.map((feature, index) => (
                           <div key={index} className="flex items-start gap-2 text-sm text-[#3A332C]">
                             <CheckCircle className="h-4 w-4 text-[#BB9D77] flex-shrink-0 mt-0.5" />
                             <span className='whitespace-pre-line leading-tight'>{feature}</span>

@@ -264,7 +264,7 @@ const ServicesClient = () => {
             <h2 className='text-4xl md:text-5xl font-sans leading-tight mb-6' style={{ color: darkTextColor }}>
               {cardsSection?.appointment?.title}
             </h2>
-            {cardsSection?.appointment?.description?.split("\n").map((para, index) => (
+            {cardsSection?.appointment?.description?.split("\n")?.map((para, index) => (
               <p
                 key={index}
                 className={`leading-relaxed ${index === 0 ? "mb-4" : "mb-8"}`}
@@ -449,7 +449,7 @@ const ServicesClient = () => {
           </div>
 
           <div className='space-y-6 lg:pt-10 '>
-            {cardsSection?.aboutUs?.description?.split("\n").map((para, index) => (
+            {cardsSection?.aboutUs?.description?.split("\n")?.map((para, index) => (
               <p
                 key={index}
                 className={`leading-relaxed  ${index === 0 ? "mb-4" : "mb-8"}`}
