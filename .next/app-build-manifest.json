@@ -27,7 +27,7 @@
       "static/chunks/438-64ae179513adf891.js",
       "static/chunks/96-b49147a16b948f1a.js",
       "static/chunks/427-bd4c6f52a0188de6.js",
-      "static/chunks/app/layout-36ac3cc76a97a01b.js"
+      "static/chunks/app/layout-5757cea378dff11f.js"
     ],
     "/cart/page": [
       "static/chunks/webpack-4c73ef5dec8c1d42.js",
@@ -51,16 +51,6 @@
       "static/chunks/427-bd4c6f52a0188de6.js",
       "static/chunks/app/checkout/page-d3a9c2b94a59ef45.js"
     ],
-    "/gallery/page": [
-      "static/chunks/webpack-4c73ef5dec8c1d42.js",
-      "static/chunks/fd9d1056-cd4e8434c06d1ddf.js",
-      "static/chunks/117-1f6db63fc48d0810.js",
-      "static/chunks/main-app-09dce90595a5b0b1.js",
-      "static/chunks/287-b78ee9526497233c.js",
-      "static/chunks/462-f4d6851dda786b22.js",
-      "static/chunks/194-05c529879dcdb675.js",
-      "static/chunks/app/gallery/page-c17d90f3a01b2223.js"
-    ],
     "/contact/page": [
       "static/chunks/webpack-4c73ef5dec8c1d42.js",
       "static/chunks/fd9d1056-cd4e8434c06d1ddf.js",
@@ -72,17 +62,15 @@
       "static/chunks/141-bffd34ed1a504efc.js",
       "static/chunks/app/contact/page-596563bf59cd13a5.js"
     ],
-    "/hire/page": [
+    "/gallery/page": [
       "static/chunks/webpack-4c73ef5dec8c1d42.js",
       "static/chunks/fd9d1056-cd4e8434c06d1ddf.js",
       "static/chunks/117-1f6db63fc48d0810.js",
       "static/chunks/main-app-09dce90595a5b0b1.js",
       "static/chunks/287-b78ee9526497233c.js",
       "static/chunks/462-f4d6851dda786b22.js",
-      "static/chunks/506-795cc598edaebbf9.js",
       "static/chunks/194-05c529879dcdb675.js",
-      "static/chunks/324-1636e5480a89f581.js",
-      "static/chunks/app/hire/page-8db1aa43044788bb.js"
+      "static/chunks/app/gallery/page-c17d90f3a01b2223.js"
     ],
     "/hire/[id]/page": [
       "static/chunks/webpack-4c73ef5dec8c1d42.js",
@@ -93,8 +81,20 @@
       "static/chunks/462-f4d6851dda786b22.js",
       "static/chunks/506-795cc598edaebbf9.js",
       "static/chunks/194-05c529879dcdb675.js",
-      "static/chunks/324-1636e5480a89f581.js",
-      "static/chunks/app/hire/[id]/page-5b486ee9c6d4ead3.js"
+      "static/chunks/324-20b42534452447f6.js",
+      "static/chunks/app/hire/[id]/page-6a2ac92a4f6321a4.js"
+    ],
+    "/hire/page": [
+      "static/chunks/webpack-4c73ef5dec8c1d42.js",
+      "static/chunks/fd9d1056-cd4e8434c06d1ddf.js",
+      "static/chunks/117-1f6db63fc48d0810.js",
+      "static/chunks/main-app-09dce90595a5b0b1.js",
+      "static/chunks/287-b78ee9526497233c.js",
+      "static/chunks/462-f4d6851dda786b22.js",
+      "static/chunks/506-795cc598edaebbf9.js",
+      "static/chunks/194-05c529879dcdb675.js",
+      "static/chunks/324-20b42534452447f6.js",
+      "static/chunks/app/hire/page-8db1aa43044788bb.js"
     ],
     "/order-success/page": [
       "static/chunks/webpack-4c73ef5dec8c1d42.js",

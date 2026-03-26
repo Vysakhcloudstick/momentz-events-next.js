@@ -88,7 +88,7 @@ export const fetchProductData= createAsyncThunk(
     "fetchProducts",
     async(_,{rejectWithValue})=>{
         try{
-              const response = await axios.get('https://strapi.momentzevents.com.au/api/product-details?populate[image]=true&populate[imageThumbnail]=true&pagination[limit]=1000')
+              const response = await axios.get('https://strapi.momentzevents.com.au/api/product-details?populate[image]=true&populate[imageThumbnail]=true&populate[seo][populate]=*&pagination[limit]=1000')
               return response.data.data
         }
         catch(error:any){

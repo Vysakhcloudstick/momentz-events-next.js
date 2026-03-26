@@ -2,10 +2,10 @@
   "/_not-found/page": "app/_not-found/page.js",
   "/cart/page": "app/cart/page.js",
   "/checkout/page": "app/checkout/page.js",
-  "/gallery/page": "app/gallery/page.js",
   "/contact/page": "app/contact/page.js",
-  "/hire/page": "app/hire/page.js",
+  "/gallery/page": "app/gallery/page.js",
   "/hire/[id]/page": "app/hire/[id]/page.js",
+  "/hire/page": "app/hire/page.js",
   "/order-success/page": "app/order-success/page.js",
   "/page": "app/page.js",
   "/services/page": "app/services/page.js"
