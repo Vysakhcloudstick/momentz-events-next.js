@@ -327,13 +327,13 @@ const ProductDetail = () => {
                 <div className="flex flex-col sm:flex-row justify-between items-center   text-center">
                   <label className={`text-lg font-sans  my-2 ${DARK_TEXT}`}>Quantity</label>
 
-                  <div className="flex items-center border my-2 border-gray-300 rounded-lg overflow-hidden">
+                  <div className="flex items-center border my-2 border-gray-300 rounded-lg overflow-hidden bg-transparent">
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={decrementQuantity}
                       disabled={quantity <= 1}
-                      className="h-10 w-10 hover:bg-transparent text-xl text-[#3A332C]"
+                      className="h-10 w-10 hover:bg-black/5 text-xl text-[#3A332C]"
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
@@ -341,14 +341,14 @@ const ProductDetail = () => {
                       type="number"
                       value={quantity}
                       onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="w-16 h-10 text-center text-lg font-sans border-y-0 border-x border-gray-300 focus-visible:ring-0 rounded-none"
+                      className={`w-16 h-10 text-center text-lg font-sans border-y-0 border-x border-gray-300 focus-visible:ring-0 rounded-none bg-transparent ${PRIMARY_TEXT}`}
                       min="1"
                     />
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={incrementQuantity}
-                      className="h-10 w-10 text-xl text-[#3A332C] hover:bg-transparent"
+                      className="h-10 w-10 text-xl text-[#3A332C] hover:bg-black/5"
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
@@ -375,11 +375,11 @@ const ProductDetail = () => {
                 </Button>
 
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="icon"
-                  className={` hidden sm:block h-12 w-12 border ${PRIMARY_BORDER} ${PRIMARY_TEXT} hover:bg-transparent hover:${PRIMARY_TEXT}`}
+                  className={`hidden sm:flex h-12 w-12 border ${PRIMARY_BORDER} ${PRIMARY_TEXT} bg-transparent hover:bg-transparent hover:${PRIMARY_TEXT} group/heart transition-all duration-300`}
                 >
-                  <Heart className="h-5 w-5 ms-4" />
+                  <Heart className="h-5 w-5 transition-all duration-300 group-hover/heart:fill-[#BB9D77] group-hover/heart:text-[#BB9D77]" />
                 </Button>
               </div>
             </div>
@@ -535,12 +535,15 @@ const ProductDetail = () => {
                         </div>
 
                         <Button
-                          onClick={handleAddToCart}
-                          className={`hover:bg-transparent hover:${PRIMARY_TEXT} hover:border ${BORDER_COLOR}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddToCart();
+                          }}
+                          className={`bg-transparent border ${PRIMARY_BORDER} ${PRIMARY_TEXT} hover:bg-transparent hover:${PRIMARY_TEXT} group/cart transition-all duration-300 px-2`}
                           size="sm"
-                          variant="outline"
+                          variant="ghost"
                         >
-                          <ShoppingCart className="h-4 w-4 mr-1" />
+                          <ShoppingCart className="h-4 w-4 mr-1 transition-all duration-300 group-hover/cart:fill-[#BB9D77]" />
                           Add
                         </Button>
                       </div>
@@ -569,7 +572,7 @@ const ProductDetail = () => {
             </Button>
 
 
-            <Button onClick={() => router.push('/hire')} className={`py-5 px-6 text-md hover:bg-transparent hover:${PRIMARY_TEXT} hover:border ${BORDER_COLOR}`}  variant="outline">
+            <Button onClick={() => router.push('/hire')} className={`py-5 px-6 text-md bg-transparent border ${PRIMARY_BORDER} ${PRIMARY_TEXT} hover:bg-transparent hover:${PRIMARY_TEXT} `}  variant="outline">
               Browse More
             </Button>
 

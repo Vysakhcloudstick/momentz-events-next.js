@@ -18,10 +18,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const pageData = await getLandingPageData();
   const seo = pageData?.data?.seo;
 
+  // Ensure title and description are strings and keywords is an array/string
+  const title = typeof seo?.metaTitle === 'string' ? seo.metaTitle : "Moments Events | Luxury Event Planning";
+  const description = typeof seo?.metaDescription === 'string' ? seo.metaDescription : "Creating unforgettable moments with luxury event planning across Australia.";
+  const keywords = typeof seo?.keywords === 'string' ? seo.keywords : "event planning, luxury events, australia";
+
   return {
-    title: seo?.metaTitle || "Moments Events | Luxury Event Planning",
-    description: seo?.metaDescription || "Creating unforgettable moments with luxury event planning across Australia.",
-    keywords: seo?.keywords || "event planning, luxury events, australia",
+    title,
+    description,
+    keywords,
   };
 }
 

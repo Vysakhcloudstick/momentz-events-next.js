@@ -14,10 +14,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const data = await getServicesPageData();
   const seo = data?.data?.seo;
 
+  // Ensure title and description are strings and keywords is an array/string
+  const title = typeof seo?.metaTitle === 'string' ? seo.metaTitle : "Our Services | Momentz Events";
+  const description = typeof seo?.metaDescription === 'string' ? seo.metaDescription : "Discover our premium event planning and services.";
+  const keywords = typeof seo?.keywords === 'string' ? seo.keywords : "services, event planning, Brisbane events";
+
   return {
-    title: seo?.metaTitle || "Our Services | Momentz Events",
-    description: seo?.metaDescription || "Discover our premium event planning and services.",
-    keywords: seo?.keywords || "services, event planning, Brisbane events",
+    title,
+    description,
+    keywords,
   };
 }
 

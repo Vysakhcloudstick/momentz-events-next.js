@@ -18,10 +18,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const data = await getGalleryPageData();
   const seo = data?.data?.seo;
 
+  // Ensure title and description are strings and keywords is an array/string
+  const title = typeof seo?.metaTitle === 'string' ? seo.metaTitle : "Visual Portfolio | Momentz Events";
+  const description = typeof seo?.metaDescription === 'string' ? seo.metaDescription : "A curated collection of impactful moments, captured across our most prestigious events.";
+  const keywords = typeof seo?.keywords === 'string' ? seo.keywords : "event, gallery, portfolio, momentz events";
+
   return {
-    title: seo?.metaTitle || "Visual Portfolio | Momentz Events",
-    description: seo?.metaDescription || "A curated collection of impactful moments, captured across our most prestigious events.",
-    keywords: seo?.keywords || "event, gallery, portfolio, momentz events",
+    title,
+    description,
+    keywords,
   };
 }
 

@@ -47,7 +47,8 @@ const CANVAS_BG = "bg-[#F5F2ED]";
 const BORDER_COLOR = "border-[#E5E0DA]";
 
 const RenderSplitTitle = ({ text = "", gradient }) => {
-  const words = text.trim().split(" ").filter(Boolean);
+  const safeText = typeof text === 'string' ? text : "";
+  const words = safeText.trim().split(" ").filter(Boolean);
   const lastWord = words.pop() || "";
   const firstPart = words.join(" ");
 
@@ -143,7 +144,7 @@ const HireClient = () => {
     if (existingProduct) {
       const newTotalQuantity = existingProduct.quantity + product?.quantity;
 
-      await dispatch(
+      dispatch(
         updateBookedItemQuantity({
           id: existingProduct.id,
           item: newTotalQuantity,
@@ -155,29 +156,21 @@ const HireClient = () => {
         description: `${product.title} quantity updated to ${newTotalQuantity} in your booking.`,
       });
 
-      dispatch(fetchBookNowData());
       return router.push("/checkout?fromPage=hire");
     }
 
     const itemData = {
-      data: {
-        title: product?.title,
-        price: product?.price,
-        image: product?.image?.id,
-        category: product?.category,
-        rating: product?.rating,
-        quantity: product?.quantity,
-        review: product?.review,
-        description: product?.description,
-        features: product?.descriptionFeatures,
-        availability: product?.availability,
-        rentalDays: 1,
-      },
+      id: Number(product?.id),
+      title: product?.title,
+      price: product?.price,
+      image: product?.image,
+      category: product?.category,
+      quantity: product?.quantity,
+      rentalDays: 1,
     };
 
     try {
-      await dispatch(addToCheckout(itemData));
-      dispatch(fetchBookNowData());
+      dispatch(addToCheckout(itemData));
 
       toast({
         title: "Success!",
@@ -202,24 +195,24 @@ const HireClient = () => {
   }, [dispatch]);
 
   const filteredProducts = () => {
-    let filtered = productData;
+    let filtered = productData || [];
 
     if (activeCategory !== "All") {
       filtered = filtered.filter(
-        (product) => product.category === activeCategory
+        (product) => product?.category === activeCategory
       );
     }
 
     if (searchTerm) {
       filtered = filtered.filter(
         (product) =>
-          product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          product.description.toLowerCase().includes(searchTerm.toLowerCase())
+          product?.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product?.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product?.description?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
-    return filtered || [];
+    return filtered;
   };
 
   useEffect(() => {
@@ -511,44 +504,42 @@ const HireClient = () => {
               {paginatedProducts?.length > 0 ? (
                 paginatedProducts.map((product) => (
                   <Card
-                    key={product.id}
-                    className="group rounded-xl shadow-lg bg-white border-2 border-[#E5E0DA] hover:border-[#BB9D77] overflow-hidden"
+                    key={product?.id || Math.random()}
+                    onClick={() => router.push(`/hire/${product?.id}`)}
+                    className="group rounded-xl shadow-lg bg-white border-2 border-[#E5E0DA] hover:border-[#BB9D77] overflow-hidden flex flex-col h-full transition-all duration-300 transform hover:-translate-y-1 cursor-pointer"
                   >
-                    <div className="relative overflow-hidden rounded-t-xl">
+                    <div className="relative overflow-hidden rounded-t-xl aspect-[4/3]">
                       <img
-                        src={`https://strapi.momentzevents.com.au${product.image.url}`}
-                        alt={product.title}
-                        className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                        src={`https://strapi.momentzevents.com.au${product?.image?.url || ""}`}
+                        alt={product?.title || "Product Image"}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                       />
                       <Badge
-                        className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-sans ${product.availability === "Available"
+                        className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-sans shadow-md ${product?.availability === "Available"
                           ? "bg-green-600 text-white"
                           : "bg-red-600 text-white"
                           }`}
                       >
-                        {product.availability}
+                        {product?.availability}
                       </Badge>
                     </div>
 
                     <CardHeader className="pb-3 pt-5 px-5">
                       <div className="flex justify-between items-start">
-                        <div>
+                        <div className="flex-1 min-w-0 pr-2">
                           <Badge
                             variant="outline"
                             className="text-xs mb-2 border-[#BB9D77] text-[#BB9D77] bg-white rounded-md font-sans"
                           >
-                            {product.category}
+                            {product?.category || "General"}
                           </Badge>
-                          <CardTitle className="text-xl font-sans text-[#3A332C] leading-snug">
-                            <Link
-                              href={`/hire/${product.id}`}
-                              className="hover:text-[#BB9D77] transition-colors cursor-pointer"
-                            >
-                              {product.title}
-                            </Link>
+                          <CardTitle className="text-xl font-sans text-[#3A332C] leading-snug truncate">
+                            <span className="group-hover:text-[#BB9D77] transition-colors">
+                              {product?.title}
+                            </span>
                           </CardTitle>
                         </div>
-                        <div className="text-right pl-4">
+                        <div className="text-right flex-shrink-0">
                           <div className="text-2xl font-sans text-[#BB9D77]">
                             ${product.price}
                           </div>
@@ -567,23 +558,24 @@ const HireClient = () => {
                       </div>
                     </CardHeader>
 
-                    <CardContent className="pt-0 px-5 pb-5">
-                      <p className="text-[#6a6460] text-sm mb-4 leading-relaxed">
+                    <CardContent className="pt-0 px-5 pb-5 flex-grow flex flex-col">
+                      <p className="text-[#6a6460] text-sm mb-4 leading-relaxed line-clamp-3">
                         {product.description}
                       </p>
-                      <div className="space-y-2 mb-4">
-                        {product.descriptionFeatures?.split('\n')?.slice(0, 3)?.map((feature, index) => (
+                      
+                      <div className="space-y-2 mb-6 flex-grow ">
+                        {product?.descriptionFeatures?.split('\n')?.slice(0, 3)?.map((feature, index) => (
                           <div key={index} className="flex items-start gap-2 text-sm text-[#3A332C]">
                             <CheckCircle className="h-4 w-4 text-[#BB9D77] flex-shrink-0 mt-0.5" />
-                            <span className='whitespace-pre-line leading-tight'>{feature}</span>
+                            <span className="line-clamp-1">{feature}</span>
                           </div>
                         ))}
                       </div>
 
-                      <div className="flex gap-2 pt-2">
+                      <div className="flex gap-2 pt-2 mt-auto" onClick={(e) => e.stopPropagation()}>
                         <Button
                           onClick={() => handleBookNow(product?.id)}
-                          className="flex-1 bg-[#BB9D77] hover:bg-[#A38B6B] text-white rounded-lg font-sans"
+                          className="flex-1 bg-[#BB9D77] hover:bg-[#A38B6B] text-white rounded-lg font-sans transition-all duration-300 shadow-md hover:shadow-lg"
                           size="sm"
                         >
                           <Calendar className="h-4 w-4 mr-2" />
@@ -592,10 +584,10 @@ const HireClient = () => {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="px-3 border-[#E5E0DA] hover:bg-transparent bg-[#655d51] hover:text-[#655d51] rounded-lg"
+                          className="px-3 border-[#E5E0DA] bg-[#655d51] text-white hover:bg-[#3A332C] transition-colors rounded-lg group/cart"
                           onClick={() => handleAddToCart(product?.id)}
                         >
-                          <ShoppingCart className="h-4 w-4" />
+                          <ShoppingCart className="h-4 w-4 transition-transform group-hover/cart:scale-110" />
                         </Button>
                       </div>
                     </CardContent>
@@ -621,15 +613,14 @@ const HireClient = () => {
                   <PaginationItem>
                     <PaginationPrevious
                       onClick={() => handlePageChange(currentPage - 1)}
-                      className="cursor-pointer hover:bg-transparent text-black"
+                      className={`cursor-pointer transition-all duration-300 ${currentPage === 1 ? "pointer-events-none opacity-40" : "hover:bg-gray-100"}`}
                     />
                   </PaginationItem>
 
                   <PaginationItem>
                     <PaginationLink
                       onClick={() => handlePageChange(1)}
-                      className={`cursor-pointer ${currentPage === 1 ? "font-sans" : ""
-                        }`}
+                      className={`cursor-pointer ${currentPage === 1 ? "bg-black text-white hover:bg-black hover:text-white" : ""}`}
                     >
                       1
                     </PaginationLink>
@@ -641,7 +632,7 @@ const HireClient = () => {
                     <PaginationItem>
                       <PaginationLink
                         isActive
-                        className="font-sans cursor-pointer bg-transparent text-black"
+                        className="cursor-pointer bg-black text-white hover:bg-black hover:text-white"
                         onClick={() => { }}
                       >
                         {currentPage}
@@ -657,8 +648,7 @@ const HireClient = () => {
                     <PaginationItem>
                       <PaginationLink
                         onClick={() => handlePageChange(totalPages)}
-                        className={`cursor-pointer ${currentPage === totalPages ? "font-sans" : ""
-                          }`}
+                        className={`cursor-pointer ${currentPage === totalPages ? "bg-black text-white hover:bg-black hover:text-white" : ""}`}
                       >
                         {totalPages}
                       </PaginationLink>
@@ -668,7 +658,7 @@ const HireClient = () => {
                   <PaginationItem>
                     <PaginationNext
                       onClick={() => handlePageChange(currentPage + 1)}
-                      className="cursor-pointer hover:bg-transparent text-black"
+                      className={`cursor-pointer transition-all duration-300 ${currentPage === totalPages ? "pointer-events-none opacity-40" : "hover:bg-gray-100"}`}
                     />
                   </PaginationItem>
                 </PaginationContent>

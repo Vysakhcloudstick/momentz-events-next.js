@@ -19,10 +19,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const data = await getHirePageData();
   const seo = data?.data?.seo;
 
+  // Ensure title and description are strings and keywords is an array/string
+  const title = typeof seo?.metaTitle === 'string' ? seo.metaTitle : "Hire | Momentz Events";
+  const description = typeof seo?.metaDescription === 'string' ? seo.metaDescription : "Browse our premium event rentals, furniture, and equipment hire.";
+  const keywords = typeof seo?.keywords === 'string' ? seo.keywords : "hire, event rentals, party equipment";
+
   return {
-    title: seo?.metaTitle || "Hire | Momentz Events",
-    description: seo?.metaDescription || "Browse our premium event rentals, furniture, and equipment hire.",
-    keywords: seo?.keywords || "hire, event rentals, party equipment",
+    title,
+    description,
+    keywords,
   };
 }
 

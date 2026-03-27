@@ -118,7 +118,7 @@ const CheckoutClient = () => {
 
   const watchDeliveryRequired = form.watch("deliveryRequired");
 
-  const handleQuantityChange = async(itemId: number, newQuantity: number) => {
+  const handleQuantityChange = (itemId: number, newQuantity: number) => {
     const quantity = Math.max(1, newQuantity);
     setEditableBookedItems(prevItems => {
         if (!prevItems) return null;
@@ -126,10 +126,10 @@ const CheckoutClient = () => {
             item.id === itemId ? { ...item, quantity: quantity } : item
         ) as BookedItem[];
     });
-    await dispatch(updateBookedItemQuantity({id:itemId,item:quantity}))
+    dispatch(updateBookedItemQuantity({id:itemId,item:quantity}))
   };
 
-  const handleRentalDaysChange = async (itemId: number, newDays: number) => {
+  const handleRentalDaysChange = (itemId: number, newDays: number) => {
       const rentalDays = Math.max(1, newDays);
       setEditableBookedItems(prevItems => {
           if (!prevItems) return null;
@@ -137,7 +137,7 @@ const CheckoutClient = () => {
               item.id === itemId ? { ...item, rentalDays: rentalDays } : item
           ) as BookedItem[];
       });
-      await dispatch(updateBookedItemDays({ id: itemId, item: rentalDays })) 
+      dispatch(updateBookedItemDays({ id: itemId, item: rentalDays })) 
   };
 
   const { calculatedSubtotal, totalItemCount, dataToUse } = useMemo(() => {
@@ -458,6 +458,16 @@ const CheckoutClient = () => {
                                 onSelect={field.onChange}
                                 disabled={(date) => date < new Date()}
                                 initialFocus
+                                classNames={{
+                                  day_today: "bg-[#F5F2ED] text-[#3A332C]",
+                                  day_selected: "bg-[#BB9D77] text-white hover:bg-[#BB9D77] hover:text-white focus:bg-[#BB9D77] focus:text-white",
+                                  day: "h-9 w-9 p-0 font-normal aria-selected:opacity-100 hover:bg-[#F5F2ED] text-[#3A332C] rounded-md",
+                                  head_cell: "text-[#8C8681] rounded-md w-9 font-normal text-[0.8rem]",
+                                  caption_label: "text-sm font-medium text-[#3A332C]",
+                                  nav_button: "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100 border border-[#E5E0DA] flex items-center justify-center text-[#3A332C] rounded-md",
+                                  nav_button_previous: "absolute left-1",
+                                  nav_button_next: "absolute right-1",
+                                }}
                               />
                             </PopoverContent>
                           </Popover>
@@ -571,6 +581,16 @@ const CheckoutClient = () => {
                                     onSelect={field.onChange}
                                     disabled={(date) => date < new Date()}
                                     initialFocus
+                                    classNames={{
+                                      day_today: "bg-[#F5F2ED] text-[#3A332C]",
+                                      day_selected: "bg-[#BB9D77] text-white hover:bg-[#BB9D77] hover:text-white focus:bg-[#BB9D77] focus:text-white",
+                                      day: "h-9 w-9 p-0 font-normal aria-selected:opacity-100 hover:bg-[#F5F2ED] text-[#3A332C] rounded-md",
+                                      head_cell: "text-[#8C8681] rounded-md w-9 font-normal text-[0.8rem]",
+                                      caption_label: "text-sm font-medium text-[#3A332C]",
+                                      nav_button: "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100 border border-[#E5E0DA] flex items-center justify-center text-[#3A332C] rounded-md",
+                                      nav_button_previous: "absolute left-1",
+                                      nav_button_next: "absolute right-1",
+                                    }}
                                   />
                                 </PopoverContent>
                               </Popover>

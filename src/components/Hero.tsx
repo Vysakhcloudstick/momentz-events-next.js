@@ -53,7 +53,7 @@ const Hero = () => {
   const { landingData } = useAppSelector((state) => state.landing);
 
   useEffect(() => {
-    console.log(";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;y")
+  
     dispatch(fetchLandingData());
   }, []);
 
@@ -78,13 +78,13 @@ const Hero = () => {
         
         {/* Dynamic Split Title */}
         <RenderSplitTitle
-          text={landingData?.heroSection?.title || landingData?.title || "Creating Unforgettable Moments"}
+          text={landingData?.heroSection?.title || landingData?.title || "Makes Memorable Moments"}
           gradient="linear-gradient(to right, #BB9D77, #eecea6, #ece0d0)"
         />
 
         {/* Subtitle */}
         <p className="text-lg md:text-lg text-white/80 mb-12 max-w-2xl mx-auto font-sans leading-relaxed">
-          {landingData?.heroSection?.subtitle || landingData?.subtitle || "Luxury event planning across Australia"}
+          {landingData?.heroSection?.subtitle || landingData?.subtitle || "Luxury event planning across Brisbane"}
         </p>
 
         {/* CTA Buttons */}
