@@ -31,7 +31,7 @@ const Footer = () => {
                 <img
                   src={`https://strapi.momentzevents.com.au${logoImage.logo.url}`}
                   alt="Momentz Events"
-                  className="h-8 w-auto brightness-0 invert"
+                  className="h-8 w-auto "
                 />
               )}
             </Link>
@@ -99,10 +99,14 @@ const Footer = () => {
             <div className="space-y-3">
               <div className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                <div className="text-slate-300">
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(footerData?.getInTouch?.address || '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-300 hover:text-white transition-colors duration-200"
+                >
                   <p className="text-sm whitespace-pre-line">{footerData?.getInTouch?.address}</p>
-
-                </div>
+                </a>
               </div>
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-primary flex-shrink-0" />

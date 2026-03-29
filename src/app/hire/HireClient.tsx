@@ -345,7 +345,7 @@ const HireClient = () => {
           <div className="absolute inset-0 bg-[#3A332C]/70"></div>
         </div>
 
-        <div className="relative z-10 w-full max-w-[1400px] mx-auto p-8 py-16 ">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 xl:px-8 py-16 ">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
             <div className="flex flex-col justify-center text-left min-h-[300px]">
               <div className="mb-4 sm:mt-4">
@@ -368,11 +368,11 @@ const HireClient = () => {
       </section>
 
       <div className="bg-[#F5F2ED] pb-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <div ref={productsGridRef} className="bg-white rounded-2xl shadow-lg border border-[#E5E0DA] p-6 mb-8 mt-[-30px] relative z-20">
-            <div className="flex flex-col lg:flex-row gap-4 items-center">
-              <div className="flex items-center justify-center gap-2">
-                <div className="relative flex-1 max-w-md ">
+        <div className="max-w-7xl mx-auto px-6 xl:px-8">
+          <div ref={productsGridRef} className="bg-white rounded-2xl shadow-lg border border-[#E5E0DA] p-4 mb-8 mt-[-30px] relative z-20">
+            <div className="flex flex-col lg:flex-row gap-4 items-center justify-between w-full">
+              <div className="flex items-center gap-2 w-full lg:flex-1">
+                <div className="relative w-full lg:max-w-xl">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#55514e] h-4 w-4" />
                   <input
                     placeholder="Search products..."

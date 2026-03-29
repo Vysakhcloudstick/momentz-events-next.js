@@ -145,7 +145,7 @@ const GalleryClient = () => {
         className="pt-24 md:pt-32 pb-16 md:pb-24 border-b"
         style={{ borderColor: borderColor, backgroundColor: 'white' }}
       >
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-6 xl:px-8">
           <div className="text-center">
             <h1 className="text-6xl md:text-8xl font-dancing tracking-tight leading-tight mb-4" style={{ color: darkTextColor }}>
               {!isSingleWord ? (
@@ -189,7 +189,7 @@ const GalleryClient = () => {
       </header>
 
       <section className="py-16 md:py-20">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-6 xl:px-8">
           <div className="flex justify-center mb-16">
             <div className={`flex border-b`} style={{ borderColor: borderColor }}>
               <button

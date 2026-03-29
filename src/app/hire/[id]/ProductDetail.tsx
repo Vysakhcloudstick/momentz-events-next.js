@@ -199,7 +199,7 @@ const ProductDetail = () => {
       </Dialog>
 
       <div className={`pt-10`}>
-        <div className="max-w-7xl mx-auto  py-4">
+        <div className="max-w-7xl mx-auto px-6 xl:px-8 py-6">
           <nav className="flex items-center space-x-2 text-sm">
             <Link
               href="/"
@@ -226,87 +226,77 @@ const ProductDetail = () => {
           </nav>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="max-w-7xl mx-auto px-6 xl:px-8 py-1">
 
-
+        <div className="space-y-3 w-full mb-8">
+          <h1 className={`text-2xl sm:text-3xl font-sans ${DARK_TEXT}`}>{product?.title}</h1>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
+              <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+              <span className={`font-sans ${DARK_TEXT}`}>{product?.rating}</span>
+            </div>
+            <span className={`${LIGHT_ACCENT_TEXT}`}>{product?.review}</span>
+            <Badge className="bg-green-100 text-green-800 border-green-200">
+              {product?.availability}
+            </Badge>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 bg-white rounded-2xl overflow-hidden shadow-2xl shadow-gray-200">
 
 
           <div className={`lg:col-span-3 p-10 space-y-6`}>
-            <div className="flex flex-col items-center space-y-6">
+            <div className="flex flex-col space-y-6">
 
               <div className={`aspect-square w-full rounded-xl overflow-hidden relative border ${BORDER_COLOR}`}>
                 <img
                   src={selectedImageIndex ? `https://strapi.momentzevents.com.au${selectedImageIndex}` : `https://strapi.momentzevents.com.au${product?.image?.url}`}
                   alt={product?.title}
-
                   className="w-full h-full object-contain transition-transform duration-500 ease-in-out"
-
                 />
               </div>
 
-
-              <div className="flex flex-col items-center w-full">
-
-
-
-
-                <div className="flex gap-4 overflow-x-auto pb-2 justify-center">
-
-                  <button
-                    onClick={() => setSelectedImageIndex(0)}
-                    className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${!selectedImageIndex ? PRIMARY_BORDER : BORDER_COLOR
-                      }`}
-                  >
-                    <img
-                      src={`https://strapi.momentzevents.com.au${product?.image?.url}`}
-                      alt={`${product?.title} thumbnail 1`}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-
-
-                  {product?.imageThumbnail?.url?.map((thumb, index) => (
-                    <button
-                      key={thumb.id || index}
-                      onClick={() => setSelectedImageIndex(thumb?.url)}
-                      className={`w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${selectedImageIndex === thumb?.url ? PRIMARY_BORDER : BORDER_COLOR
-                        }`}
-                    >
-                      <img
-                        src={`https://strapi.momentzevents.com.au${thumb?.url}`}
-                        alt={`${product?.title} thumbnail ${index + 2}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
           </div>
 
 
 
-          <div className={`lg:col-span-2 p-10 border-l ${BORDER_COLOR} space-y-8`}>
+          <div className={`lg:col-span-2 p-10 border-l ${BORDER_COLOR} space-y-2`}>
 
-
-            <div className="space-y-3">
-
+            <div className="space-y-2">
               <Badge variant="outline" className={`mb-3 ${PRIMARY_BORDER} ${PRIMARY_TEXT}`}>
                 {product?.category}
               </Badge>
+            </div>
 
-              <h1 className={`text-4xl font-sans ${DARK_TEXT}`}>{product?.title}</h1>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1">
-                  <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                  <span className={`font-sans ${DARK_TEXT}`}>{product?.rating}</span>
-                </div>
-                <span className={`${LIGHT_ACCENT_TEXT}`}>{product?.review}</span>
-                <Badge className="bg-green-100 text-green-800 border-green-200">
-                  {product?.availability}
-                </Badge>
+            <div className="flex flex-col w-full">
+              <div className="flex gap-4 overflow-x-auto pb-2 justify-start">
+                <button
+                  onClick={() => setSelectedImageIndex(0)}
+                  className={`w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${!selectedImageIndex ? PRIMARY_BORDER : BORDER_COLOR
+                    }`}
+                >
+                  <img
+                    src={`https://strapi.momentzevents.com.au${product?.image?.url}`}
+                    alt={`${product?.title} thumbnail 1`}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+
+                {product?.imageThumbnail?.url?.map((thumb, index) => (
+                  <button
+                    key={thumb.id || index}
+                    onClick={() => setSelectedImageIndex(thumb?.url)}
+                    className={`w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${selectedImageIndex === thumb?.url ? PRIMARY_BORDER : BORDER_COLOR
+                      }`}
+                  >
+                    <img
+                      src={`https://strapi.momentzevents.com.au${thumb?.url}`}
+                      alt={`${product?.title} thumbnail ${index + 2}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -319,7 +309,7 @@ const ProductDetail = () => {
 
               <div className="flex justify-between items-center pb-4 border-b border-[#BB9D77]/20">
                 <span className={`text-4xl font-sans ${PRIMARY_TEXT}`}>${product?.price}</span>
-                <span className={`text-lg ${DARK_TEXT}`}>per day</span>
+                <span className={`text-lg ${DARK_TEXT}`}>Per day</span>
               </div>
 
 

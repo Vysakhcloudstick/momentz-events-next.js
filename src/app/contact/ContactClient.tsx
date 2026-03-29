@@ -24,7 +24,7 @@ const ContactClient = () => {
 
       {/* Contact Section */}
       <section className="py-20 bg-slate-100">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-6 xl:px-8">
           <div className="grid lg:grid-cols-3 gap-8 mb-16">
             {/* Contact Cards */}
             <ContactCard icon={MapPin} title="Visit Us" colorScheme="primary">

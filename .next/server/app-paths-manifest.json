@@ -1,7 +1,8 @@
 {
-  "/services/page": "app/services/page.js",
-  "/hire/page": "app/hire/page.js",
-  "/contact/page": "app/contact/page.js",
   "/page": "app/page.js",
-  "/gallery/page": "app/gallery/page.js"
+  "/hire/page": "app/hire/page.js",
+  "/gallery/page": "app/gallery/page.js",
+  "/contact/page": "app/contact/page.js",
+  "/services/page": "app/services/page.js",
+  "/checkout/page": "app/checkout/page.js"
 }

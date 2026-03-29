@@ -310,15 +310,15 @@ const CheckoutClient = () => {
   return (
     <div className="min-h-screen pt-20" style={{ backgroundColor: canvasColor }}>
       <div className="max-w-7xl mx-auto px-6 py-8">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex sm:flex-row flex-col items-start sm:items-center justify-between mb-8 gap-4">
           <div>
-            <h1 className="text-3xl font-bold mb-2 font-sans" style={{ color: darkTextColor }}>Checkout</h1>
-            <p className='font-sans text-sm sm:text-md' style={{ color: lightAccentColor }}>Complete your order details</p>
+            <h1 className="text-3xl font-bold font-sans leading-none" style={{ color: darkTextColor }}>Checkout</h1>
+            <p className='font-sans text-sm sm:text-md mt-1.5' style={{ color: lightAccentColor }}>Complete your order details</p>
           </div>
           <Button 
             onClick={() => router.push(backButtonPath)} 
             variant="outline" 
-            className="hover:bg-opacity-5"
+            className="hover:bg-opacity-5 shrink-0"
             style={{ 
               borderColor: borderColor, 
               color: darkTextColor, 
@@ -696,7 +696,10 @@ const CheckoutClient = () => {
                 }}
               >
                 <CardHeader>
-                  <CardTitle className="text-xl font-sans" style={{ color: darkTextColor }}>Order Summary</CardTitle>
+                  <CardTitle className="text-xl font-sans flex items-center gap-2" style={{ color: darkTextColor }}>
+                    <ShoppingBag className="h-5 w-5" style={{ color: primaryColor }} />
+                    Order Summary
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-3 max-h-[500px] overflow-y-auto">

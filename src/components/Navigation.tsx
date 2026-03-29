@@ -51,8 +51,8 @@ const Navigation = () => {
 
   const navItems = [
     { name: "Hire", href: "/hire", isRoute: true },
-    { name: "Contact", href: "/contact", isRoute: true },
     { name: "Gallery", href: "/gallery", isRoute: true },
+    { name: "Contact", href: "/contact", isRoute: true },
   ];
 
   return (
@@ -75,7 +75,7 @@ const Navigation = () => {
                   <img
                     src={`https://strapi.momentzevents.com.au${logoImage.logo.url}`}
                     alt="Momentz Events"
-                    className={`absolute inset-0 h-8 w-auto transition-opacity duration-700 brightness-0 invert ${
+                    className={`absolute inset-0 h-8 w-auto transition-opacity duration-700  ${
                       isScrolledOrDark ? 'opacity-0' : 'opacity-100'
                     }`}
                   />
@@ -83,10 +83,10 @@ const Navigation = () => {
                   <img
                     src={`https://strapi.momentzevents.com.au${logoImage.logo.url}`}
                     alt="Momentz Events"
-                    className={`absolute inset-0 h-8 w-auto transition-opacity duration-700 brightness-0 ${
+                    className={`absolute inset-0 h-8 w-auto transition-opacity duration-700  ${
                       isScrolledOrDark ? 'opacity-100' : 'opacity-0'
                     }`}
-                    style={{ filter: 'brightness(0) saturate(100%)' }}
+                  
                   />
                 </>
               )}
