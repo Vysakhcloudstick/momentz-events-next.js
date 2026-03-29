@@ -31,7 +31,7 @@ const Footer = () => {
                 <img
                   src={`https://strapi.momentzevents.com.au${logoImage.logo.url}`}
                   alt="Momentz Events"
-                  className="h-8 w-auto "
+                  className="h-8 w-auto"
                 />
               )}
             </Link>
