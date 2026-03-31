@@ -50,6 +50,7 @@ const Navigation = () => {
   const isScrolledOrDark = isDarkNavigation || scrolled;
 
   const navItems = [
+    { name: "Services", href: "/services", isRoute: true },
     { name: "Hire", href: "/hire", isRoute: true },
     { name: "Gallery", href: "/gallery", isRoute: true },
     { name: "Contact", href: "/contact", isRoute: true },

@@ -5,6 +5,12 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { fetchServicePage } from '@/redux/slice/serviceSlice';
+import { 
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 const primaryColor = '#BB9D77'; 
 const darkTextColor = '#3A332C'; 
@@ -126,7 +132,7 @@ const ServicesClient = () => {
       <div className='py-10 sm:py-20 lg:pt-20 lg:pb-10'>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <header className="text-center mb-12 lg:mb-16">
-            <h2 className='text-4xl md:text-5xl font-sans leading-tight' style={{ color: darkTextColor }}>
+            <h2 className='text-3xl md:text-4xl font-sans leading-tight' style={{ color: darkTextColor }}>
               {!upperSingle ? (
                 <>
                   {upperFirst}{" "}
@@ -173,7 +179,7 @@ const ServicesClient = () => {
 
       <div className='py-4 sm:py-16 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
         <div className='text-center'>
-          <h2 className='text-4xl md:text-5xl font-sans leading-tight' style={{ color: darkTextColor }}>
+          <h2 className='text-3xl md:text-4xl font-sans leading-tight' style={{ color: darkTextColor }}>
             {!lowerSingle ? (
               <>
                 {lowerFirst}{" "}
@@ -261,7 +267,7 @@ const ServicesClient = () => {
 
           <div className='lg:pl-8'>
             <p className='text-sm font-sans mb-2 uppercase tracking-widest' style={{ color: primaryColor }}>{cardsSection?.appointment?.category}</p>
-            <h2 className='text-4xl md:text-5xl font-sans leading-tight mb-6' style={{ color: darkTextColor }}>
+            <h2 className='text-3xl md:text-4xl font-sans leading-tight mb-6' style={{ color: darkTextColor }}>
               {cardsSection?.appointment?.title}
             </h2>
             {cardsSection?.appointment?.description?.split("\n")?.map((para, index) => (
@@ -308,7 +314,7 @@ const ServicesClient = () => {
       </div>
 
       <div className='max-w-7xl mx-auto mt-6 sm:mt-20 p-4 text-center'>
-        <h2 className='text-4xl md:text-5xl font-sans leading-tight' style={{ color: darkTextColor }}>
+        <h2 className='text-3xl md:text-4xl font-sans leading-tight' style={{ color: darkTextColor }}>
           {!bottomSingle ? (
             <>
               {bottomFirst}{" "}
@@ -486,6 +492,38 @@ const ServicesClient = () => {
             </div>
           </div>
         )}
+      </div>
+
+      {/* FAQ Section */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl md:text-4xl font-sans mb-4" style={{ color: darkTextColor }}>
+            Frequently Asked <span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(to right, ${primaryColor}, ${darkTextColor})` }}>Questions</span>
+          </h2>
+          <p className="text-md" style={{ color: lightAccentColor }}>
+            Everything you need to know about our services and process.
+          </p>
+        </div>
+        
+        <Accordion type="single" collapsible className="w-full max-w-3xl mx-auto">
+          {cardsSection?.FAQ?.map((faq: any, index: number) => (
+            <AccordionItem 
+              key={faq.id || index} 
+              value={`item-${index}`}
+              style={{ borderColor: borderColor }}
+            >
+              <AccordionTrigger 
+                className="hover:no-underline font-sans text-md text-left"
+                style={{ color: darkTextColor }}
+              >
+                {faq.question}
+              </AccordionTrigger>
+              <AccordionContent className="font-sans leading-relaxed text-sm text-left" style={{ color: lightAccentColor }}>
+                {faq.Answer}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </div>
     </div>
   );

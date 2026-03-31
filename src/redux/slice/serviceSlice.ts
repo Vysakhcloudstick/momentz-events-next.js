@@ -36,6 +36,11 @@ interface ServicePageData {
       subtitle: string;
       excellenceCards: { id: number; title: string; image: { url: string } }[];
     } | null;
+    FAQ: {
+      id: number;
+      question: string;
+      Answer: string;
+    }[] | null;
   };
   seo: {
     id: number;
@@ -59,7 +64,7 @@ export const fetchServicePage = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axios.get(
-        "https://strapi.momentzevents.com.au/api/services-page?populate[heroSection][populate]=*&populate[sliderSection][populate][sliderCards][populate]=*&populate[CardsSection][populate][cards][populate]=*&populate[CardsSection][populate][appointment][populate]=*&populate[CardsSection][populate][aboutUs][populate]=*&populate[CardsSection][populate][footerBanner][populate]=*&populate[CardsSection][populate][ServicePageVideo]=true&populate[CardsSection][populate][excellenceSection][populate][excellenceCards][populate]=*&populate[seo][populate]=*"
+        "https://strapi.momentzevents.com.au/api/services-page?populate[heroSection][populate]=*&populate[sliderSection][populate][sliderCards][populate]=*&populate[CardsSection][populate][cards][populate]=*&populate[CardsSection][populate][appointment][populate]=*&populate[CardsSection][populate][aboutUs][populate]=*&populate[CardsSection][populate][footerBanner][populate]=*&populate[CardsSection][populate][ServicePageVideo]=true&populate[CardsSection][populate][excellenceSection][populate][excellenceCards][populate]=*&populate[CardsSection][populate][FAQ][populate]=*&populate[seo][populate]=*"
       );
       return response.data.data;
     } catch {
