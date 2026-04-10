@@ -1,11 +1,19 @@
 import { Metadata } from "next";
 import CartClient from "./CartClient";
+export const dynamic = "force-dynamic"; 
 
 async function getCartPageData() {
   try {
-    const response = await fetch(`https://strapi.momentzevents.com.au/api/cart-page?populate=*`, {
-      next: { revalidate: 3600 } // Cache for 1 hour
-    });
+    const response = await fetch(
+      `https://strapi.momentzevents.com.au/api/cart-page?populate=*`,
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      console.error("Failed to fetch cart page data:", response.status);
+      return null;
+    }
+
     const result = await response.json();
     return result.data;
   } catch (error) {
@@ -21,7 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: seo?.metaTitle || "Momentz Events - Cart",
-    description: seo?.metaDescription || "Review your selected event rentals and proceed to checkout with Momentz Events.",
+    description:
+      seo?.metaDescription ||
+      "Review your selected event rentals and proceed to checkout with Momentz Events.",
   };
 }
 

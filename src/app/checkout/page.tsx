@@ -1,11 +1,19 @@
 import { Metadata } from "next";
+import { Suspense } from "react";
 import CheckoutClient from "./CheckoutClient";
+
+export const dynamic = "force-dynamic";
 
 async function getCheckoutPageData() {
   try {
-    const response = await fetch(`https://strapi.momentzevents.com.au/api/checkout-page?populate=*`, {
-      next: { revalidate: 3600 } 
-    });
+    const response = await fetch(
+      `https://strapi.momentzevents.com.au/api/checkout-page?populate=*`,
+      { cache: "no-store" }
+    );
+    if (!response.ok) {
+      console.error("Failed to fetch checkout page data:", response.status);
+      return null;
+    }
     const result = await response.json();
     return result.data;
   } catch (error) {
@@ -21,11 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: seo?.metaTitle || "Momentz Events - Checkout",
-    description: seo?.metaDescription || "Complete your event rental booking with Momentz Events.",
+    description:
+      seo?.metaDescription ||
+      "Complete your event rental booking with Momentz Events.",
   };
 }
-
-import { Suspense } from "react";
 
 export default function CheckoutPage() {
   return (
