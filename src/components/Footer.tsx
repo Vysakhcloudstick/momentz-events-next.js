@@ -139,34 +139,19 @@ const Footer = () => {
         </div>
       </div>
 
-      <div className="border-t border-slate-800 text-center">
-        <div className="max-w-7xl mx-auto px-6 py-6 ">
+      <div className="border-t border-slate-800">
+        <div className=" mx-auto px-6 py-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
 
-          <div className="text-slate-400 text-sm text-center  ">
-            <p>{footerData?.copyRightUrl}</p>
-          </div>
-          {/* <div className="flex flex-wrap justify-center md:justify-end space-x-6 text-sm">
-              <a
-                href="#"
-                className="text-slate-400 hover:text-white transition-colors duration-200"
-              >
-                Privacy Policy
-              </a>
-              <a
-                href="#"
-                className="text-slate-400 hover:text-white transition-colors duration-200"
-              >
-                Terms of Service
-              </a>
-              <a
-                href="#"
-                className="text-slate-400 hover:text-white transition-colors duration-200"
-              >
-                Cookie Policy
-              </a>
-            </div> */}
+          <div className="hidden md:block" /> {/* empty left column */}
+
+          <p className="text-slate-400 text-sm text-center order-2 md:order-none">{footerData?.copyRightUrl}</p>
+
+          <a href="https://cloudhousetechnologies.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 justify-center md:justify-end order-1 md:order-none hover:opacity-80 transition-opacity">
+            <p className="text-white/40 text-sm ">Developed By Cloudhouse</p>
+            <img src="/logo.png" alt="logo" className="w-6 h-6 object-contain opacity-45" />
+          </a>
+
         </div>
-
       </div>
 
 

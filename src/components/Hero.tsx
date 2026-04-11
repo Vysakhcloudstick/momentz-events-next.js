@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { fetchLandingData } from "@/redux/slice/landingSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useEffect } from "react";
+import logo from "@/public/logo.png";
 
 // --- Reusable Split Title Renderer ---
 const RenderSplitTitle = ({ text = "", gradient }) => {
@@ -27,7 +28,7 @@ const RenderSplitTitle = ({ text = "", gradient }) => {
               bg-clip-text text-transparent font-dancing "
             style={{ backgroundImage: gradient }}
           >
-           {lastWord?.[0]?.toUpperCase() + lastWord?.slice(1)}
+            {lastWord?.[0]?.toUpperCase() + lastWord?.slice(1)}
           </span>
         </>
       ) : (
@@ -35,16 +36,16 @@ const RenderSplitTitle = ({ text = "", gradient }) => {
           className="block font-bold bg-clip-text text-transparent font-dancing "
           style={{ backgroundImage: gradient }}
         >
-         {lastWord?.[0]?.toUpperCase() + lastWord?.slice(1)}
+          {lastWord?.[0]?.toUpperCase() + lastWord?.slice(1)}
         </span>
       )}
     </h1>
   );
 };
 
-const PRIMARY = "bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white"; 
-const PRIMARY_TEXT = "text-[#BB9D77]"; 
-const PRIMARY_BORDER = "border-[#BB9D77]"; 
+const PRIMARY = "bg-[#BB9D77] hover:bg-[#BB9D77]/90 text-white";
+const PRIMARY_TEXT = "text-[#BB9D77]";
+const PRIMARY_BORDER = "border-[#BB9D77]";
 
 const Hero = () => {
   const dispatch = useAppDispatch();
@@ -53,29 +54,29 @@ const Hero = () => {
   const { landingData } = useAppSelector((state) => state.landing);
 
   useEffect(() => {
-  
+
     dispatch(fetchLandingData());
   }, []);
 
- 
 
-    
+
+
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      
+
       {/* Video Background */}
       <div className="absolute inset-0 z-0">
-        <video autoPlay muted loop playsInline className="w-full h-full object-cover" 
+        <video autoPlay muted loop playsInline className="w-full h-full object-cover"
           src={`https://strapi.momentzevents.com.au${landingData?.heroSection?.video?.url || landingData?.heroSection?.herovideo?.url || landingData?.herovideo?.url}`} >
-         
+
         </video>
         <div className="absolute inset-0 bg-black/50" />
       </div>
 
       {/* Hero Content */}
       <div className="relative z-10 text-center px-8 max-w-4xl mx-auto">
-        
+
         {/* Dynamic Split Title */}
         <RenderSplitTitle
           text={landingData?.heroSection?.title || landingData?.title || "Makes Memorable Moments"}
@@ -109,7 +110,13 @@ const Hero = () => {
           </Button>
 
         </div>
+
+
       </div>
+      <a href="https://cloudhousetechnologies.com/" target="_blank" rel="noopener noreferrer" className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 hover:opacity-80 transition-opacity">
+        <p className="text-white/40 text-sm tracking-widest ">Cloudhouse</p>
+        <img src="/logo.png" alt="logo" className="w-6 h-6 object-contain opacity-45" />
+      </a>
     </section>
   );
 };

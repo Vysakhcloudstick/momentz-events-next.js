@@ -1,1 +1,9 @@
-{}
+{
+  "/blog/page": "app/blog/page.js",
+  "/gallery/page": "app/gallery/page.js",
+  "/contact/page": "app/contact/page.js",
+  "/blog/[id]/page": "app/blog/[id]/page.js",
+  "/hire/[id]/page": "app/hire/[id]/page.js",
+  "/page": "app/page.js",
+  "/_not-found/page": "app/_not-found/page.js"
+}
