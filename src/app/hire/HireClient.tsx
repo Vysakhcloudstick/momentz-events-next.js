@@ -505,7 +505,7 @@ const HireClient = () => {
                 paginatedProducts.map((product) => (
                   <Card
                     key={product?.id || Math.random()}
-                    onClick={() => router.push(`/hire/${product?.id}`)}
+                    onClick={() => router.push(`/hire/${product?.slug}`)}
                     className="group rounded-xl shadow-lg bg-white border-2 border-[#E5E0DA] hover:border-[#BB9D77] overflow-hidden flex flex-col h-full transition-all duration-300 transform hover:-translate-y-1 cursor-pointer"
                   >
                     <div className="relative overflow-hidden rounded-t-xl aspect-[4/3]">

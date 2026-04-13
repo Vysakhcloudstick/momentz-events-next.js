@@ -73,7 +73,7 @@ export default function BlogClient() {
           {/* Grid Container */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {blogsData?.map((post, i) => (
-              <Link href={`/blog/${post.id}`} key={post.id} className="block group">
+              <Link href={`/blog/${post.slug}`} key={post.id} className="block group">
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}

@@ -4,6 +4,7 @@ import axios from 'axios'
 
  interface product{
    id?:string,
+  slug: string,
   title:string,
   review:string,
   rating:number,

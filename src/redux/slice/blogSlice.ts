@@ -21,13 +21,14 @@ interface BlogPageData {
 export interface Blog {
     id: number;
     documentId: string;
+    slug: string;
     title: string;
     date: string;
     content: string;
     author?: string;
     category?: string;
     mainImage?: { url: string };
-    blogContent?: { id: number; title: string; description: string }[];
+    blogContents?: string;
     seo?: SEO;
 }
 
@@ -61,7 +62,7 @@ export const fetchBlogsData = createAsyncThunk(
     "fetch/blogs-data",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/blogs?populate[0]=mainImage&populate[1]=seo&populate[2]=blogContent.image`);
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/blogs?populate=*`);
             return response.data.data;
         } catch (error: any) {
             return rejectWithValue("error in fetching blogs data");
