@@ -147,7 +147,7 @@ const Footer = () => {
           <p className="text-slate-400 text-sm text-center order-2 md:order-none">{footerData?.copyRightUrl}</p>
 
           <a href="https://cloudhousetechnologies.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 justify-center md:justify-end order-1 md:order-none hover:opacity-80 transition-opacity">
-            <p className="text-white/40 text-sm ">Developed By Cloudhouse</p>
+            <p className="text-white/40 text-sm ">Developed By CloudHouse</p>
             <img src="/logo.png" alt="logo" className="w-6 h-6 object-contain opacity-45" />
           </a>
 

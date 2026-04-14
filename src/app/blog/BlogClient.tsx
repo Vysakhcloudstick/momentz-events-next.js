@@ -37,7 +37,7 @@ export default function BlogClient() {
         </div>
 
         {/* Hero Content */}
-        <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-center">
+        <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl h-full flex flex-col justify-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -47,7 +47,7 @@ export default function BlogClient() {
             <div className="mb-4 inline-block rounded-md bg-[#BB9D77] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white">
               Our Blogs
             </div>
-            <h1 className="font-playfair text-4xl sm:text-5xl tracking-relaxed py-2 px-1 mb-6 whitespace-pre-line">
+            <h1 className="font-playfair text-4xl sm:text-5xl tracking-relaxed py-2 mb-6 whitespace-pre-line">
               {blogData?.heroSection?.title}
             </h1>
             <p className="text-xs sm:text-lg text-[#F5F2ED] leading-relaxed font-sans opacity-70 max-w-xl whitespace-pre-line">

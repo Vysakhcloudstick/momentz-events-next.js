@@ -114,7 +114,7 @@ const Hero = () => {
 
       </div>
       <a href="https://cloudhousetechnologies.com/" target="_blank" rel="noopener noreferrer" className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 hover:opacity-80 transition-opacity">
-        <p className="text-white/40 text-sm tracking-widest ">Cloudhouse</p>
+        <p className="text-white/40 text-sm tracking-widest ">Developed By CloudHouse</p>
         <img src="/logo.png" alt="logo" className="w-6 h-6 object-contain opacity-45" />
       </a>
     </section>
