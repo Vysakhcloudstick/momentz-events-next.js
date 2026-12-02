@@ -1,16 +1,12 @@
 "use client";
+import { strapiUrl } from "@/lib/utils";
 import React, { useEffect } from 'react';
-import { MapPin, Phone, Mail } from 'lucide-react';
+import { MapPin, Phone, Mail, ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { fetchServicePage } from '@/redux/slice/serviceSlice';
-import { 
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+
 
 const primaryColor = '#BB9D77'; 
 const darkTextColor = '#3A332C'; 
@@ -105,7 +101,7 @@ const ServicesClient = () => {
           >
             {heroSection?.video?.url && (
               <source
-                src={`https://strapi.momentzevents.com.au${heroSection.video.url}`}
+                src={strapiUrl(heroSection.video.url)}
                 type="video/mp4"
               />
             )}
@@ -163,14 +159,14 @@ const ServicesClient = () => {
 
         <div className="w-full overflow-hidden whitespace-nowrap">
           <div className="flex animate-marquee gap-x-6 w-max cursor-pointer hover:animate-pause">
-            {sliderSection?.sliderCards?.map((card, index) => (
+            {sliderSection?.sliderCards?.filter((card) => card.Image?.url).map((card, index) => (
               <div key={index} className="flex-shrink-0 w-80">
-                <EventCard imageUrl={`https://strapi.momentzevents.com.au${card.Image.url}`} title={card.title} />
+                <EventCard imageUrl={strapiUrl(card.Image.url)} title={card.title} />
               </div>
             ))}
-            {sliderSection?.sliderCards?.map((card, index) => (
+            {sliderSection?.sliderCards?.filter((card) => card.Image?.url).map((card, index) => (
               <div key={`dup-${index}`} className="flex-shrink-0 w-80">
-                <EventCard imageUrl={`https://strapi.momentzevents.com.au${card.Image.url}`} title={card.title} />
+                <EventCard imageUrl={strapiUrl(card.Image.url)} title={card.title} />
               </div>
             ))}
           </div>
@@ -239,8 +235,8 @@ const ServicesClient = () => {
             {images[0] && (
               <div className="row-span-2">
                 <img
-                  src={`https://strapi.momentzevents.com.au${images[0].url}`}
-                  alt={"Image 1"}
+                  src={strapiUrl(images[0].url)}
+                  alt="Event styling by Momentz Events, Brisbane"
                   className="w-full h-full object-cover rounded-xl shadow-lg"
                 />
               </div>
@@ -248,8 +244,8 @@ const ServicesClient = () => {
             {images[1] && (
               <div>
                 <img
-                  src={`https://strapi.momentzevents.com.au${images[1].url}`}
-                  alt={"Image 2"}
+                  src={strapiUrl(images[1].url)}
+                  alt="Decoration hire setup by Momentz Events, Brisbane"
                   className="w-full h-48 object-cover rounded-xl shadow-lg"
                 />
               </div>
@@ -257,8 +253,8 @@ const ServicesClient = () => {
             {images[2] && (
               <div>
                 <img
-                  src={`https://strapi.momentzevents.com.au${images[2].url}`}
-                  alt={"Image 3"}
+                  src={strapiUrl(images[2].url)}
+                  alt="Styled event backdrop by Momentz Events, Brisbane"
                   className="w-full h-48 object-cover rounded-xl shadow-lg"
                 />
               </div>
@@ -305,7 +301,7 @@ const ServicesClient = () => {
           >
             {cardsSection?.ServicePageVideo?.url && (
               <source
-                src={`https://strapi.momentzevents.com.au${cardsSection.ServicePageVideo.url}`}
+                src={strapiUrl(cardsSection.ServicePageVideo.url)}
                 type="video/mp4"
               />
             )}
@@ -345,11 +341,11 @@ const ServicesClient = () => {
 
       <div className='max-w-7xl mx-auto p-4 text-center '>
         <div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
-          {cardsSection?.excellenceSection?.excellenceCards?.map((card) => (
+          {cardsSection?.excellenceSection?.excellenceCards?.filter((card) => card.image?.url).map((card) => (
             <ServiceCard
               key={card.id}
               title={card?.title}
-              imageUrl={`https://strapi.momentzevents.com.au${card.image.url}`}
+              imageUrl={strapiUrl(card.image.url)}
             />))}
         </div>
 
@@ -505,25 +501,26 @@ const ServicesClient = () => {
           </p>
         </div>
         
-        <Accordion type="single" collapsible className="w-full max-w-3xl mx-auto">
+        <div className="w-full max-w-3xl mx-auto">
           {cardsSection?.FAQ?.map((faq: any, index: number) => (
-            <AccordionItem 
-              key={faq.id || index} 
-              value={`item-${index}`}
+            <details
+              key={faq.id || index}
+              className="group border-b"
               style={{ borderColor: borderColor }}
             >
-              <AccordionTrigger 
-                className="hover:no-underline font-sans text-md text-left"
+              <summary
+                className="flex cursor-pointer list-none items-center justify-between py-4 font-sans text-md text-left font-medium [&::-webkit-details-marker]:hidden"
                 style={{ color: darkTextColor }}
               >
                 {faq.question}
-              </AccordionTrigger>
-              <AccordionContent className="font-sans leading-relaxed text-sm text-left" style={{ color: lightAccentColor }}>
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+              </summary>
+              <div className="pb-4 font-sans leading-relaxed text-sm text-left" style={{ color: lightAccentColor }}>
                 {faq.Answer}
-              </AccordionContent>
-            </AccordionItem>
+              </div>
+            </details>
           ))}
-        </Accordion>
+        </div>
       </div>
     </div>
   );

@@ -22,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: seo?.metaTitle || "Momentz Events - Order Success",
     description: seo?.metaDescription || "Your event rental order has been successfully placed with Momentz Events.",
+    robots: { index: false, follow: false },
   };
 }
 

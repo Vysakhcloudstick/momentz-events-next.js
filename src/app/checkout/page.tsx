@@ -32,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       seo?.metaDescription ||
       "Complete your event rental booking with Momentz Events.",
+    robots: { index: false, follow: false },
   };
 }
 

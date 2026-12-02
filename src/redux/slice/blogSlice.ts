@@ -62,7 +62,7 @@ export const fetchBlogsData = createAsyncThunk(
     "fetch/blogs-data",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/blogs?populate=*`);
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/blogs?populate=*&sort=date:desc`);
             return response.data.data;
         } catch (error: any) {
             return rejectWithValue("error in fetching blogs data");

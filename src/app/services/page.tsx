@@ -1,43 +1,32 @@
 import { Metadata } from "next";
-import ServicesClient from "./ServicesClient";
+import ServicesHub from "./ServicesHub";
 
-export const dynamic = "force-dynamic";
+const PATH = "/services";
+const TITLE = "Event Decoration Hire Brisbane | Momentz Events";
+const DESCRIPTION =
+  "Event decoration hire in Brisbane for weddings, engagements, birthdays, communions and more. Delivery and setup. Get a free quote today.";
 
-async function getServicesPageData() {
-  const response = await fetch(
-    "https://strapi.momentzevents.com.au/api/services-page?populate=*",
-    { cache: "no-store" }
-  );
-  if (!response.ok) return null;
-  return response.json();
-}
-
-export async function generateMetadata(): Promise<Metadata> {
-  const data = await getServicesPageData();
-  const seo = data?.data?.seo;
-
-  const title =
-    typeof seo?.metaTitle === "string"
-      ? seo.metaTitle
-      : "Our Services | Momentz Events";
-  const description =
-    typeof seo?.metaDescription === "string"
-      ? seo.metaDescription
-      : "Discover our premium event planning and services.";
-  const keywords =
-    typeof seo?.keywords === "string"
-      ? seo.keywords
-      : "services, event planning, Brisbane events";
-
-  return {
-    title,
-    description,
-    keywords,
-  };
-}
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: PATH },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: PATH,
+    siteName: "Momentz Events",
+    locale: "en_AU",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+};
 
 const Services = () => {
-  return <ServicesClient />;
+  return <ServicesHub />;
 };
 
 export default Services;

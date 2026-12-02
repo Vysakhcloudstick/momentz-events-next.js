@@ -1,13 +1,11 @@
 import { Metadata } from "next";
 import HomeClient from "./HomeClient";
 
-export const dynamic = "force-dynamic";
-
 async function getLandingPageData() {
   try {
     const response = await fetch(
       "https://strapi.momentzevents.com.au/api/landing-page?populate[heroSection][populate]=*&populate[seo][populate]=*",
-      { cache: "no-store" }
+      { next: { revalidate: 3600 } }
     );
     if (!response.ok) {
       console.error("Failed to fetch landing page data:", response.status);
@@ -21,26 +19,33 @@ async function getLandingPageData() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const pageData = await getLandingPageData();
-  const seo = pageData?.data?.seo;
-
-  const title =
-    typeof seo?.metaTitle === "string"
-      ? seo.metaTitle
-      : "Moments Events | Luxury Event Planning";
+  // Copy is set in code (not Strapi) so the home page keeps targeting
+  // "event stylist / event styling Brisbane".
+  const title = "Event Stylist Brisbane | Event Styling & Party Hire";
   const description =
-    typeof seo?.metaDescription === "string"
-      ? seo.metaDescription
-      : "Creating unforgettable moments with luxury event planning across Australia.";
-  const keywords =
-    typeof seo?.keywords === "string"
-      ? seo.keywords
-      : "event planning, luxury events, australia";
+    "Brisbane event stylist for weddings, birthdays and parties. Event styling, decorations and party hire with delivery and setup across Brisbane.";
 
   return {
     title,
     description,
-    keywords,
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      title,
+      description,
+      url: "/",
+      siteName: "Momentz Events",
+      locale: "en_AU",
+      type: "website",
+      images: [{ url: "https://res.cloudinary.com/dxzwbzdtj/image/upload/v1761894497/momentz-logo_3_clodhq.png" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["https://res.cloudinary.com/dxzwbzdtj/image/upload/v1761894497/momentz-logo_3_clodhq.png"],
+    },
   };
 }
 

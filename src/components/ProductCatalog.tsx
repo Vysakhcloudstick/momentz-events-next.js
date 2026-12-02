@@ -300,11 +300,6 @@ const ProductCatalog = () => {
                   </Link>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
-                  <div className="flex items-center gap-1">
-                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                    <span className="font-medium text-slate-700">{product.rating}</span>
-                  </div>
-                  <span className="text-slate-400">•</span>
                   <span className="text-slate-500">{product.category}</span>
                 </div>
               </CardHeader>

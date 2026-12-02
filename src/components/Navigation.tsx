@@ -45,7 +45,8 @@ const Navigation = () => {
     pathname === '/cart' ||
     pathname === '/checkout' ||
     pathname === '/order-success' ||
-    pathname.startsWith('/blog');
+    pathname.startsWith('/blog') ||
+    pathname.startsWith('/services');
 
   // Premium UI: If it's a "light" page (not dark nav), we want it to become "dark style" (white bg) when scrolled
   const isScrolledOrDark = isDarkNavigation || scrolled;
@@ -110,6 +111,7 @@ const Navigation = () => {
 
             <Link
               href="/cart"
+              aria-label={cartData?.length > 0 ? `Cart, ${cartData.length} items` : "Cart"}
               className={`transition-all duration-300 relative ${isScrolledOrDark ? 'text-[#3A332C] hover:text-[#BB9D77]' : 'text-white/90 hover:text-white'
                 }`}
             >

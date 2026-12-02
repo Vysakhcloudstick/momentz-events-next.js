@@ -1,4 +1,5 @@
 "use client";
+import { strapiUrl } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -150,7 +151,7 @@ const CartClient = () => {
                   <div className="flex gap-4">
                     <div className="w-24 h-24 rounded-lg overflow-hidden flex-shrink-0" style={{ backgroundColor: canvasColor }}>
                       <img
-                        src={`https://strapi.momentzevents.com.au${item?.image?.url}`}
+                        src={strapiUrl(item?.image?.url)}
                         alt={item.title}
                         className="w-full h-full object-cover"
                       />

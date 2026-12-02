@@ -5,10 +5,46 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { useEffect } from "react";
 import { fetchFooterData } from "@/redux/slice/footerSlice";
 import { fetchLogo } from "@/redux/slice/logoSlice";
+import { SERVICE_PAGES, REGIONAL_PAGES } from "@/lib/servicePages";
+import { BUSINESS_ADDRESS_FULL } from "@/lib/servicePageSeo";
 
 
-const Footer = () => {
+// Static so every label matches the page it links to (Strapi's labels had a typo
+// and duplicate destinations). Add new pages to lib/servicePages.ts.
+const FOOTER_SERVICE_LINKS = [
+  ...SERVICE_PAGES.map((p) => ({ label: p.footerLabel, href: p.path })),
+  { label: "Party Hire Brisbane", href: "/hire" },
+  { label: "Backdrop Hire Brisbane", href: "/hire/backdrops" },
+  { label: "Areas We Service", href: "/areas-we-service" },
+  ...REGIONAL_PAGES.map((p) => ({ label: p.footerLabel, href: p.path })),
+];
 
+function socialLabel(link?: string | null): string {
+  const l = (link || "").toLowerCase();
+  if (l.includes("facebook")) return "Momentz Events on Facebook";
+  if (l.includes("instagram")) return "Momentz Events on Instagram";
+  return "Momentz Events on social media";
+}
+
+function formatAuPhone(raw?: string | null): { display: string; href: string } | null {
+  const digits = (raw || "").replace(/\D/g, "");
+  if (!digits) return null;
+
+  const national = digits.startsWith("61")
+    ? digits.slice(2)
+    : digits.startsWith("0")
+      ? digits.slice(1)
+      : digits;
+
+  const display =
+    national.length === 9
+      ? `+61 ${national.slice(0, 3)} ${national.slice(3, 6)} ${national.slice(6)}`
+      : `+61 ${national}`;
+
+  return { display, href: `tel:+61${national}` };
+}
+
+const Footer = ({ initialFooterData }: { initialFooterData?: any }) => {
 
   const dispatch = useAppDispatch()
 
@@ -17,10 +53,12 @@ const Footer = () => {
     dispatch(fetchLogo())
   }, [dispatch])
 
-  const { footerData } = useAppSelector((state) => state.footer)
+  const { footerData: reduxFooterData } = useAppSelector((state) => state.footer)
   const { logoImage } = useAppSelector((state) => state.logo)
 
-  console.log("footerData", footerData)
+  const footerData = reduxFooterData || initialFooterData;
+  const phone = formatAuPhone(footerData?.getInTouch?.contactNumber);
+
   return (
     <footer className="bg-slate-900 text-white">
       <div className="max-w-7xl mx-auto px-6 py-12">
@@ -46,12 +84,12 @@ const Footer = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-slate-400 hover:text-white transition-colors duration-200"
-                  aria-label="Social Link"
+                  aria-label={socialLabel(social.link)}
                 >
                   {social.icon?.url && (
                     <img
                       src={`https://strapi.momentzevents.com.au${social.icon.url}`}
-                      alt=""
+                      alt={socialLabel(social.link)}
                       className="h-5 w-5 grayscale invert mix-blend-screen"
                     />
                   )}
@@ -86,9 +124,9 @@ const Footer = () => {
           <div className="space-y-4">
             <h3 className="text-lg font-sans text-white">Our Services</h3>
             <ul className="space-y-2">
-              {footerData?.ourServices?.map((service) => (
-                <li key={service.id} className="text-slate-300 hover:text-white transition-colors duration-200 text-sm ">
-                  <Link href={'/gallery'}> {service.title}</Link>
+              {FOOTER_SERVICE_LINKS.map((service) => (
+                <li key={service.href} className="text-slate-300 hover:text-white transition-colors duration-200 text-sm ">
+                  <Link href={service.href}>{service.label}</Link>
                 </li>
               ))}
             </ul>
@@ -97,35 +135,41 @@ const Footer = () => {
           <div className="space-y-4">
             <h3 className="text-lg font-sans text-white">Get in Touch</h3>
             <div className="space-y-3">
-              <div className="flex items-start space-x-3">
-                <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(footerData?.getInTouch?.address || '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-slate-300 hover:text-white transition-colors duration-200"
-                >
-                  <p className="text-sm whitespace-pre-line">{footerData?.getInTouch?.address}</p>
-                </a>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone className="h-5 w-5 text-primary flex-shrink-0" />
-                <a
-                  href={`tel:${footerData?.getInTouch?.contactNumber}`}
-                  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
-                >
-                  {footerData?.getInTouch?.contactNumber}
-                </a>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Mail className="h-5 w-5 text-primary flex-shrink-0" />
-                <a
-                  href={`mailto:${footerData?.getInTouch?.email}`}
-                  className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
-                >
-                  {footerData?.getInTouch?.email}
-                </a>
-              </div>
+              {footerData?.getInTouch?.address && (
+                <div className="flex items-start space-x-3">
+                  <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(BUSINESS_ADDRESS_FULL)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-300 hover:text-white transition-colors duration-200"
+                  >
+                    <p className="text-sm whitespace-pre-line">{BUSINESS_ADDRESS_FULL}</p>
+                  </a>
+                </div>
+              )}
+              {phone && (
+                <div className="flex items-center space-x-3">
+                  <Phone className="h-5 w-5 text-primary flex-shrink-0" />
+                  <a
+                    href={phone.href}
+                    className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
+                  >
+                    {phone.display}
+                  </a>
+                </div>
+              )}
+              {footerData?.getInTouch?.email && (
+                <div className="flex items-center space-x-3">
+                  <Mail className="h-5 w-5 text-primary flex-shrink-0" />
+                  <a
+                    href={`mailto:${footerData.getInTouch.email}`}
+                    className="text-slate-300 hover:text-white transition-colors duration-200 text-sm"
+                  >
+                    {footerData.getInTouch.email}
+                  </a>
+                </div>
+              )}
             </div>
             <div className="pt-2">
               <p className="text-slate-400 text-xs font-sans">
@@ -148,7 +192,7 @@ const Footer = () => {
 
           <a href="https://cloudhousetechnologies.com/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 justify-center md:justify-end order-1 md:order-none hover:opacity-80 transition-opacity">
             <p className="text-white/40 text-sm ">Developed By CloudHouse</p>
-            <img src="/logo.png" alt="logo" className="w-6 h-6 object-contain opacity-45" />
+            <img src="/logo.png" alt="CloudHouse Technologies logo" className="w-6 h-6 object-contain opacity-45" />
           </a>
 
         </div>

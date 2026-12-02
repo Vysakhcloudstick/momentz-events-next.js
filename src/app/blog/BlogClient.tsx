@@ -1,5 +1,6 @@
 "use client";
 
+import { strapiUrl } from "@/lib/utils";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,15 +8,25 @@ import { motion } from "framer-motion";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { fetchBlogPageData, fetchBlogsData } from "@/redux/slice/blogSlice";
 import { useEffect } from "react";
+import { BLOG_AUTHOR_BYLINE, BLOG_CATEGORIES } from "@/lib/blogCategories";
 
-export default function BlogClient() {
+export default function BlogClient({
+  initialBlogData = null,
+  initialBlogsData = [],
+}: {
+  initialBlogData?: any;
+  initialBlogsData?: any[];
+}) {
   const dispatch = useAppDispatch();
-  const { blogData, blogsData } = useAppSelector((state) => state.blog);
+  const { blogData: reduxBlogData, blogsData: reduxBlogsData } = useAppSelector((state) => state.blog);
 
   useEffect(() => {
     dispatch(fetchBlogPageData());
     dispatch(fetchBlogsData());
   }, [dispatch]);
+
+  const blogData = reduxBlogData || initialBlogData;
+  const blogsData = reduxBlogsData?.length ? reduxBlogsData : initialBlogsData;
 
   return (
     <main className="min-h-screen bg-[#F5F2ED]">
@@ -25,8 +36,8 @@ export default function BlogClient() {
         <div className="absolute inset-0">
           {blogData?.heroSection?.Image?.url && (
             <Image
-              src={`https://strapi.momentzevents.com.au${blogData.heroSection.Image.url}`}
-              alt="Blog Hero"
+              src={strapiUrl(blogData.heroSection.Image.url)}
+              alt="Momentz Events blog: event styling and decoration hire ideas"
               fill
               className="object-cover object-center"
               priority
@@ -48,10 +59,10 @@ export default function BlogClient() {
               Our Blogs
             </div>
             <h1 className="font-playfair text-4xl sm:text-5xl tracking-relaxed py-2 mb-6 whitespace-pre-line">
-              {blogData?.heroSection?.title}
+              Event Styling Ideas for Brisbane
             </h1>
             <p className="text-xs sm:text-lg text-[#F5F2ED] leading-relaxed font-sans opacity-70 max-w-xl whitespace-pre-line">
-              {blogData?.heroSection?.subtitle}
+              Planning tips, decoration ideas and hire guides for weddings, birthdays and parties in Brisbane, from the Momentz Events team.
             </p>
           </motion.div>
         </div>
@@ -68,12 +79,24 @@ export default function BlogClient() {
             <p className="text-[#8C8681] leading-relaxed text-md mt-2">
               Find inspiration for every occasion
             </p>
+            <ul className="flex flex-wrap gap-3 mt-6">
+              {BLOG_CATEGORIES.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`/blog/category/${c.slug}`}
+                    className="inline-block rounded-full border border-[#E5E0DA] bg-white px-4 py-2 text-sm text-[#3A332C] hover:bg-[#E5E0DA]"
+                  >
+                    {c.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Grid Container */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {blogsData?.map((post, i) => (
-              <Link href={`/blog/${post.slug}`} key={post.id} className="block group">
+              <Link href={`/blog/${post.slug || post.postSlug}`} key={post.id} className="block group">
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -83,7 +106,7 @@ export default function BlogClient() {
                 >
                   {/* Card Background Image */}
                   {post.mainImage?.url && <Image
-                    src={`https://strapi.momentzevents.com.au${post.mainImage.url}`}
+                    src={strapiUrl(post.mainImage.url)}
                     alt={post.title}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -95,7 +118,7 @@ export default function BlogClient() {
                   {/* Card Content */}
                   <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col justify-end">
                     <span className="text-white/70 text-xs  font-medium tracking-wide">
-                      {new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {new Date(post.date).toLocaleDateString('en-AU', { month: 'short', day: 'numeric', year: 'numeric' })} · By {BLOG_AUTHOR_BYLINE}
                     </span>
                     <h3 className="text-white font-playfair text-xl sm:text-2xl leading-snug mt-2">
                       {post.title}

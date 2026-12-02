@@ -21,7 +21,7 @@ const RenderSplitTitle = ({ text = "", gradient }) => {
         <>
           <span className="block mb-2 font-thin opacity-90  text-[#ffffffed] font-dancing">
             {firstPart}
-          </span>
+          </span>{" "}
 
           <span
             className="block  text-6xl md:text-8xl lg:text-9xl 
@@ -62,15 +62,18 @@ const Hero = () => {
 
 
 
+  const heroVideoPath =
+    landingData?.heroSection?.video?.url || landingData?.heroSection?.herovideo?.url || landingData?.herovideo?.url;
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
 
       {/* Video Background */}
       <div className="absolute inset-0 z-0">
-        <video autoPlay muted loop playsInline className="w-full h-full object-cover"
-          src={`https://strapi.momentzevents.com.au${landingData?.heroSection?.video?.url || landingData?.heroSection?.herovideo?.url || landingData?.herovideo?.url}`} >
-
-        </video>
+        {heroVideoPath && (
+          <video autoPlay muted loop playsInline className="w-full h-full object-cover"
+            src={`https://strapi.momentzevents.com.au${heroVideoPath}`} />
+        )}
         <div className="absolute inset-0 bg-black/50" />
       </div>
 
@@ -79,13 +82,13 @@ const Hero = () => {
 
         {/* Dynamic Split Title */}
         <RenderSplitTitle
-          text={landingData?.heroSection?.title || landingData?.title || "Makes Memorable Moments"}
+          text="Event Styling in Brisbane"
           gradient="linear-gradient(to right, #BB9D77, #eecea6, #ece0d0)"
         />
 
         {/* Subtitle */}
         <p className="text-lg md:text-lg text-white/80 mb-12 max-w-2xl mx-auto font-sans leading-relaxed">
-          {landingData?.heroSection?.subtitle || landingData?.subtitle || "Luxury event planning across Brisbane"}
+          Brisbane event stylist for weddings, birthdays, engagements and parties. Event styling, decorations and party hire, delivered and set up across Brisbane.
         </p>
 
         {/* CTA Buttons */}
@@ -115,7 +118,7 @@ const Hero = () => {
       </div>
       <a href="https://cloudhousetechnologies.com/" target="_blank" rel="noopener noreferrer" className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 hover:opacity-80 transition-opacity">
         <p className="text-white/40 text-sm tracking-widest ">Developed By CloudHouse</p>
-        <img src="/logo.png" alt="logo" className="w-6 h-6 object-contain opacity-45" />
+        <img src="/logo.png" alt="CloudHouse Technologies logo" className="w-6 h-6 object-contain opacity-45" />
       </a>
     </section>
   );

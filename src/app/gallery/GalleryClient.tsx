@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useMemo, useRef } from "react";
+import Image from "next/image";
 import { Play, ChevronLeft, ChevronRight, Image as ImageIcon, Video as VideoIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -8,7 +9,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { fetchGalleryPage } from "@/redux/slice/gallerySlice";
 import { useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { cn, strapiUrl } from "@/lib/utils";
 
 function splitTitle(title: string | undefined) {
   if (!title) return { firstPart: "", lastWord: "", isSingleWord: true };
@@ -25,24 +26,46 @@ function splitTitle(title: string | undefined) {
   };
 }
 
-const GalleryClient = () => {
+// Strapi titles are often one word ("Christening"); give crawlers and screen readers a full description.
+function mediaAlt(item: any, kind: "photo" | "video") {
+  const title = (item?.title || "").trim();
+  const cat = typeof item?.category === "string" ? item.category : item?.category?.categoryTab || item?.category?.title;
+  if (title.split(/\s+/).filter(Boolean).length >= 3) return title;
+  const subject = [title, cat].filter((v, i, a) => v && a.indexOf(v) === i).join(" ");
+  return `${subject ? subject + " " : ""}event ${kind === "video" ? "video" : "styling"} by Momentz Events, Brisbane`;
+}
+
+// Use a mid-size Strapi rendition in the lightbox rather than the multi-megabyte original.
+function lightboxUrl(img: any) {
+  return img?.formats?.large?.url || img?.formats?.medium?.url || img?.url;
+}
+
+const GalleryClient = ({ initialGalleryData = null }: { initialGalleryData?: any }) => {
   const [activeTab, setActiveTab] = useState<'photos' | 'videos'>('photos');
   const [selectedMedia, setSelectedMedia] = useState<{ type: 'photo' | 'video', item: any, index: number } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const { data } = useAppSelector((state) => state.gallery)
+  const { data: reduxData } = useAppSelector((state) => state.gallery)
+  const data = reduxData || initialGalleryData;
   const eventPictureData = data?.Images || []
   const eventVideoData = data?.videos || []
   const rawCategoryData = data?.categories || data?.category || []
   
   const categoryData = useMemo(() => {
-    const cats = [...rawCategoryData];
+    // Hide filters with nothing in them (e.g. Graduations, Corporate) so no filter shows an empty grid.
+    const nameOf = (m: any) =>
+      (typeof m.category === "string" ? m.category : m.category?.categoryTab || m.category?.title)?.trim().toLowerCase();
+    const used = new Set([...eventPictureData, ...eventVideoData].map(nameOf));
+    const cats = [...rawCategoryData].filter((c: any) => {
+      const n = (c.categoryTab || c.title)?.trim().toLowerCase();
+      return n === "all" || used.has(n);
+    });
     if (!cats.some(c => (c.categoryTab || c.title)?.trim().toLowerCase() === "all")) {
       cats.unshift({ id: -1, categoryTab: "All" });
     }
     return cats;
-  }, [rawCategoryData]);
+  }, [rawCategoryData, eventPictureData, eventVideoData]);
 
   const headerSection = data?.headerSection
 
@@ -238,12 +261,12 @@ const GalleryClient = () => {
                     style={{ borderColor: borderColor, backgroundColor: "white" }}
                   >
                     <div className="w-full h-56 sm:h-64 md:h-72 lg:h-60 relative overflow-hidden">
-                      <img
-                        src={`https://strapi.momentzevents.com.au${photo.Image?.url || photo.image?.url}`}
-                        alt={photo.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 block"
-                        loading="lazy"
-                        decoding="async"
+                      <Image
+                        src={strapiUrl(photo.Image?.url || photo.image?.url) || "/logo.png"}
+                        alt={mediaAlt(photo, "photo")}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-700"
                       />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                         <div className="w-full flex items-center justify-between gap-2">
@@ -268,11 +291,13 @@ const GalleryClient = () => {
                   style={{ borderColor: borderColor, backgroundColor: 'white' }}
                   onClick={() => openMedia('video', video)}
                 >
-                  <div className="relative overflow-hidden">
-                    <img
-                      src={`https://strapi.momentzevents.com.au${video.thumbnail?.url || video.Thumbnail?.url}`}
-                      alt={video.title}
-                      className="w-full h-56 object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                  <div className="relative h-56 overflow-hidden">
+                    <Image
+                      src={strapiUrl(video.thumbnail?.url || video.Thumbnail?.url) || "/logo.png"}
+                      alt={mediaAlt(video, "video")}
+                      fill
+                      sizes="(max-width: 768px) 80vw, 33vw"
+                      className="object-cover group-hover:scale-[1.02] transition-transform duration-500"
                     />
 
                     <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition-all duration-300">
@@ -334,8 +359,8 @@ const GalleryClient = () => {
                 {selectedMedia.type === 'photo' ? (
                   <div className="relative max-w-full max-h-full flex items-center justify-center">
                     <img
-                      src={`https://strapi.momentzevents.com.au${selectedMedia.item.Image?.url || selectedMedia.item.image?.url}`}
-                      alt={selectedMedia.item.title}
+                      src={strapiUrl(lightboxUrl(selectedMedia.item.Image || selectedMedia.item.image))}
+                      alt={mediaAlt(selectedMedia.item, "photo")}
                       className="max-h-[85vh] max-w-full object-contain shadow-2xl rounded-lg"
                     />
 

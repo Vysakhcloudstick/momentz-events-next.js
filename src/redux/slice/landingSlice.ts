@@ -9,6 +9,21 @@ interface SEO {
     keywords: string | null;
 }
 
+interface ServiceCard {
+    id: number;
+    icon: string;
+    title: string;
+    description: string;
+}
+
+interface AboutSection {
+    id: number;
+    badge?: string;
+    title?: string;
+    description?: string;
+    serviceCards?: ServiceCard[];
+}
+
 interface landingPage {
     heroSection?: {
         id: number;
@@ -19,8 +34,9 @@ interface landingPage {
         herovideo?: { url: string };
         video?: { url: string };
     };
+    aboutSection?: AboutSection;
     seo?: SEO;
-    // Keep top-level fields for backward compatibility if needed, 
+    // Keep top-level fields for backward compatibility if needed,
     // but Hero.tsx should be updated to use heroSection.
     title?: string;
     subtitle?: string;
@@ -47,7 +63,7 @@ export const fetchLandingData = createAsyncThunk(
     "fetch/landing-data",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`https://strapi.momentzevents.com.au/api/landing-page?populate[heroSection][populate]=*&populate[seo][populate]=*`)
+            const response = await axios.get(`https://strapi.momentzevents.com.au/api/landing-page?populate[heroSection][populate]=*&populate[aboutSection][populate][serviceCards]=*&populate[seo][populate]=*`)
             console.log("repsonse", response.data.data)
             return response.data.data
         }

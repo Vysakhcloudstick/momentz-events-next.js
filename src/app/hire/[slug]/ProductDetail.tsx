@@ -1,6 +1,8 @@
 "use client";
+import { strapiUrl } from "@/lib/utils";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +19,7 @@ import {
 import {
   ShoppingCart,
   Star,
+  Check,
   ArrowLeft,
   Plus,
   Minus,
@@ -35,6 +38,10 @@ import {
 
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { GOOGLE_RATING_VALUE, GOOGLE_REVIEW_COUNT, GOOGLE_REVIEWS_URL } from "@/lib/googleReviews";
+import FaqAccordion from "@/components/service-pages/FaqAccordion";
+import { PRODUCT_EXTRA } from "@/lib/productContent";
+import { buildProductFaqs, buildProductSummary, displayName } from "@/lib/productFaq";
 import { useCart } from "@/contexts/CartContext";
 import { fetchProductData } from "@/redux/slice/productSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
@@ -53,9 +60,14 @@ const BORDER_COLOR = 'border-[#E5E0DA]';
 
 interface ProductDetailProps {
   initialData?: any | null;
+  related?: { slug: string; title: string; price?: number | string; image?: { url: string } | null }[];
+  popularFor?: { label: string; href: string }[];
+  category?: { slug: string; label: string } | null;
 }
 
-const ProductDetail = ({ initialData }: ProductDetailProps) => {
+const capitaliseFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+const ProductDetail = ({ initialData, related = [], popularFor = [], category = null }: ProductDetailProps) => {
   const params = useParams();
   const slug = params?.slug as string;
   const router = useRouter();
@@ -94,6 +106,27 @@ const ProductDetail = ({ initialData }: ProductDetailProps) => {
     ?.filter(p => p.category === product?.category && p.slug !== product?.slug)
     ?.slice(0, 3);
 
+
+  const capitalise = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const rentalRows: { label: string; value: string }[] = [
+    ...(product?.rentalDetail ? [{ label: "Rental period", value: capitalise(String(product.rentalDetail)) }] : []),
+    ...(Number(product?.price) > 0 ? [{ label: "Hire price", value: `$${Number(product.price)} per day` }] : []),
+    ...(product?.dimensions ? [{ label: "Dimensions", value: String(product.dimensions) }] : []),
+    ...(product?.whatsIncluded ? [{ label: "What's included", value: String(product.whatsIncluded) }] : []),
+    ...(product?.setupTime ? [{ label: "Setup time", value: String(product.setupTime) }] : []),
+    {
+      label: "Delivery and setup",
+      value: product?.deliveryFee
+        ? String(product.deliveryFee)
+        : "Available across Brisbane, the Gold Coast, the Sunshine Coast and Toowoomba. We confirm the delivery fee for your venue and date in your quote.",
+    },
+    { label: "Booking ahead", value: "For weekend dates, enquire 6 to 8 weeks before your event where possible." },
+  ];
+
+  const featureList: string[] = String(product?.descriptionFeatures || "")
+    .split(/\r?\n/)
+    .map((f) => f.trim())
+    .filter(Boolean);
 
   const handleAddToCart = async () => {
 
@@ -219,10 +252,17 @@ const ProductDetail = ({ initialData }: ProductDetailProps) => {
             >
               Hire
             </Link>
-            {/* <ChevronRight className={`h-4 w-4 ${LIGHT_ACCENT_TEXT}`} />
-            <span className={`${LIGHT_ACCENT_TEXT} font-medium`}>
-                {product?.category}
-            </span> */}
+            {category && (
+              <>
+                <ChevronRight className={`h-4 w-4 ${LIGHT_ACCENT_TEXT}`} />
+                <Link
+                  href={`/hire/${category.slug}`}
+                  className={`${LIGHT_ACCENT_TEXT} hover:${PRIMARY_TEXT} transition-colors duration-200 font-sans hover:underline underline-offset-4`}
+                >
+                  {category.label}
+                </Link>
+              </>
+            )}
             <ChevronRight className={`h-4 w-4 ${LIGHT_ACCENT_TEXT}`} />
             <span className={`${DARK_TEXT} font-sans max-w-xs truncate`}>
               {product?.title}
@@ -233,13 +273,20 @@ const ProductDetail = ({ initialData }: ProductDetailProps) => {
       <div className="max-w-7xl mx-auto px-6 xl:px-8 py-1">
 
         <div className="space-y-3 w-full mb-8">
-          <h1 className={`text-2xl sm:text-3xl font-sans ${DARK_TEXT}`}>{product?.title}</h1>
+          <h1 className={`text-2xl sm:text-3xl font-sans ${DARK_TEXT}`}>
+            {product?.title ? `${displayName(product.title)} Hire in Brisbane` : product?.title}
+          </h1>
+          <p className={`${LIGHT_ACCENT_TEXT} font-sans max-w-3xl`}>{buildProductSummary(product)}</p>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1">
+            <a
+              href={GOOGLE_REVIEWS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 hover:underline"
+            >
               <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-              <span className={`font-sans ${DARK_TEXT}`}>{product?.rating}</span>
-            </div>
-            <span className={`${LIGHT_ACCENT_TEXT}`}>{product?.review}</span>
+              <span className={`font-sans ${DARK_TEXT}`}>{GOOGLE_RATING_VALUE.toFixed(1)} ★ from {GOOGLE_REVIEW_COUNT} Google reviews</span>
+            </a>
             <Badge className="bg-green-100 text-green-800 border-green-200">
               {product?.availability}
             </Badge>
@@ -253,12 +300,15 @@ const ProductDetail = ({ initialData }: ProductDetailProps) => {
             <div className="flex flex-col space-y-6">
 
               <div className={`aspect-square w-full rounded-xl overflow-hidden relative border ${BORDER_COLOR}`}>
-                <img
-                  src={selectedImageIndex 
-                    ? (selectedImageIndex.startsWith("http") ? selectedImageIndex : `https://strapi.momentzevents.com.au${selectedImageIndex}`)
-                    : (product?.image?.url?.startsWith("http") ? product.image.url : `https://strapi.momentzevents.com.au${product?.image?.url}`)}
-                  alt={product?.title}
-                  className="w-full h-full object-contain transition-transform duration-500 ease-in-out"
+                <Image
+                  src={selectedImageIndex
+                    ? (selectedImageIndex.startsWith("http") ? selectedImageIndex : strapiUrl(selectedImageIndex))
+                    : (product?.image?.url?.startsWith("http") ? product.image.url : strapiUrl(product?.image?.url))}
+                  alt={`${product?.title || "Event hire item"} - ${product?.category || "Event"} Hire Brisbane`}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                  className="object-contain transition-transform duration-500 ease-in-out"
                 />
               </div>
 
@@ -279,15 +329,17 @@ const ProductDetail = ({ initialData }: ProductDetailProps) => {
               <div className="flex gap-4 overflow-x-auto pb-2 justify-start">
                 <button
                   onClick={() => setSelectedImageIndex(0)}
-                  className={`w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${!selectedImageIndex ? PRIMARY_BORDER : BORDER_COLOR
+                  className={`relative w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${!selectedImageIndex ? PRIMARY_BORDER : BORDER_COLOR
                     }`}
                 >
-                  <img
-                    src={product?.image?.url?.startsWith("http") 
-                      ? product.image.url 
-                      : `https://strapi.momentzevents.com.au${product?.image?.url}`}
-                    alt={`${product?.title} thumbnail 1`}
-                    className="w-full h-full object-cover"
+                  <Image
+                    src={product?.image?.url?.startsWith("http")
+                      ? product.image.url
+                      : strapiUrl(product?.image?.url)}
+                    alt={`${product?.title || "Event hire item"} ${product?.category || "Event"} Hire Brisbane - view 1`}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
                   />
                 </button>
 
@@ -295,15 +347,17 @@ const ProductDetail = ({ initialData }: ProductDetailProps) => {
                   <button
                     key={thumb.id || index}
                     onClick={() => setSelectedImageIndex(thumb?.url)}
-                    className={`w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${selectedImageIndex === thumb?.url ? PRIMARY_BORDER : BORDER_COLOR
+                    className={`relative w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors flex-shrink-0 ${selectedImageIndex === thumb?.url ? PRIMARY_BORDER : BORDER_COLOR
                       }`}
                   >
-                    <img
+                    <Image
                       src={thumb?.url?.startsWith("http")
                         ? thumb.url
-                        : `https://strapi.momentzevents.com.au${thumb?.url}`}
-                      alt={`${product?.title} thumbnail ${index + 2}`}
-                      className="w-full h-full object-cover"
+                        : strapiUrl(thumb?.url)}
+                      alt={`${product?.title || "Event hire item"} ${product?.category || "Event"} Hire Brisbane - view ${index + 2}`}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
                     />
                   </button>
                 ))}
@@ -415,46 +469,57 @@ const ProductDetail = ({ initialData }: ProductDetailProps) => {
                 <p className={`${LIGHT_ACCENT_TEXT} leading-relaxed mb-6`}>
                   {product?.detailDescription}
                 </p>
-                <div className="space-y-3">
-                  <h4 className={`font-sans ${DARK_TEXT} text-lg`}>Key Features:</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> 
-                    {product?.descriptionFeatures?.split('\n')?.map((feature, index) => (
-                      <div key={index} className={`flex items-start gap-3 text-sm ${LIGHT_ACCENT_TEXT} bg-[#F5F2ED] p-3 rounded-lg`}>
-                        <div className={`w-2 h-2 mt-1 ${PRIMARY} rounded-full flex-shrink-0`}></div>
-                        <span>{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                {PRODUCT_EXTRA[product?.slug || slug]?.styling && (
+                  <p className={`${LIGHT_ACCENT_TEXT} leading-relaxed mb-6`}>
+                    {PRODUCT_EXTRA[product?.slug || slug].styling}
+                  </p>
+                )}
+                {featureList.length > 0 && (
+                  <section aria-labelledby="key-features-heading" className="pt-2">
+                    <h3 id="key-features-heading" className={`font-sans ${DARK_TEXT} text-xl mb-4`}>
+                      Key features
+                    </h3>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                      {featureList.map((feature) => (
+                        <li
+                          key={feature}
+                          className={`group flex items-center gap-3 rounded-xl border ${BORDER_COLOR} bg-white px-4 py-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#BB9D77]/60 hover:shadow-md`}
+                        >
+                          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#BB9D77]/15 text-[#BB9D77] transition-colors group-hover:bg-[#BB9D77] group-hover:text-white">
+                            <Check className="h-4 w-4" strokeWidth={2.5} />
+                          </span>
+                          <span className={`font-sans text-sm font-medium leading-snug ${DARK_TEXT}`}>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
               </CardContent>
             </Card>
 
-            {/* Specifications Card */}
-            {/* <Card className={`${CARD_BG} shadow-sm border ${BORDER_COLOR}`}>
+            <Card className={`${CARD_BG} shadow-sm border ${BORDER_COLOR}`}>
               <CardHeader className={`border-b ${BORDER_COLOR}`}>
-                <CardTitle className={`text-2xl font-semibold ${DARK_TEXT}`}>Specifications</CardTitle>
+                <CardTitle className={`text-2xl font-sans ${DARK_TEXT}`}>Specifications</CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
-                <div className="space-y-4">
-                  {product?.specifications && (
-                    <div className="space-y-4">
-                      {Object.entries(product.specifications)
-                        .filter(([key]) => key !== "id")
-                        .map(([key, value]) => (
-                          <div
-                            key={key}
-                            className={`flex justify-between items-center py-3 border-b ${BORDER_COLOR} last:border-b-0`}
-                          >
-                            <span className={`${LIGHT_ACCENT_TEXT} font-medium`}:</span>
-                            <span className={`font-semibold ${DARK_TEXT} text-right`}>{String(value)}</span>
-                          </div>
-                        ))}
-                    </div>
-                  )}
-
-                </div>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+                  {[
+                    ["Item", displayName(product?.title || "")],
+                    ["Category", category?.label || product?.category],
+                    ["Hire price", Number(product?.price) > 0 ? `$${Number(product.price)} per day` : ""],
+                    ["Minimum rental", product?.rentalDetail ? capitaliseFirst(String(product.rentalDetail)) : ""],
+                    ["Availability", product?.availability],
+                  ]
+                    .filter(([, v]) => v)
+                    .map(([k, v]) => (
+                      <div key={String(k)} className={`flex justify-between gap-4 py-3 border-b ${BORDER_COLOR}`}>
+                        <dt className={`${LIGHT_ACCENT_TEXT} font-sans`}>{k}</dt>
+                        <dd className={`font-sans ${DARK_TEXT} text-right`}>{v}</dd>
+                      </div>
+                    ))}
+                </dl>
               </CardContent>
-            </Card> */}
+            </Card>
           </div>
 
           <Card className={`${CARD_BG} shadow-sm border ${BORDER_COLOR}`}>
@@ -462,99 +527,86 @@ const ProductDetail = ({ initialData }: ProductDetailProps) => {
               <CardTitle className={`text-2xl font-sans ${DARK_TEXT}`}>Rental Terms</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {product?.RentalTerms?.split('\n')?.map((term, index) => (
-                  <div key={index} className="flex items-center gap-3 p-4 bg-[#F5F2ED] rounded-lg">
-                    <Calendar className={`h-5 w-5 ${PRIMARY_TEXT} flex-shrink-0`} />
-                    <span className={`${DARK_TEXT} font-sans`}>{term}</span>
+              {/* Only rows with real values are shown. Damage policy and security deposit are
+                  hidden until the client confirms them; dimensions, what's included, setup time
+                  and delivery fee show once those fields exist in Strapi. */}
+              <dl className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {rentalRows.map((row) => (
+                  <div key={row.label} className="flex items-start gap-3 p-4 bg-[#F5F2ED] rounded-lg">
+                    <Calendar className={`h-5 w-5 mt-0.5 ${PRIMARY_TEXT} flex-shrink-0`} />
+                    <div>
+                      <dt className={`text-sm ${LIGHT_ACCENT_TEXT}`}>{row.label}</dt>
+                      <dd className={`${DARK_TEXT} font-sans`}>{row.value}</dd>
+                    </div>
                   </div>
                 ))}
-              </div>
+              </dl>
             </CardContent>
           </Card>
         </div>
 
         <div className={`mt-20 pt-12 border-t ${BORDER_COLOR}`}>
-          {relatedProducts && relatedProducts.length > 0 && (
-            <div className={`mt-20 pt-12 border-t ${BORDER_COLOR}`}>
-
-              <div className="text-center mb-12">
-                <h2 className={`text-3xl font-sans ${DARK_TEXT} mb-4`}>You might also like</h2>
+          {buildProductFaqs(product).length > 0 && (
+            <section className="mb-4">
+              <h2 className={`text-2xl sm:text-3xl font-sans ${DARK_TEXT} mb-8 text-center`}>
+                Frequently asked questions
+              </h2>
+              <FaqAccordion faqs={buildProductFaqs(product)} />
+            </section>
+          )}
+          {related.length > 0 && (
+            <section className={`mt-20 pt-12 border-t ${BORDER_COLOR}`} aria-labelledby="pairs-well-heading">
+              <div className="text-center mb-10">
+                <h2 id="pairs-well-heading" className={`text-3xl font-sans ${DARK_TEXT} mb-4`}>Pairs well with</h2>
                 <p className={`${LIGHT_ACCENT_TEXT} max-w-2xl mx-auto font-sans`}>
-                  Discover more premium rental items that complement your selection
+                  Hire pieces that suit this item to complete your setup.
                 </p>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {relatedProducts.map((relatedProduct) => (
-                  <Card
-                    key={relatedProduct?.id}
-                    className={`group hover:shadow-lg transition-all duration-300 ${CARD_BG} border ${BORDER_COLOR}`}
-                  >
-                    <div className="relative overflow-hidden rounded-t-lg">
-                      <img
-                        src={relatedProduct?.image?.url?.startsWith("http")
-                          ? relatedProduct.image.url
-                          : `https://strapi.momentzevents.com.au${relatedProduct?.image?.url}`}
-                        alt={relatedProduct?.title}
-                        className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <Badge className="absolute top-3 right-3 bg-green-500 hover:bg-green-600">
-                        Available
-                      </Badge>
-                    </div>
-
-                    <CardHeader className="pb-3">
-                      <div className="flex justify-between items-start mb-2">
-                        <Badge variant="outline" className={`text-xs ${PRIMARY_BORDER} ${PRIMARY_TEXT}`}>
-                          {relatedProduct?.category}
-                        </Badge>
-
-                        <div className="flex items-center gap-1">
-                          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                          <span className={`text-sm ${LIGHT_ACCENT_TEXT}`}>
-                            {relatedProduct?.rating}
-                          </span>
-                        </div>
+              <ul className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                {related.map((rp) => (
+                  <li key={rp.slug}>
+                    <Link
+                      href={`/hire/${rp.slug}`}
+                      className={`group block rounded-xl overflow-hidden border ${BORDER_COLOR} ${CARD_BG} hover:shadow-lg transition-shadow`}
+                    >
+                      <div className="relative aspect-square overflow-hidden">
+                        <Image
+                          src={strapiUrl(rp.image?.url) || "/logo.png"}
+                          alt={`${displayName(rp.title)} hire in Brisbane`}
+                          fill
+                          sizes="(max-width: 768px) 50vw, 33vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
                       </div>
-
-                      <CardTitle className={`text-lg mb-2 ${DARK_TEXT}`}>
-                        <Link
-                          href={`/hire/${relatedProduct?.slug}`}
-                          className={`hover:${PRIMARY_TEXT} transition-colors`}
-                        >
-                          {relatedProduct?.title}
-                        </Link>
-                      </CardTitle>
-
-                      <p className={`text-sm ${LIGHT_ACCENT_TEXT} mb-3`}>
-                        {relatedProduct?.description}
-                      </p>
-
-                      <div className="flex justify-between items-center">
-                        <div className={`text-xl font-sans ${PRIMARY_TEXT}`}>
-                          ${relatedProduct?.price}/day
-                        </div>
-
-                        <Button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleAddToCart();
-                          }}
-                          className={`bg-transparent border ${PRIMARY_BORDER} ${PRIMARY_TEXT} hover:bg-transparent hover:${PRIMARY_TEXT} group/cart transition-all duration-300 px-2`}
-                          size="sm"
-                          variant="ghost"
-                        >
-                          <ShoppingCart className="h-4 w-4 mr-1 transition-all duration-300 group-hover/cart:fill-[#BB9D77]" />
-                          Add
-                        </Button>
+                      <div className="p-4">
+                        <h3 className={`font-sans ${DARK_TEXT}`}>{displayName(rp.title)}</h3>
+                        {Number(rp.price) > 0 && (
+                          <p className={`text-sm ${PRIMARY_TEXT}`}>${Number(rp.price)} per day</p>
+                        )}
                       </div>
-                    </CardHeader>
-                  </Card>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
+            </section>
+          )}
 
-            </div>
+          {popularFor.length > 0 && (
+            <section className={`mt-12 pt-8 border-t ${BORDER_COLOR}`} aria-labelledby="popular-for-heading">
+              <h2 id="popular-for-heading" className={`text-2xl font-sans ${DARK_TEXT} mb-4`}>Popular for</h2>
+              <ul className="flex flex-wrap gap-3">
+                {popularFor.map((s) => (
+                  <li key={s.href}>
+                    <Link
+                      href={s.href}
+                      className={`inline-block px-4 py-2 rounded-full text-sm border ${BORDER_COLOR} ${DARK_TEXT} hover:bg-black/5`}
+                    >
+                      {s.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
 
 

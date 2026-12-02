@@ -1,18 +1,19 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { BLOG_SERVICE_LINKS } from "@/lib/blogCategories";
+import { strapiUrl } from "@/lib/utils";
+import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { Blog, fetchBlogsData } from "@/redux/slice/blogSlice";
+import { Blog } from "@/redux/slice/blogSlice";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 
 interface BlogDetailClientProps {
   initialData?: Blog | null;
+  initialRelatedBlogs?: any[];
 }
 
 // Move components outside to avoid re-creation on every render
@@ -29,7 +30,7 @@ const cleanMarkdown = (content: string) => {
   return cleaned;
 };
 
-export default function BlogDetailClient({ initialData }: BlogDetailClientProps) {
+export default function BlogDetailClient({ initialData, initialRelatedBlogs = [] }: BlogDetailClientProps) {
   const markdownComponents: any = {
     p: ({ children }: any) => (
       <p className="mb-6 text-[#6a6460] leading-relaxed text-base sm:text-md">
@@ -106,12 +107,12 @@ export default function BlogDetailClient({ initialData }: BlogDetailClientProps)
       if (!src) return null;
       const fullSrc = src?.startsWith("http")
         ? src
-        : `https://strapi.momentzevents.com.au${src}`;
+        : strapiUrl(src);
       return (
         <span className="block w-full my-8 rounded-2xl overflow-hidden shadow-md">
           <Image
             src={fullSrc}
-            alt={alt ?? ""}
+            alt={alt && alt.trim().split(/\s+/).length > 1 ? alt : "Event styling by Momentz Events, Brisbane"}
             width={400}
             height={500}
             className="w-full h-auto object-cover rounded-2xl"
@@ -127,21 +128,11 @@ export default function BlogDetailClient({ initialData }: BlogDetailClientProps)
     ),
   };
 
-  const { slug } = useParams<{ slug: string }>();
-  const dispatch = useAppDispatch();
-  const { blogsData, status } = useAppSelector((state) => state.blog);
-
-  useEffect(() => {
-    dispatch(fetchBlogsData());
-  }, [dispatch, slug]);
-
-  const blog = (blogsData?.find((b) => b.slug.toLowerCase() === slug.toLowerCase())) || initialData;
+  const blog = initialData;
 
   if (!blog) return <main className="min-h-screen bg-[#F5F2ED] pb-20"></main>;
 
-  const relatedBlogs = blogsData
-    .filter((b) => b.category === blog.category && b.slug.toLowerCase() !== slug.toLowerCase())
-    .slice(0, 2);
+  const relatedBlogs = initialRelatedBlogs;
 
   return (
     <main className="min-h-screen bg-[#F5F2ED] pb-20">
@@ -151,7 +142,7 @@ export default function BlogDetailClient({ initialData }: BlogDetailClientProps)
           <Image
             src={blog.mainImage.url.startsWith("http") 
               ? blog.mainImage.url 
-              : `https://strapi.momentzevents.com.au${blog.mainImage.url}`}
+              : strapiUrl(blog.mainImage.url)}
             alt={blog.title}
             fill
             className="object-cover object-center"
@@ -182,7 +173,7 @@ export default function BlogDetailClient({ initialData }: BlogDetailClientProps)
              {blog.author && ( 
                 <>
                   <div className="w-8 h-[1px] bg-[#C9B99A]" />
-                  <p className="text-[11px] sm:text-xs text-[#8C8681] italic">By {blog.author}</p>
+                  <p className="text-[11px] sm:text-xs text-[#8C8681] italic">By {blog.author}, Momentz Events</p>
                 </>
              )}
             </div>
@@ -227,6 +218,15 @@ export default function BlogDetailClient({ initialData }: BlogDetailClientProps)
             })()}
           </article>
 
+          {BLOG_SERVICE_LINKS[blog.slug] && (
+            <aside className="mt-10 rounded-xl border border-[#E5E0DA] bg-white p-6 text-center">
+              <p className="text-sm text-[#8C8681] mb-2">Planning this event?</p>
+              <Link href={BLOG_SERVICE_LINKS[blog.slug].href} className="font-sans text-[#3A332C] underline underline-offset-4 hover:text-[#BB9D77]">
+                See our {BLOG_SERVICE_LINKS[blog.slug].label}
+              </Link>
+            </aside>
+          )}
+
           {/* <hr className="border-[#E5E0DA] my-12" /> */}
 
           {/* Explore More Ideas — only shown when related posts exist */}
@@ -238,13 +238,13 @@ export default function BlogDetailClient({ initialData }: BlogDetailClientProps)
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 md:gap-10">
                 {relatedBlogs.filter(idea => idea.mainImage?.url).map((idea) => (
-                  <Link href={`/blog/${idea.slug}`} key={idea.id} className="group cursor-pointer flex flex-col gap-4">
+                  <Link href={`/blog/${idea.slug || idea.postSlug}`} key={idea.id} className="group cursor-pointer flex flex-col gap-4">
                     <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-gray-200">
                       {idea.mainImage?.url && (
                         <Image
                           src={idea.mainImage.url.startsWith("http")
                             ? idea.mainImage.url
-                            : `https://strapi.momentzevents.com.au${idea.mainImage.url}`}
+                            : strapiUrl(idea.mainImage.url)}
                           alt={idea.title}
                           fill
                           className="object-cover transition-transform duration-700 group-hover:scale-105"
